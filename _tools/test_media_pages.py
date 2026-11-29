@@ -157,6 +157,19 @@ class MediaPages(unittest.TestCase):
             self.assertEqual(tables["memes/index.html"]["m-" + name], "./%s/" % slug)
             self.assertIn("m-" + name, memes_html)
 
+    def test_removed_trading_floor_video_redirects_to_videos_index(self):
+        path = ROOT / "videos/on-the-trading-floor-every-board-reads-6900/index.html"
+        self.assertTrue(path.is_file())
+        html = path.read_text()
+        self.assertNotIn(media_pages.VIDEO_MARKER, html)
+        self.assertIn('http-equiv="refresh"', html)
+        self.assertIn("url=https://www.flipthestock.com/videos/", html)
+        self.assertIn('rel="canonical" href="https://www.flipthestock.com/videos/"', html)
+        self.assertIn("noindex", html)
+        self.assertIn("location.replace(\"/videos/\"", html)
+        xml = (ROOT / "sitemap.xml").read_text()
+        self.assertNotIn("on-the-trading-floor-every-board-reads-6900", xml)
+
     def test_slugify_strips_apostrophes(self):
         self.assertEqual(media_pages.slugify("Murad’s chart"), "murads-chart")
         self.assertEqual(media_pages.slugify("The Truth About SPX6900"), "the-truth-about-spx6900")

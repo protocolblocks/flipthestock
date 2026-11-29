@@ -230,15 +230,6 @@ window.STACKS = {
       note: "Flip The Stock Market, 25 November 2026. A livestream of about an hour and six minutes. Four co-hosts set Bitcoin’s fixed supply against SPX6900’s complaint about the wider system, and conclude that plenty of people hold both."
     },
     {
-      x: "https://x.com/kidtoshis/status/2126113411880935511",
-      poster: "videos/posters/2026-11-26-every-board-reads-6900.jpg",
-      width: 1080,
-      height: 1080,
-      title: "On the trading floor, every board reads 6900",
-      note: "Kidtoshi, 26 November 2026. About a minute and twenty seconds. A stylised montage of a trading floor whose boards read 6900, fire and crowds, with lines such as “Stop trading” and “Flip the market”, and credit to @trvisXX and @heavypulp.",
-      credit: "Post on X · @kidtoshis"
-    },
-    {
       x: "https://x.com/MustStopMurad/status/2124964992277446975",
       poster: "videos/posters/2026-11-23-only-seen-it-with-bitcoin.jpg",
       width: 1200,
