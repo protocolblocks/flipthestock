@@ -137,6 +137,15 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-11-28-wall-street.jpg",
+      width: 1792,
+      height: 1792,
+      alt: "A collage of Wall Street traders clutching their faces beneath a cracked WALL ST sign, a green bull and falling tickers. A large SPX6900 coin sits at the top, with the words Flip the Stock Market in green, and a board showing the S&P 500 down and SPX6900 up 69,000 per cent.",
+      caption: "The floor, mid-panic. The only green on the board is SPX6900.",
+      credit: "Post on X · @Yannick472699",
+      href: "https://x.com/Yannick472699/status/2126564509691351288"
+    },
+    {
       src: "wall/2026-11-27-sp6900-daydream.jpg",
       width: 811,
       height: 825,
