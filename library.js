@@ -20,8 +20,8 @@ window.STACKS = {
       title: "London Aeons met in the rain",
       date: "2026-11-29",
       dek: "The London chapter gathered over the weekend for calisthenics and a sauna. The host later posted a recap from a wet outdoor gym, and promised stickers next time.",
-      image: "articles/images/london-aeons-met-in-the-rain.jpg",
-      image_alt: "A 1970s outdoor gym in the rain, with people on the bars and a glowing gold coin in a break of blue sky.",
+      image: "articles/images/london-aeons-met-in-the-rain-v2.jpg",
+      image_alt: "Three young men in 1970s gym clothes at a rainy outdoor gym, with a red London bus in the background.",
       image_width: 1280,
       image_height: 720,
       html: [
