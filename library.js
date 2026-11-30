@@ -5,6 +5,9 @@
    Meme src is a path from the memes folder, for example "wall/poster.jpg".
    Optional width and height on memes and video posters are the intrinsic pixel size.
    Meme href, when set, is an https link back to the X post.
+   date on a meme or video is the day it was added to the site, YYYY-MM-DD
+   in America/Edmonton (Mountain time). The homepage stamp uses this,
+   falling back to the original post or upload date for older entries.
    Video id is the 11-character YouTube id.
    Events: soonest dated items first, then standing regulars, then recent past.
    Fields: id, type (online|in-person), title, host, start, end, timezone,
@@ -171,6 +174,7 @@ window.STACKS = {
   memes: [
     {
       src: "wall/2026-11-29-protect-tiny.jpg",
+      date: "2026-11-30",
       width: 1280,
       height: 1262,
       alt: "Two anime girls, one in glasses and one in a green visor, cup their hands beneath a glowing gold SPX6900 coin on an orange background, with the words Protect Tiny above and Tiny Coin below.",
@@ -273,6 +277,7 @@ window.STACKS = {
     {
       x: "https://x.com/INGE__X__/status/2126986694318530706",
       poster: "videos/posters/2026-11-29-finite-supply-unlimited-believers.jpg",
+      date: "2026-11-30",
       width: 1206,
       height: 708,
       title: "A fixed supply, divided among a growing number of believers",

@@ -32,7 +32,7 @@ import media_pages  # noqa: E402
 
 ORIGIN = "https://www.flipthestock.com"
 SITE = "Flip the Stock"
-DEFAULT_OG = ORIGIN + "/assets/og.png?v=2"
+DEFAULT_OG = ORIGIN + "/assets/og.jpg?v=3"
 DEFAULT_OG_ALT = (
     "Flip the Stock on a 1970s drive-in at dusk, with a gold coin on the screen."
 )
@@ -312,7 +312,7 @@ def page_html(article, articles) -> str:
     og_image_extras = ""
     if is_default_image:
         og_image_extras = """
-  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">"""
     else:

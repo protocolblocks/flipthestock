@@ -777,7 +777,7 @@
       "url": pieceUrl,
       "image": (function () {
         var img = articleImage(article);
-        return img ? ORIGIN + "/" + img.src : ORIGIN + "/assets/og.png?v=2";
+        return img ? ORIGIN + "/" + img.src : ORIGIN + "/assets/og.jpg?v=3";
       })(),
       "author": { "@type": "Organization", "name": SITE, "url": ORIGIN + "/" },
       "publisher": { "@type": "Organization", "name": SITE, "url": ORIGIN + "/" },
@@ -954,19 +954,28 @@
         '<aside class="ft-most" id="most-read-slot" aria-label="Latest"></aside></div></section>'
       : '<section class="ft-slice" aria-label="Latest"><div class="ft-row"><aside class="ft-most" id="most-read-slot" aria-label="Latest"></aside></div></section>';
 
+    var featuredSlugs = [lead.slug].concat(
+      related.map(function (article) { return article.slug; }),
+      top.map(function (article) { return article.slug; })
+    );
     root.innerHTML = '<section class="ft-hero" aria-label="Lead stories">' + leadHtml + featureHtml + picks + '</section>' + topHtml;
-    renderMostRead(document.getElementById("most-read-slot"));
+    renderMostRead(document.getElementById("most-read-slot"), "", { exclude: featuredSlugs });
   };
 
-  window.renderMostRead = function (root, prefix) {
+  window.renderMostRead = function (root, prefix, opts) {
     if (!root) return;
     prefix = prefix || "";
-    var most = sortedArticles().slice(0, 5).map(function (article, index) {
+    opts = opts || {};
+    var skip = {};
+    (opts.exclude || []).forEach(function (slug) { skip[slug] = true; });
+    var articles = sortedArticles().filter(function (article) { return !skip[article.slug]; });
+    var most = articles.slice(0, 5).map(function (article, index) {
       return '<li><span class="ft-num">' + (index + 1) + '</span><a href="' + pieceHref(prefix + "articles/", article.slug) + '">' +
         esc(article.title) + '</a></li>';
     }).join("");
+    var empty = sortedArticles().length ? "" : '<p class="event-empty">Nothing filed yet.</p>';
     root.innerHTML = '<p class="ft-most-head"><a href="' + esc(prefix) + 'articles/">Latest</a></p>' +
-      (most ? '<ol class="ft-most-list">' + most + '</ol>' : '<p class="event-empty">Nothing filed yet.</p>');
+      (most ? '<ol class="ft-most-list">' + most + '</ol>' : empty);
   };
 
   /* Right rail for section and article pages, like ft.com's: Latest,

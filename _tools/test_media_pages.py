@@ -66,11 +66,11 @@ class MediaPages(unittest.TestCase):
         self.assertEqual(js["videos"], self.vslugs)
         self.assertEqual(js["memes"], self.mslugs)
 
-    def test_featured_video_example_url(self):
+    def test_featured_video_has_a_page(self):
         lead = self.videos[0]
         slug = self.vslugs[media_pages.video_key(lead)]
-        self.assertEqual(slug, "the-truth-about-spx6900")
         self.assertTrue((ROOT / "videos" / slug / "index.html").is_file())
+        self.assertTrue((ROOT / "videos" / "the-truth-about-spx6900" / "index.html").is_file())
 
     def _assert_share_card(self, kind: str, slug: str, html: str):
         from PIL import Image
@@ -173,6 +173,23 @@ class MediaPages(unittest.TestCase):
     def test_slugify_strips_apostrophes(self):
         self.assertEqual(media_pages.slugify("Murad’s chart"), "murads-chart")
         self.assertEqual(media_pages.slugify("The Truth About SPX6900"), "the-truth-about-spx6900")
+
+    def test_entry_date_prefers_site_added_date(self):
+        meme = self.memes[0]
+        video = self.videos[0]
+        self.assertEqual(meme.get("date"), "2026-11-30")
+        self.assertEqual(video.get("date"), "2026-11-30")
+        self.assertEqual(media_pages.entry_date(meme, "meme"), "2026-11-30")
+        self.assertEqual(media_pages.entry_date(video, "video"), "2026-11-30")
+        # Without the field, fall back to the date in the filename or note.
+        self.assertEqual(
+            media_pages.entry_date({k: v for k, v in meme.items() if k != "date"}, "meme"),
+            "2026-11-29",
+        )
+        self.assertEqual(
+            media_pages.entry_date({k: v for k, v in video.items() if k != "date"}, "video"),
+            "2026-11-29",
+        )
 
 
 if __name__ == "__main__":

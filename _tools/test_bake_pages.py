@@ -123,6 +123,52 @@ class BakedPages(unittest.TestCase):
         self.assertIn(lead_slug + "/", memes)
         self.assertIn("memes/" + lead_slug + "/", home)
 
+    def test_homepage_latest_skips_stories_already_on_the_page(self):
+        articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
+        featured = [a["slug"] for a in articles[:6]]
+        next_five = [a["slug"] for a in articles[6:11]]
+        block = re.search(
+            r'<aside class="ft-most" id="most-read-slot".*?</aside>', self.home, re.S
+        ).group(0)
+        self.assertGreaterEqual(len(articles), 7)
+        self.assertGreaterEqual(len(next_five), 1)
+        for slug in featured:
+            self.assertNotIn("articles/%s/" % slug, block, slug)
+        for slug in next_five:
+            self.assertIn("articles/%s/" % slug, block, slug)
+
+    def test_featured_meme_and_video_use_site_added_date(self):
+        meme = self.stacks["memes"][0]
+        video = self.stacks["videos"][0]
+        self.assertEqual(meme.get("date"), "2026-11-30")
+        self.assertEqual(video.get("date"), "2026-11-30")
+        meme_row = re.search(
+            r"<!-- baked:meme-row -->(.*?)<!-- /baked:meme-row -->", self.home, re.S
+        ).group(1)
+        video_row = re.search(
+            r"<!-- baked:video-row -->(.*?)<!-- /baked:video-row -->", self.home, re.S
+        ).group(1)
+        first_meme = meme_row.split("</article>", 1)[0]
+        first_video = video_row.split("</article>", 1)[0]
+        self.assertIn("Featured meme", first_meme)
+        self.assertIn("30 November 2026", first_meme)
+        self.assertIn("Featured video", first_video)
+        self.assertIn("30 November 2026", first_video)
+
+    def test_default_share_image_is_a_small_jpeg(self):
+        jpg = ROOT / "assets/og.jpg"
+        png = ROOT / "assets/og.png"
+        self.assertTrue(jpg.is_file())
+        self.assertTrue(png.is_file(), "keep the PNG as the source file so old share URLs still work")
+        self.assertLess(jpg.stat().st_size, 200 * 1024)
+        from PIL import Image
+        with Image.open(jpg) as im:
+            self.assertEqual(im.size, (1200, 630))
+            self.assertEqual(im.format, "JPEG")
+        self.assertIn("/assets/og.jpg?v=3", self.home)
+        self.assertIn('property="og:image:type" content="image/jpeg"', self.home)
+        self.assertNotIn("/assets/og.png", self.home)
+
     def test_lists_are_in_raw_html(self):
         videos = (ROOT / "videos/index.html").read_text()
         self.assertIn(self.stacks["videos"][0]["title"].split(",")[0][:20].replace("'", "’"), videos.replace("&#x27;", "’"))

@@ -38,7 +38,7 @@ Use the built-in `x` public read tools (not `user-X`).
 
 YouTube is searched alongside X for the same window (yt-dlp search on the box, sorted by upload date; Shorts count). Read each video’s upload date and current view count from the video itself and drop anything outside the window. The same clip on both platforms is one candidate, scored by its single highest view count on any one platform, never summed. The highest-viewed genuine SPX6900 video across both platforms wins; exactly one is published per run.
 
-A YouTube winner uses the existing YouTube shape, `{ id, title, note }`, with the 11-character video id. No poster file is needed.
+A YouTube winner uses the existing YouTube shape, `{ id, title, note, date }`, with the 11-character video id and the site-added `date` field below. No poster file is needed.
 
 ## Dedupe
 
@@ -60,6 +60,7 @@ Prepend one object to `window.STACKS.videos` in `library.js`:
 {
   x: "https://x.com/<user>/status/<id>",
   poster: "videos/posters/<yyyy-mm-dd>-<short-slug>.jpg",
+  date: "YYYY-MM-DD",
   title: "A short, dry headline",
   note: "<Source or @handle>, <D Month YYYY>. About <length>. One dry clause about what is in it.",
   credit: "Post on X · @<user>"
@@ -68,9 +69,10 @@ Prepend one object to `window.STACKS.videos` in `library.js`:
 
 - `x` must be a canonical `https://x.com/<user>/status/<id>` URL. No query string.
 - `poster` is a repo-relative path under `videos/posters/`. The site serves it as `/videos/posters/<file>.jpg` from both `/` and `/videos/`.
+- `date` is required on every new entry, including YouTube picks. It is the date the video was added to the site, as `YYYY-MM-DD` in America/Edmonton (the run date, not the original post or upload date). The homepage featured stamp and the video page use this field. Older entries without it fall back to the post or upload date.
 - `title`, `note`, and `credit` are required. Do not set a YouTube `id` on an X entry.
 
-Existing YouTube entries stay `{ id, title, note }` and must not be rewritten.
+Existing YouTube entries stay `{ id, title, note }` and must not be rewritten, except that a new YouTube pick should include `date`.
 
 ## Caption and credit tone
 

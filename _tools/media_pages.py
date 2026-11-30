@@ -29,7 +29,7 @@ import sync_chrome  # noqa: E402
 
 ORIGIN = "https://www.flipthestock.com"
 SITE = "Flip the Stock"
-DEFAULT_OG = ORIGIN + "/assets/og.png?v=2"
+DEFAULT_OG = ORIGIN + "/assets/og.jpg?v=3"
 DEFAULT_OG_ALT = (
     "Flip the Stock on a 1970s drive-in at dusk, with a gold coin on the screen."
 )
