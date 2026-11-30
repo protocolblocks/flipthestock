@@ -15,6 +15,23 @@
 window.STACKS = {
   articles: [
     {
+      slug: "halfway-through-a-hundred-days",
+      kicker: "Community",
+      title: "Halfway through a hundred days of videos",
+      date: "2026-11-30",
+      dek: "An Aeon posting an SPX6900 video edit to Reddit every day for 100 days reached the halfway mark on Sunday, and marked it with two new videos made on a phone.",
+      image: "articles/images/halfway-through-a-hundred-days.jpg",
+      image_alt: "A young person in a patterned 1980s sweater edits video on a glowing phone on a sofa, surrounded by floating film frames and rings of light.",
+      image_width: 1280,
+      image_height: 720,
+      html: [
+        "<p>On Sunday morning, at about 8:15 a.m. Mountain time, <a href=\"https://x.com/_czarcan_/status/2127059400540274766\">@_czarcan_</a> said they had reached the halfway mark of their \"100 day Reddit drops,\" a run of daily SPX6900 video edits posted to Reddit. The post came with a 50-second video and announced two new videos for the day. \"Thank you for the never-ending stream of inspiration and motivation,\" it told fellow Aeons. By early Monday it had about 140 likes and 47 reposts, by X's counts.</p>",
+        "<p>The plan was shorter at first. Asked in a reply whether it had not been 90 days to begin with, @_czarcan_ <a href=\"https://x.com/_czarcan_/status/2127070635838882024\">answered</a>: \"It was. STPC convinced me to make it a round 100.\" In <a href=\"https://x.com/_czarcan_/status/2127073132825440577\">other posts</a> that morning, @_czarcan_ said the edits are made on a phone with the free version of CapCut, usually blending two or three songs, and that the free version will not export a clip whose audio runs past 60 seconds. \"I'm still stuck on the phone until after Miami Art Basel,\" <a href=\"https://x.com/_czarcan_/status/2127085893018157315\">one post</a> added.</p>",
+        "<p>About 20 minutes before the announcement, @_czarcan_ <a href=\"https://x.com/_czarcan_/status/2127053808345952667\">posted a one-minute edit</a> set to three lines that had been going round since Saturday, when <a href=\"https://x.com/rootsie143/status/2126745636028428483\">@rootsie143</a> posted them: \"My success is incomplete if it does not create the conditions for others to succeed. The inheritance must belong to us all. Flip the stock market.\" Several other accounts have posted their own edits with the same words. @MustStopMurad reposted both @rootsie143's post and the halfway announcement.</p>",
+        "<p>This page has not checked the Reddit posts themselves, and @_czarcan_ did not say which subreddit they go to.</p>"
+      ].join(""),
+    },
+    {
       slug: "london-aeons-met-in-the-rain",
       kicker: "Community",
       title: "London Aeons met in the rain",

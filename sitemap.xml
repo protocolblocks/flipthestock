@@ -2,11 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.flipthestock.com/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/articles/halfway-through-a-hundred-days/</loc>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/london-aeons-met-in-the-rain/</loc>
@@ -154,6 +158,6 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/feed.xml</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
 </urlset>
