@@ -15,6 +15,22 @@
 window.STACKS = {
   articles: [
     {
+      slug: "london-aeons-met-in-the-rain",
+      kicker: "Community",
+      title: "London Aeons met in the rain",
+      date: "2026-11-29",
+      dek: "The London chapter gathered over the weekend for calisthenics and a sauna. The host later posted a recap from a wet outdoor gym, and promised stickers next time.",
+      image: "articles/images/london-aeons-met-in-the-rain.jpg",
+      image_alt: "A 1970s outdoor gym in the rain, with people on the bars and a glowing gold coin in a break of blue sky.",
+      image_width: 1280,
+      image_height: 720,
+      html: [
+        "<p>On Friday morning, at about 9:40 a.m. Mountain time, <a href=\"https://x.com/sebstrail/status/2126340580967883239\">@sebstrail</a>, who hosts the weekly Monday SPX6900 Space known as Mondaeon, invited people to a London chapter meetup the next day. \"Callisthenics and sauna,\" he wrote, asking anyone who wanted to join to send him a direct message. By Sunday evening the post had about 85 likes and 16 reposts, by X's own counts.</p>",
+        "<p>On Sunday afternoon he <a href=\"https://x.com/sebstrail/status/2127150824988311755\">posted a recap</a> of the weekend gathering, with a short video. The session, he said, was calisthenics and a sauna with @ReubeneoX, plus \"PLOG life and playtime.\" It was raining. \"We'll cover this outdoor gym in stickers next time,\" he added, and invited London Aeons to come to the next one. As of Sunday evening that post had about 55 likes and 12 reposts.</p>",
+        "<p>He did not say how many people came, or name the gym. This page does not either. The official @spx6900 account did not post about the gathering.</p>"
+      ].join(""),
+    },
+    {
       slug: "thanksgiving-on-the-timeline",
       kicker: "Community",
       title: "Thanksgiving on the timeline, and a poll on how much is in",
