@@ -1351,8 +1351,6 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 }
 .md-note {
   margin-top: 28px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 .md-note h3 {
   margin: 0 0 8px;
