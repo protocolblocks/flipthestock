@@ -2,11 +2,14 @@
 """Checks for market-data formatters and HTML baking."""
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import build_market_card as card
 import build_market_data as build
 import update_comparison as comparison
 import update_market as market
@@ -332,6 +335,95 @@ class ComparisonBakeTests(unittest.TestCase):
     def test_render_empty(self):
         html = build.render_comparison({})
         self.assertIn("will appear here once the first snapshot is recorded", html)
+
+
+class MarketCardTests(unittest.TestCase):
+    def fixture(self):
+        return {
+            "as_of": "2026-11-27",
+            "sources": {
+                "spx6900": [
+                    {"name": "DefiLlama", "url": "https://defillama.com"},
+                    {"name": "CoinGecko", "url": "https://www.coingecko.com/en/coins/spx6900"},
+                ],
+                "sp500": {"name": "FRED", "url": "https://fred.stlouisfed.org/series/SP500"},
+            },
+            "periods": [
+                {"id": "1y", "label": "1 year", "spx6900": -61.1, "sp500": 12.5},
+            ],
+            "chart": {
+                "label": "Past 12 months, rebased to 100",
+                "start": "2025-11-27",
+                "end": "2026-11-27",
+                "spx6900": [
+                    {"date": "2025-11-27", "value": 100.0},
+                    {"date": "2026-05-27", "value": 80.0},
+                    {"date": "2026-11-27", "value": 38.9},
+                ],
+                "sp500": [
+                    {"date": "2025-11-27", "value": 100.0},
+                    {"date": "2026-05-27", "value": 106.0},
+                    {"date": "2026-11-27", "value": 112.5},
+                ],
+            },
+        }
+
+    def test_helpers(self):
+        self.assertEqual(card.format_return_number(-61.105), "61.1%")
+        self.assertEqual(card.format_return_number(7.117), "7.1%")
+        self.assertEqual(card.sources_line(self.fixture()), "Sources: CoinGecko, DefiLlama and FRED.")
+        alt = card.share_alt(self.fixture())
+        self.assertIn("as of 27 November 2026.", alt)
+        self.assertIn("S&P 500", alt)
+        self.assertNotIn("a.s of", alt)
+
+    def test_build_stamps_tags(self):
+        data = self.fixture()
+        stub = """<!DOCTYPE html>
+<html><head>
+  <meta property="og:image" content="https://www.flipthestock.com/assets/og.jpg?v=3">
+  <meta property="og:image:alt" content="old alt">
+  <meta name="twitter:image" content="https://www.flipthestock.com/assets/og.jpg?v=3">
+  <meta name="twitter:image:alt" content="old alt">
+</head><body><!-- generated:comparison -->old<!-- /generated:comparison --></body></html>
+"""
+        with tempfile.TemporaryDirectory() as raw:
+            folder = Path(raw)
+            comparison = folder / "comparison.json"
+            comparison.write_text(json.dumps(data))
+            out = folder / "market-data-card.jpg"
+            page = folder / "index.html"
+            page.write_text(stub)
+            card.build(comparison_path=comparison, out_path=out, page_path=page)
+            from PIL import Image
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (1200, 630))
+            self.assertLessEqual(out.stat().st_size, 200_000)
+            html = page.read_text()
+            self.assertIn("/assets/market-data-card.jpg?v=", html)
+            self.assertNotIn("assets/og.jpg", html)
+            self.assertIn("as of 27 November 2026.", html)
+            self.assertIn("S&amp;P 500", html)
+
+    def test_live_page_uses_market_card(self):
+        page = Path(__file__).resolve().parent.parent / "market-data" / "index.html"
+        html = page.read_text()
+        self.assertIn("/assets/market-data-card.jpg?v=", html)
+        self.assertNotIn('property="og:image" content="https://www.flipthestock.com/assets/og.jpg', html)
+        self.assertNotIn('name="twitter:image" content="https://www.flipthestock.com/assets/og.jpg', html)
+        self.assertIn('property="og:image:alt" content="Chart of 12-month price returns', html)
+        self.assertIn('name="twitter:image:alt" content="Chart of 12-month price returns', html)
+
+    def test_bake_does_not_reset_share_tags(self):
+        page = Path(__file__).resolve().parent.parent / "market-data" / "index.html"
+        before = page.read_text()
+        self.assertIn("/assets/market-data-card.jpg?v=", before)
+        build.build()
+        after = page.read_text()
+        self.assertIn("/assets/market-data-card.jpg?v=", after)
+        self.assertNotIn('property="og:image" content="https://www.flipthestock.com/assets/og.jpg', after)
+        # Restore in case bake rewrote generated blocks only — tags must still match.
+        self.assertIn('property="og:image" content="https://www.flipthestock.com/assets/market-data-card.jpg?v=', after)
 
 
 
