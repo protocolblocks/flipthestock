@@ -280,7 +280,7 @@ a.kicker:hover, .kicker:hover { color: var(--claret); }
   border-left: 1px solid var(--line);
 }
 .ft-row > * + *::before { left: -14px; }
-.ft-lead h2 { font-size: 46px; font-weight: 600; line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 14px; }
+.ft-lead h2 { font-size: 38px; font-weight: 600; line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 14px; }
 .ft-lead .ft-dek { font-size: 17px; }
 .ft-lead a:hover h2, .ft-teaser a:hover h3, .ft-card a:hover .ft-card-title, .ft-feature a:hover .ft-feature-title { color: var(--claret); }
 .ft-lead a:hover, .ft-teaser a:hover, .ft-card a:hover { color: inherit; }
@@ -1104,7 +1104,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .article h1 {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(34px, 4.4vw, 48px);
+  font-size: clamp(34px, 4.4vw, 38px);
   line-height: 1.08;
   letter-spacing: -0.015em;
   margin: 0 0 14px;
@@ -1729,7 +1729,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .meme-lead figcaption { padding: 14px 16px 18px; }
   .meme-lead .meme-title { font-size: 26px; }
   .video-lead h2 { font-size: 24px; }
-  .article h1 { font-size: 32px; }
+  .article h1 { font-size: 24px; }
   .article-dek { font-size: 18px; }
   .article-body { font-size: 18px; }
   .promo-inner { grid-template-columns: 1fr; gap: 16px; padding: 22px 0; }
@@ -1739,7 +1739,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .front { padding-top: 18px; }
   .ft-hero { display: block; padding-bottom: 20px; }
   .ft-hero > *::before, .ft-row > *::before { display: none; }
-  .ft-lead h2 { font-size: 30px; }
+  .ft-lead h2 { font-size: 24px; }
   .ft-lead .ft-dek { font-size: 16px; }
   .ft-feature { margin: 20px -14px 0; }
   .ft-feature-title { font-size: 21px; }
