@@ -271,6 +271,15 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/INGE__X__/status/2126986694318530706",
+      poster: "videos/posters/2026-11-29-finite-supply-unlimited-believers.jpg",
+      width: 1206,
+      height: 708,
+      title: "A fixed supply, divided among a growing number of believers",
+      note: "INGE, 29 November 2026. About twenty-three seconds. Splits 931 million tokens among one, ten and a hundred million hypothetical holders, assuming equal shares.",
+      credit: "Post on X · @INGE__X__"
+    },
+    {
       id: "8QfHmsC_CS0",
       title: "The Truth About SPX6900",
       note: "SPX Filmmaker, 2 February 2026. About two minutes and thirty-eight seconds. A short titled “The Truth About SPX6900”."

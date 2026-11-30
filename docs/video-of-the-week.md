@@ -1,17 +1,14 @@
 # Featured video
 
-Internal notes for the Tuesday and Friday routine that fills the site’s Featured video slot. This file is not linked from the site.
+Internal notes for the daily routine that fills the site’s Featured video slot. This file is not linked from the site.
 
-Every Tuesday and Friday morning, in America/Edmonton, look back at the days since the previous run and prepend the single most-watched SPX6900 video from X or YouTube to `window.STACKS.videos` in `library.js`. The site deploys from `main`. Work directly on `main`: add the poster, prepend the entry, commit, and push.
+Every morning, in America/Edmonton (weekends included), look back at yesterday and prepend the single most-watched SPX6900 video from X or YouTube to `window.STACKS.videos` in `library.js`. The site deploys from `main`. Work directly on `main`: add the poster, prepend the entry, commit, and push.
 
 ## Window
 
-Picks are made on Tuesdays and Fridays, in America/Edmonton. Each run covers the days since the previous scheduled run, through the end of yesterday:
+Picks are made daily, in America/Edmonton. Each run covers yesterday’s full calendar date, 00:00:00 through 23:59:59.
 
-- Tuesday run: last Friday 00:00:00 through Monday 23:59:59
-- Friday run: Tuesday 00:00:00 through Thursday 23:59:59
-
-Example: a run on Friday 27 November 2026 covers Tuesday 24 November 00:00 through Thursday 26 November 23:59:59 MT. If nothing qualifies, qualifying videos from the seven days before the window that never made it onto the site may be considered. Convert to UTC when calling X search (`start_time` / `end_time`). After the first Sunday in November, Mountain Time is usually UTC-7; from the second Sunday in March until then it is UTC-6. Confirm the offset rather than assuming.
+Example: a run on Monday 30 November 2026 covers Sunday 29 November 00:00 through 23:59:59 MT. If nothing qualifies, qualifying videos from the seven days before the window that never made it onto the site may be considered. Convert to UTC when calling X search (`start_time` / `end_time`). After the first Sunday in November, Mountain Time is usually UTC-7; from the second Sunday in March until then it is UTC-6. Confirm the offset rather than assuming.
 
 ## What to search
 
@@ -108,7 +105,7 @@ Commit message, on `main`:
 
 `Add featured SPX6900 video for YYYY-MM-DD`
 
-The date is the run date (the Tuesday or Friday). Push to `origin main` so GitHub Pages can build.
+The date is the run date. Push to `origin main` so GitHub Pages can build.
 
 ## How the site uses the entry
 
