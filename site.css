@@ -221,7 +221,7 @@ a.kicker:hover, .kicker:hover { color: var(--claret); }
   letter-spacing: -0.02em;
 }
 .page h1 {
-  font-size: clamp(36px, 5vw, 48px);
+  font-size: 36px;
   line-height: 1.05;
   margin: 0 0 8px;
 }
@@ -648,7 +648,7 @@ a.credit:hover { color: var(--teal); }
 
 .article { max-width: 68ch; padding-top: 8px; }
 .back { display: inline-block; margin-bottom: 18px; }
-.article h1 { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; margin: 0 0 12px; }
+.article h1 { font-size: clamp(34px, 4.4vw, 38px); line-height: 1.05; margin: 0 0 12px; }
 .article .when { margin: 0 0 8px; }
 .article-dek { margin: 0 0 18px; font-size: 18px; line-height: 1.4; }
 .article-body { font-size: 18px; line-height: 1.55; }
@@ -811,7 +811,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .question h2 {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(28px, 3.6vw, 38px);
   line-height: 1.05;
   letter-spacing: -0.02em;
   margin: 0 0 10px;
@@ -1405,7 +1405,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   grid-area: title;
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(42px, 6vw, 58px);
+  font-size: clamp(34px, 4.4vw, 38px);
   line-height: 1.04;
   letter-spacing: -0.03em;
   max-width: 20ch;
@@ -1521,7 +1521,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .learn-callout h3 {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(28px, 3.6vw, 38px);
+  font-size: clamp(22px, 3.2vw, 32px);
   line-height: 1.08;
   letter-spacing: -0.02em;
   margin: 0 0 12px;
@@ -1717,10 +1717,10 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .brand-cta { position: static; transform: none; }
   .nav-links { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 8px; scrollbar-width: none; }
   .nav-links a { padding: 11px 0 9px; white-space: nowrap; font-size: 10px; letter-spacing: 0; }
-  .page h1, .sec-head h1 { font-size: 30px; }
+  .page h1, .sec-head h1, .learn-lead h1 { font-size: 24px; }
   .rail { display: block; }
   .sec-lead { padding: 18px 16px; margin-left: -14px; margin-right: -14px; }
-  .sec-lead-title { font-size: 28px; }
+  .sec-lead-title { font-size: 24px; }
   .stream-item { grid-template-columns: 1fr; gap: 4px; }
   .stream-date { display: none; }
   .meme { grid-template-columns: minmax(0, 1fr) 120px; gap: 14px; }
@@ -1730,6 +1730,8 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .meme-lead .meme-title { font-size: 26px; }
   .video-lead h2 { font-size: 24px; }
   .article h1 { font-size: 24px; }
+  .empty h2, .question h2 { font-size: 24px; }
+  .learn-callout h3 { font-size: 22px; }
   .article-dek { font-size: 18px; }
   .article-body { font-size: 18px; }
   .promo-inner { grid-template-columns: 1fr; gap: 16px; padding: 22px 0; }
