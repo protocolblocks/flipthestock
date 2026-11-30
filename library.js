@@ -153,6 +153,15 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-11-29-protect-tiny.jpg",
+      width: 1280,
+      height: 1262,
+      alt: "Two anime girls, one in glasses and one in a green visor, cup their hands beneath a glowing gold SPX6900 coin on an orange background, with the words Protect Tiny above and Tiny Coin below.",
+      caption: "Small coin, big protection detail.",
+      credit: "Post on X · @1d34h4z4rd",
+      href: "https://x.com/1d34h4z4rd/status/2126993618892103688"
+    },
+    {
       src: "wall/2026-11-28-wall-street.jpg",
       width: 1792,
       height: 1792,
