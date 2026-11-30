@@ -1383,6 +1383,53 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .md-change.is-up { color: var(--teal); }
 .md-change.is-down { color: var(--claret); }
 
+.md-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 12px 56px;
+  align-items: start;
+  padding-bottom: 28px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.md-compare .md-table-wrap { margin-top: 0; }
+.md-compare .figure-note { margin-bottom: 10px; }
+.md-compare-chart { min-width: 0; }
+.md-compare-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.md-compare-legend li { display: flex; align-items: center; gap: 0; }
+.md-compare-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 8px;
+  background: var(--ink);
+}
+.md-compare-swatch.is-sp500 { background: var(--teal); }
+.md-compare-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.md-compare-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.md-compare-baseline { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.md-compare-line { stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.md-compare-line.is-sp500 { stroke: var(--teal); }
+.md-compare-ylabel {
+  fill: var(--muted);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: end;
+}
+
 
 /* Learn page, modelled on an ft.com explainer or Big Read:
    headline and standfirst, a lead figure, a slim contents rail,
@@ -1674,7 +1721,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .learn-callout { padding: 20px 18px 22px; }
   .learn-page .supply { grid-template-columns: 1fr; border-bottom: 0; }
   .learn-page .stat { padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .md-lead { grid-template-columns: 1fr; gap: 28px; }
+  .md-lead, .md-compare { grid-template-columns: 1fr; gap: 28px; }
 }
 @media (max-width: 640px) {
   .tenets { grid-template-columns: 1fr; }
@@ -1765,6 +1812,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .chain { grid-template-columns: 1fr; justify-items: start; }
   .md-lead { gap: 22px; padding-bottom: 22px; }
   .md-lead-figure .figure-value { font-size: 38px; }
+  .md-compare { gap: 22px; padding-bottom: 22px; }
   .md-table th, .md-table td { padding-right: 10px; }
   .md-table tbody td.num { font-size: 18px; }
   .md-lead-change { font-size: 18px; }

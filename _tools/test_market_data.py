@@ -8,6 +8,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import build_market_data as build
+import update_comparison as comparison
 import update_market as market
 
 
@@ -163,6 +164,175 @@ class BakeTests(unittest.TestCase):
         self.assertIn("matches the market cap", snap)
         self.assertLess(snap.find("snap-price"), snap.find("snap-cap"))
         self.assertLess(snap.find("md-snapshot-lead"), snap.find("snapshot-method"))
+
+    def test_return(self):
+        self.assertEqual(build.format_return(8.67325), "▲ 8.7%")
+        self.assertEqual(build.format_return(-61.105), "▼ 61.1%")
+        self.assertEqual(build.format_return(7282.41), "▲ 7,282.4%")
+        self.assertEqual(build.format_return(0), "– 0.0%")
+        self.assertEqual(build.format_return(None), "—")
+
+
+class ComparisonParseTests(unittest.TestCase):
+    def test_coingecko_chart(self):
+        data = {
+            "prices": [
+                [1764547200000, 0.6732826754523618],
+                [1764633600000, 0.6152832296653128],
+                [1764720000000, 0.700069734271499],
+            ]
+        }
+        series = comparison.from_coingecko_chart(data)
+        self.assertEqual(list(series), [
+            comparison.date(2025, 12, 1),
+            comparison.date(2025, 12, 2),
+            comparison.date(2025, 12, 3),
+        ])
+        self.assertAlmostEqual(series[comparison.date(2025, 12, 1)], 0.6732826754523618)
+
+    def test_llama_chart(self):
+        data = {
+            "coins": {
+                "coingecko:spx6900": {
+                    "prices": [
+                        {"timestamp": 1692841948, "price": 0.00361303},
+                        {"timestamp": 1692928348, "price": 0.00259402},
+                    ]
+                }
+            }
+        }
+        series = comparison.from_llama_chart(data)
+        self.assertEqual(min(series), comparison.date(2023, 8, 24))
+        self.assertAlmostEqual(series[comparison.date(2023, 8, 24)], 0.00361303)
+
+    def test_fred_skips_blank_and_dot(self):
+        text = (
+            "observation_date,SP500\n"
+            "2026-11-25,7182.78\n"
+            "2026-11-26,\n"
+            "2026-11-27,7297.49\n"
+            "2026-11-28,.\n"
+        )
+        series = comparison.from_csv_series(text)
+        self.assertEqual(list(series), [
+            comparison.date(2026, 11, 25),
+            comparison.date(2026, 11, 27),
+        ])
+        self.assertAlmostEqual(series[comparison.date(2026, 11, 27)], 7297.49)
+
+    def test_stooq_header(self):
+        text = (
+            "Date,Open,High,Low,Close,Volume\n"
+            "2026-11-25,7100,7200,7050,7182.78,0\n"
+            "2026-11-27,7200,7300,7150,7297.49,0\n"
+        )
+        series = comparison.from_csv_series(text)
+        self.assertAlmostEqual(series[comparison.date(2026, 11, 25)], 7182.78)
+
+    def test_price_on_or_before_and_return(self):
+        series = {
+            comparison.date(2026, 1, 2): 100.0,
+            comparison.date(2026, 1, 5): 110.0,
+            comparison.date(2026, 1, 6): 105.0,
+        }
+        price, day = comparison.price_on_or_before(series, comparison.date(2026, 1, 4))
+        self.assertEqual(day, comparison.date(2026, 1, 2))
+        self.assertEqual(price, 100.0)
+        row = comparison.period_return(series, comparison.date(2026, 1, 2), comparison.date(2026, 1, 6))
+        self.assertAlmostEqual(row["return_pct"], 5.0)
+
+    def test_compute_periods_order(self):
+        # A year of simple daily prices so every window has a start and end.
+        start = comparison.date(2025, 11, 1)
+        spx = {}
+        sp500 = {}
+        d = start
+        end = comparison.date(2026, 11, 27)
+        i = 0
+        while d <= end:
+            spx[d] = 1.0 + i * 0.001
+            sp500[d] = 5000.0 + i
+            d = comparison.date.fromordinal(d.toordinal() + 1)
+            i += 1
+        rows = comparison.compute_periods(spx, sp500, end)
+        self.assertEqual([r["id"] for r in rows], ["1w", "1m", "ytd", "1y", "since"])
+        self.assertTrue(all(r["spx6900"] > 0 and r["sp500"] > 0 for r in rows))
+        since = next(r for r in rows if r["id"] == "since")
+        self.assertTrue(since["label"].startswith("Since "))
+
+    def test_rebase_and_downsample(self):
+        series = {
+            comparison.date(2026, 1, 1): 50.0,
+            comparison.date(2026, 1, 2): 55.0,
+            comparison.date(2026, 1, 3): 60.0,
+        }
+        points = comparison.rebase_line(series, comparison.date(2026, 1, 1), comparison.date(2026, 1, 3))
+        self.assertAlmostEqual(points[0]["value"], 100.0)
+        self.assertAlmostEqual(points[-1]["value"], 120.0)
+        self.assertEqual(len(comparison.downsample(points, 2)), 2)
+
+
+class ComparisonBakeTests(unittest.TestCase):
+    def test_render_comparison(self):
+        data = {
+            "updated_at": "2026-11-30T16:10:00-07:00",
+            "as_of": "2026-11-27",
+            "as_of_spx6900": "2026-11-30",
+            "as_of_sp500": "2026-11-27",
+            "common_start": "2023-08-24",
+            "sources": {
+                "spx6900": [
+                    {"name": "DefiLlama", "url": "https://defillama.com"},
+                    {"name": "CoinGecko", "url": "https://www.coingecko.com/en/coins/spx6900"},
+                ],
+                "sp500": {"name": "FRED", "url": "https://fred.stlouisfed.org/series/SP500"},
+            },
+            "periods": [
+                {"id": "1w", "label": "1 week", "spx6900": -3.5, "sp500": 1.2, "start": "2026-11-20", "end": "2026-11-27"},
+                {"id": "1m", "label": "1 month", "spx6900": -23.2, "sp500": 0.4, "start": "2026-10-28", "end": "2026-11-27"},
+                {"id": "ytd", "label": "Year to date", "spx6900": -50.0, "sp500": 10.0, "start": "2025-12-31", "end": "2026-11-27"},
+                {"id": "1y", "label": "1 year", "spx6900": -61.1, "sp500": 12.5, "start": "2025-11-27", "end": "2026-11-27"},
+                {"id": "since", "label": "Since 24 Aug 2023", "spx6900": 7282.4, "sp500": 65.0, "start": "2023-08-24", "end": "2026-11-27"},
+            ],
+            "chart": {
+                "label": "Past 12 months, rebased to 100",
+                "start": "2025-11-27",
+                "end": "2026-11-27",
+                "spx6900": [
+                    {"date": "2025-11-27", "value": 100.0},
+                    {"date": "2026-05-27", "value": 80.0},
+                    {"date": "2026-11-27", "value": 38.9},
+                ],
+                "sp500": [
+                    {"date": "2025-11-27", "value": 100.0},
+                    {"date": "2026-05-27", "value": 106.0},
+                    {"date": "2026-11-27", "value": 112.5},
+                ],
+            },
+        }
+        html = build.render_comparison(data)
+        self.assertIn("As of 27 November 2026.", html)
+        self.assertIn("1 week", html)
+        self.assertIn("Year to date", html)
+        self.assertIn("Since 24 Aug 2023", html)
+        self.assertIn("▲ 7,282.4%", html)
+        self.assertIn("▼ 61.1%", html)
+        self.assertIn("num md-change is-down", html)
+        self.assertIn("num md-change is-up", html)
+        self.assertIn("S&amp;P 500", html)
+        self.assertIn("CoinGecko", html)
+        self.assertIn("DefiLlama", html)
+        self.assertIn("FRED", html)
+        self.assertIn("do not include dividends", html)
+        self.assertIn("rebased to 100", html)
+        self.assertIn("md-compare-svg", html)
+        self.assertIn("md-compare-line is-sp500", html)
+        self.assertNotIn("Loading", html)
+
+    def test_render_empty(self):
+        html = build.render_comparison({})
+        self.assertIn("will appear here once the first snapshot is recorded", html)
+
 
 
 if __name__ == "__main__":

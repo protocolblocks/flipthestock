@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Bake holder and market figures into market-data/index.html.
+"""Bake holder, market and comparison figures into market-data/index.html.
 
 Run from the repo root:
     python3 _tools/build_market_data.py
 
-Reads data/holders.json and data/market.json and replaces the
-<!-- generated:... --> blocks on the Market Data page. Called from
-update_holders.py after a daily refresh. Jekyll skips folders starting
-with "_", so this file is not published.
+Reads data/holders.json, data/market.json and data/comparison.json and
+replaces the <!-- generated:... --> blocks on the Market Data page.
+Called from update_holders.py after a daily refresh. Jekyll skips
+folders starting with "_", so this file is not published.
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "market-data" / "index.html"
 HOLDERS = ROOT / "data" / "holders.json"
 MARKET = ROOT / "data" / "market.json"
+COMPARISON = ROOT / "data" / "comparison.json"
 TZ = ZoneInfo("America/Edmonton")
 
 # Fully diluted value is only shown when it differs from market cap by
@@ -131,6 +132,19 @@ def format_change(n) -> str:
     else:
         arrow = "–"
     return "%s %.1f%%" % (arrow, abs(n))
+
+
+def format_return(n) -> str:
+    """Period returns, with thousands separators for large moves."""
+    if not isinstance(n, (int, float)) or isinstance(n, bool) or not math.isfinite(n):
+        return "—"
+    if n > 0:
+        arrow = "▲"
+    elif n < 0:
+        arrow = "▼"
+    else:
+        arrow = "–"
+    return "%s %s%%" % (arrow, format(abs(n), ",.1f"))
 
 
 def change_class(n) -> str:
@@ -494,12 +508,292 @@ def render_market_snapshot(data: dict) -> str:
     )
 
 
+
+def format_as_of_date(iso_date: str) -> str:
+    try:
+        d = datetime.strptime(iso_date, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return ""
+    return "As of " + d.strftime("%-d %B %Y") + "."
+
+
+def nice_ticks(low: float, high: float, target: int = 5) -> list:
+    if not math.isfinite(low) or not math.isfinite(high):
+        return [100.0]
+    if high < low:
+        low, high = high, low
+    if high == low:
+        pad = abs(high) * 0.1 if high else 10.0
+        low, high = high - pad, high + pad
+    span = high - low
+    raw = span / max(target - 1, 1)
+    if raw <= 0:
+        return [low, high]
+    mag = 10 ** math.floor(math.log10(raw))
+    unit = 10 * mag
+    for step in (1, 2, 2.5, 5, 10):
+        candidate = step * mag
+        if span / candidate <= target + 1:
+            unit = candidate
+            break
+    start = math.floor(low / unit) * unit
+    ticks = []
+    value = start
+    for _ in range(24):
+        if value >= low - unit * 1e-6 and value <= high + unit * 1e-6:
+            ticks.append(value)
+        if value > high + unit * 1e-6:
+            break
+        value += unit
+    if low <= 100 <= high and all(abs(t - 100) > unit * 1e-6 for t in ticks):
+        ticks.append(100.0)
+        ticks.sort()
+    return ticks or [low, high]
+
+
+def render_comparison_chart(chart: dict) -> str:
+    left = chart.get("spx6900") if isinstance(chart, dict) else None
+    right = chart.get("sp500") if isinstance(chart, dict) else None
+    if not isinstance(left, list) or not isinstance(right, list) or len(left) < 2 or len(right) < 2:
+        return ""
+
+    def values(points):
+        out = []
+        for row in points:
+            if not isinstance(row, dict):
+                continue
+            day = row.get("date")
+            value = row.get("value")
+            if not isinstance(day, str) or not isinstance(value, (int, float)) or isinstance(value, bool):
+                continue
+            if not math.isfinite(value):
+                continue
+            out.append((day, value))
+        return out
+
+    left = values(left)
+    right = values(right)
+    if len(left) < 2 or len(right) < 2:
+        return ""
+
+    nums = [v for _d, v in left + right]
+    low, high = min(nums), max(nums)
+    pad = (high - low) * 0.08 if high != low else (abs(high) * 0.1 if high else 10.0)
+    low, high = low - pad, high + pad
+    ticks = nice_ticks(low, high)
+    if ticks:
+        low = min(low, ticks[0])
+        high = max(high, ticks[-1])
+    span = high - low or 1.0
+
+    w, h = 520, 200
+    pad_l, pad_r, pad_t, pad_b = 36, 10, 10, 28
+    inner_w = w - pad_l - pad_r
+    inner_h = h - pad_t - pad_b
+
+    def x_for(index, count):
+        if count <= 1:
+            return pad_l
+        return pad_l + index / (count - 1) * inner_w
+
+    def y_for(value):
+        return pad_t + (1 - (value - low) / span) * inner_h
+
+    def path_for(points):
+        parts = []
+        for i, (_day, value) in enumerate(points):
+            x = x_for(i, len(points))
+            y = y_for(value)
+            parts.append("%s%.1f %.1f" % ("M" if i == 0 else "L", x, y))
+        return " ".join(parts)
+
+    grid = []
+    labels = []
+    for tick in ticks:
+        y = y_for(tick)
+        cls = "md-compare-baseline" if abs(tick - 100) < 1e-6 else "md-compare-grid"
+        grid.append(
+            '            <line class="%s" x1="%s" y1="%.1f" x2="%s" y2="%.1f"></line>'
+            % (cls, pad_l, y, w - pad_r, y)
+        )
+        label = format(tick, ",.0f") if abs(tick - round(tick)) < 1e-6 else format(tick, ",.1f")
+        labels.append(
+            '            <text class="md-compare-ylabel" x="%s" y="%.1f">%s</text>'
+            % (pad_l - 6, y + 3, esc(label))
+        )
+
+    start_label = format_short_date(left[0][0] or chart.get("start") or "")
+    end_label = format_short_date(left[-1][0] or chart.get("end") or "")
+    title = chart.get("label") or "Past 12 months, rebased to 100"
+    aria = "%s. SPX6900 and the S&P 500 from %s to %s." % (title, start_label, end_label)
+
+    return (
+        '          <p class="figure-label">%s</p>\n'
+        '          <ul class="md-compare-legend">\n'
+        '            <li><span class="md-compare-swatch" aria-hidden="true"></span>SPX6900</li>\n'
+        '            <li><span class="md-compare-swatch is-sp500" aria-hidden="true"></span>S&amp;P 500</li>\n'
+        "          </ul>\n"
+        '          <svg class="md-compare-svg" viewBox="0 0 %s %s" width="100%%" height="200" role="img" aria-label="%s">\n'
+        "%s\n"
+        "%s\n"
+        '            <path class="md-compare-line is-sp500" d="%s" fill="none"></path>\n'
+        '            <path class="md-compare-line" d="%s" fill="none"></path>\n'
+        '            <text class="md-spark-label" x="%s" y="%s">%s</text>\n'
+        '            <text class="md-spark-label md-spark-label-end" x="%s" y="%s">%s</text>\n'
+        "          </svg>"
+        % (
+            esc(title),
+            w,
+            h,
+            esc(aria),
+            "\n".join(grid),
+            "\n".join(labels),
+            esc(path_for(right)),
+            esc(path_for(left)),
+            pad_l,
+            h - 8,
+            esc(start_label),
+            w - pad_r,
+            h - 8,
+            esc(end_label),
+        )
+    )
+
+
+def comparison_sources_sentence(data: dict) -> str:
+    sources = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+    spx = sources.get("spx6900") if isinstance(sources, dict) else None
+    sp500 = sources.get("sp500") if isinstance(sources, dict) else None
+    names = []
+    if isinstance(spx, list):
+        gecko = next((s for s in spx if isinstance(s, dict) and s.get("name") == "CoinGecko"), None)
+        llama = next((s for s in spx if isinstance(s, dict) and s.get("name") == "DefiLlama"), None)
+        if gecko and llama:
+            names.append(
+                "SPX6900 daily prices for the past year come from %s; earlier prices, used for the comparison since %s, come from %s"
+                % (
+                    source_link(gecko.get("name"), gecko.get("url")),
+                    format_short_date(data.get("common_start") or "") or "the first available date",
+                    source_link(llama.get("name"), llama.get("url")),
+                )
+            )
+        elif gecko or llama:
+            only = gecko or llama
+            names.append(
+                "SPX6900 daily prices come from %s"
+                % source_link(only.get("name"), only.get("url"))
+            )
+    if isinstance(sp500, dict) and sp500.get("name"):
+        label = source_link(sp500.get("name"), sp500.get("url"))
+        if sp500.get("name") == "FRED":
+            names.append(
+                "S&amp;P 500 daily closes come from the Federal Reserve Bank of St. Louis (%s)"
+                % label
+            )
+        else:
+            names.append("S&amp;P 500 daily closes come from %s" % label)
+    if not names:
+        return "Sources are named above."
+    text = ". ".join(names)
+    if not text.endswith("."):
+        text += "."
+    return text
+
+
+def render_comparison(data: dict) -> str:
+    periods = data.get("periods") if isinstance(data, dict) else None
+    if not isinstance(periods, list) or not periods:
+        return (
+            '        <p class="figure-note">Price returns against the S&amp;P 500 will appear here once the first snapshot is recorded.</p>'
+        )
+
+    rows = []
+    for row in periods:
+        if not isinstance(row, dict):
+            continue
+        label = row.get("label") or row.get("id") or "Period"
+        left = row.get("spx6900")
+        right = row.get("sp500")
+        rows.append(
+            "            <tr>\n"
+            '              <th scope="row">%s</th>\n'
+            '              <td class="%s">%s</td>\n'
+            '              <td class="%s">%s</td>\n'
+            "            </tr>"
+            % (
+                esc(label),
+                esc(change_class(left)),
+                esc(format_return(left)),
+                esc(change_class(right)),
+                esc(format_return(right)),
+            )
+        )
+    if not rows:
+        return (
+            '        <p class="figure-note">Price returns against the S&amp;P 500 will appear here once the first snapshot is recorded.</p>'
+        )
+
+    as_of = format_as_of_date(data.get("as_of") or "")
+    chart = render_comparison_chart(data.get("chart") or {})
+    if chart:
+        chart_html = '          <div class="md-compare-chart">\n%s\n          </div>\n' % chart
+    else:
+        chart_html = ""
+
+    method = (
+        "Price returns are calculated over the same dates for both series, using the last available close on or before the start of each period and the latest shared close. "
+        "The S&amp;P 500 figures are the price index and do not include dividends. "
+        "%s "
+        "The chart shows the past 12 months with both series rebased to 100 at the start of that window. "
+        "Figures are not live and are refreshed once a day."
+        % comparison_sources_sentence(data)
+    )
+    # Collapse any doubled spaces if a source sentence is empty-ish.
+    method = " ".join(method.split())
+
+    lead_note = as_of
+    if data.get("as_of_sp500") and data.get("as_of") and data.get("as_of_sp500") != data.get("as_of"):
+        # Should not happen when as_of is the shared close, but keep a fallback.
+        pass
+
+    return (
+        '        <div class="md-compare">\n'
+        '          <div class="md-table-wrap">\n'
+        + (('            <p class="figure-note" id="comparison-asof">%s</p>\n' % esc(as_of)) if as_of else "")
+        + '            <table class="md-table md-compare-table">\n'
+        "              <thead>\n"
+        "                <tr>\n"
+        '                  <th scope="col">Period</th>\n'
+        '                  <th scope="col" class="num">SPX6900</th>\n'
+        '                  <th scope="col" class="num">S&amp;P 500</th>\n'
+        "                </tr>\n"
+        "              </thead>\n"
+        "              <tbody>\n"
+        "%s\n"
+        "              </tbody>\n"
+        "            </table>\n"
+        "          </div>\n"
+        "%s"
+        "        </div>\n"
+        '        <div class="md-note" id="comparison-method">\n'
+        "          <h3>Sources and method</h3>\n"
+        "          <p>%s</p>\n"
+        "        </div>"
+        % (
+            "\n".join(rows),
+            chart_html,
+            method,
+        )
+    )
+
+
 def build() -> None:
     if not PAGE.exists():
         raise BuildError("missing %s" % PAGE)
     page = PAGE.read_text()
     holders = load_json(HOLDERS)
     market = load_json(MARKET)
+    comparison = load_json(COMPARISON)
 
     if holders.get("total") is None:
         lead = (
@@ -521,6 +815,7 @@ def build() -> None:
     page = replace_block(page, "holders-chains", chains)
     page = replace_block(page, "holders-method", method)
     page = replace_block(page, "market-snapshot", render_market_snapshot(market))
+    page = replace_block(page, "comparison", render_comparison(comparison))
     PAGE.write_text(page)
     print("baked figures into %s" % PAGE.relative_to(ROOT))
 

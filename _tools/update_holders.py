@@ -4,9 +4,9 @@
 Run from the repo root:
     python3 _tools/update_holders.py
 
-Writes data/holders.json, then refreshes data/market.json and bakes both
-into market-data/index.html. Jekyll skips folders starting with "_", so
-this file is not published.
+Writes data/holders.json, then refreshes data/market.json and
+data/comparison.json and bakes the figures into market-data/index.html.
+Jekyll skips folders starting with "_", so this file is not published.
 """
 from __future__ import annotations
 
@@ -288,6 +288,11 @@ def main() -> int:
         load_tool("update_market").update()
     except Exception as e:
         print("market snapshot not refreshed: %s" % e)
+
+    try:
+        load_tool("update_comparison").update()
+    except Exception as e:
+        print("comparison snapshot not refreshed: %s" % e)
 
     load_tool("build_market_data").build()
     return 0
