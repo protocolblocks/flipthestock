@@ -26,7 +26,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="../site.css?v=c6df58d3">
+  <link rel="stylesheet" href="../site.css?v=a86b4839">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -279,12 +279,25 @@
                   <td class="num" id="conc-top10">12.7%</td>
                 </tr>
                 <tr>
-                  <th scope="row">Top 100 wallets</th>
-                  <td class="num" id="conc-top100">40.0%</td>
+                  <th scope="row">Wallets 11–100</th>
+                  <td class="num" id="conc-next90">27.3%</td>
+                </tr>
+                <tr>
+                  <th scope="row">All other wallets (49,762)</th>
+                  <td class="num" id="conc-other">28.3%</td>
+                </tr>
+                <tr>
+                  <th scope="row">Excluded addresses (35)</th>
+                  <td class="num" id="conc-excluded">31.7%</td>
+                </tr>
+                <tr class="md-total">
+                  <th scope="row">Total</th>
+                  <td class="num" id="conc-total">100.0%</td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p class="figure-note">Of the 1 billion total supply on Ethereum.</p>
         </div>
         <!-- /generated:holders-concentration -->
 
@@ -293,7 +306,7 @@
           <h3>Sources and method</h3>
           <p>This counts wallets with a non-zero balance, including exchange and contract wallets. Wallets are counted per chain, so someone holding on more than one chain is counted more than once. The total adds the Ethereum token to the bridged copies on Base and Solana. Bridged copies on BNB Chain and Sui are omitted because no reliable free source returned a current figure.</p>
           <p>Ethereum: <a href="https://ethplorer.io/address/0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c" target="_blank" rel="noopener noreferrer">Ethplorer</a>. Base: <a href="https://www.geckoterminal.com/base/tokens/0x50da645f148798f68ef2d7db7c1cb22a6819bb2c" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>. Solana: <a href="https://www.geckoterminal.com/solana/tokens/J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>. Ethereum concentration: <a href="https://eth.blockscout.com/token/0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C" target="_blank" rel="noopener noreferrer">Blockscout</a>.</p>
-          <p>Holder concentration is for Ethereum only and is a share of the 1 billion total supply. The top 10 and top 100 figures count the largest wallets after leaving out exchange hot and cold wallets, the token contract, liquidity pools, bridges and burn addresses. Labels come from Blockscout; pool addresses are also taken from DexScreener. Solana is omitted because no reliable free source returned a labelled list of top holders. 23 such addresses were left out of this snapshot.</p>
+          <p>Shares are of the 1 billion total supply on Ethereum and add up to 100%. Excluded addresses are exchange wallets, liquidity pools, bridges and the burn address. Labels come from Blockscout; pool addresses are also taken from DexScreener. Solana is omitted because no reliable free source returned a labelled list of top holders.</p>
         <!-- /generated:holders-method -->
         </div>
       </section>
@@ -369,7 +382,7 @@
   <!-- /chrome:footer -->
   <script src="../edition.js?v=d1af8f9d"></script>
   <script src="../ticker.js?v=179352f9"></script>
-  <script src="market-data.js?v=6e14708d"></script>
+  <script src="market-data.js?v=2c9e05e5"></script>
   <script data-goatcounter="https://flipthestock.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

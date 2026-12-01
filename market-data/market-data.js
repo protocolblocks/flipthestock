@@ -46,8 +46,20 @@
   }
 
   function validConcentration(conc) {
-    return !!(conc && typeof conc.top10_pct === "number" && isFinite(conc.top10_pct) && conc.top10_pct >= 0
-      && typeof conc.top100_pct === "number" && isFinite(conc.top100_pct) && conc.top100_pct >= 0);
+    if (!conc || !conc.rows || conc.rows.length !== 4) return false;
+    for (var i = 0; i < conc.rows.length; i++) {
+      var pct = conc.rows[i] && conc.rows[i].display_pct;
+      if (typeof pct !== "number" || !isFinite(pct) || pct < 0) return false;
+    }
+    return true;
+  }
+
+  function concentrationRowLabel(row) {
+    var label = row.label || row.id || "Wallets";
+    if ((row.id === "other" || row.id === "excluded") && typeof row.count === "number" && isFinite(row.count) && row.count >= 0) {
+      return label + " (" + formatCount(row.count) + ")";
+    }
+    return label;
   }
 
   function asDate(iso) {
@@ -236,23 +248,30 @@
       return;
     }
     var chain = conc.chain_name || "Ethereum";
+    var body = conc.rows.map(function (row) {
+      var idAttr = row.id ? ' id="conc-' + escapeHtml(row.id) + '"' : "";
+      return (
+        "<tr>" +
+          '<th scope="row">' + escapeHtml(concentrationRowLabel(row)) + "</th>" +
+          '<td class="num"' + idAttr + ">" + escapeHtml(formatPct(row.display_pct)) + "</td>" +
+        "</tr>"
+      );
+    }).join("");
     el.hidden = false;
     el.innerHTML =
       '<p class="figure-label" id="concentration-label">Holder concentration (' + escapeHtml(chain) + ")</p>" +
       '<div class="md-table-wrap">' +
         '<table class="md-table md-facts">' +
           "<tbody>" +
-            "<tr>" +
-              '<th scope="row">Top 10 wallets</th>' +
-              '<td class="num" id="conc-top10">' + escapeHtml(formatPct(conc.top10_pct)) + "</td>" +
-            "</tr>" +
-            "<tr>" +
-              '<th scope="row">Top 100 wallets</th>' +
-              '<td class="num" id="conc-top100">' + escapeHtml(formatPct(conc.top100_pct)) + "</td>" +
+            body +
+            '<tr class="md-total">' +
+              '<th scope="row">Total</th>' +
+              '<td class="num" id="conc-total">100.0%</td>' +
             "</tr>" +
           "</tbody>" +
         "</table>" +
-      "</div>";
+      "</div>" +
+      '<p class="figure-note">Of the 1 billion total supply on Ethereum.</p>';
   }
 
   function renderMethod(data) {

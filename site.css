@@ -1379,6 +1379,13 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .md-concentration[hidden] { display: none; }
 .md-concentration .figure-label { margin-bottom: 12px; }
 .md-concentration .md-table-wrap { margin-top: 0; }
+.md-concentration .md-total th,
+.md-concentration .md-total td {
+  border-bottom: 0;
+  border-top: 1px solid var(--ink);
+  padding-top: 14px;
+}
+.md-concentration .figure-note { margin-top: 12px; }
 .md-note {
   margin-top: 28px;
 }

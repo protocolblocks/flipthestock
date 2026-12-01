@@ -251,16 +251,29 @@ class ConcentrationTests(unittest.TestCase):
             )
         )
 
+    def test_largest_remainder_sums_to_100(self):
+        self.assertEqual(
+            holders.round_shares_to_pct([12.6615, 27.3503, 28.7857, 31.2025]),
+            [12.7, 27.3, 28.8, 31.2],
+        )
+        self.assertEqual(sum(holders.round_shares_to_pct([12.6615, 27.3503, 28.7857, 31.2025])), 100.0)
+        # Ordinary rounding of each row would be 33.3 + 33.3 + 33.3 + 0.0 = 99.9.
+        self.assertEqual(
+            holders.round_shares_to_pct([33.3333, 33.3333, 33.3333, 0.0001]),
+            [33.4, 33.3, 33.3, 0.0],
+        )
+        self.assertEqual(holders.round_shares_to_pct([20.0, 18.0, 45.1, 16.9]), [20.0, 18.0, 45.1, 16.9])
+
     def test_compute_and_render(self):
         # 1 billion tokens, 8 decimals. After dropping a burn and a bridge,
-        # the next 10 and 100 wallets should produce known percentages.
+        # the remaining supply is split across top 10, wallets 11-100, and the rest.
         unit = 10 ** 8
         total = 1_000_000_000 * unit
         rows = [
             {"address": "0x000000000000000000000000000000000000dEaD", "value": 69_000_000 * unit, "name": "", "tags": [{"name": "Burn"}]},
             {"address": "0x3ee18B2214AFF97000D974cf647E7C347E8fa585", "value": 100_000_000 * unit, "name": "TokenBridge", "tags": [{"name": "Bridge"}]},
         ]
-        # 10 wallets of 2% each, then 90 of 0.2% each: top 10 = 20%, top 100 = 38%.
+        # 10 wallets of 2% each, then 90 of 0.2% each. The leftover 45.1% is "all other".
         for i in range(10):
             rows.append({"address": "0x%040x" % (i + 1), "value": 20_000_000 * unit, "name": "", "tags": []})
         for i in range(90):
@@ -270,15 +283,23 @@ class ConcentrationTests(unittest.TestCase):
             total_supply=total,
             decimals=8,
             as_of="2026-12-01T08:00:00-06:00",
+            holder_count=1000,
         )
         self.assertEqual(conc["chain"], "ethereum")
         self.assertEqual(conc["source"], "Blockscout")
         self.assertEqual(conc["top10_pct"], 20.0)
-        self.assertEqual(conc["top100_pct"], 38.0)
+        self.assertEqual(conc["next90_pct"], 18.0)
+        self.assertEqual(conc["other_pct"], 45.1)
+        self.assertEqual(conc["excluded_pct"], 16.9)
         self.assertEqual(conc["excluded_count"], 2)
         self.assertEqual(conc["total_supply"], 1_000_000_000)
-        self.assertIn("Ethereum only", conc["note"])
-        self.assertIn("2 such addresses", conc["note"])
+        self.assertEqual(conc["holder_count"], 1000)
+        self.assertEqual([row["display_pct"] for row in conc["rows"]], [20.0, 18.0, 45.1, 16.9])
+        self.assertEqual(sum(row["display_pct"] for row in conc["rows"]), 100.0)
+        self.assertEqual(conc["rows"][2]["count"], 898)  # 1000 - 100 - 2
+        self.assertIn("add up to 100%", conc["note"])
+        self.assertIn("1 billion total supply", conc["note"])
+        self.assertNotIn("2 such addresses", conc["note"])
         reasons = {row["reason"] for row in conc["excluded"]}
         self.assertIn("burn address", reasons)
         self.assertIn("Wormhole Token Bridge", reasons)
@@ -289,8 +310,17 @@ class ConcentrationTests(unittest.TestCase):
         self.assertIn("Holder concentration (Ethereum)", html)
         self.assertIn("Top 10 wallets", html)
         self.assertIn("20.0%", html)
-        self.assertIn("Top 100 wallets", html)
-        self.assertIn("38.0%", html)
+        self.assertIn("Wallets 11–100", html)
+        self.assertIn("18.0%", html)
+        self.assertIn("All other wallets (898)", html)
+        self.assertIn("45.1%", html)
+        self.assertIn("Excluded addresses (2)", html)
+        self.assertIn("16.9%", html)
+        self.assertIn("md-total", html)
+        self.assertIn("Total", html)
+        self.assertIn("100.0%", html)
+        self.assertIn("Of the 1 billion total supply on Ethereum.", html)
+        self.assertNotIn("Top 100 wallets", html)
 
         method = build.render_holders_method({
             "note": "A short method note.",
@@ -302,7 +332,8 @@ class ConcentrationTests(unittest.TestCase):
         self.assertIn("Ethereum concentration:", method)
         self.assertIn("Blockscout", method)
         self.assertIn("eth.blockscout.com/token/", method)
-        self.assertIn("leaving out exchange hot and cold wallets", method)
+        self.assertIn("add up to 100%", method)
+        self.assertIn("Excluded addresses are exchange wallets", method)
 
         empty = build.render_holders_concentration({})
         self.assertIn("hidden", empty)

@@ -369,18 +369,25 @@ def render_holders_chains(data: dict) -> str:
 def valid_concentration(conc) -> bool:
     if not isinstance(conc, dict):
         return False
-    top10 = conc.get("top10_pct")
-    top100 = conc.get("top100_pct")
-    return (
-        isinstance(top10, (int, float))
-        and isinstance(top100, (int, float))
-        and not isinstance(top10, bool)
-        and not isinstance(top100, bool)
-        and math.isfinite(top10)
-        and math.isfinite(top100)
-        and top10 >= 0
-        and top100 >= 0
-    )
+    rows = conc.get("rows")
+    if not isinstance(rows, list) or len(rows) != 4:
+        return False
+    for row in rows:
+        if not isinstance(row, dict):
+            return False
+        pct = row.get("display_pct")
+        if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not math.isfinite(pct) or pct < 0:
+            return False
+    return True
+
+
+def concentration_row_label(row: dict) -> str:
+    label = row.get("label") or row.get("id") or "Wallets"
+    row_id = row.get("id")
+    count = row.get("count")
+    if row_id in {"other", "excluded"} and isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+        return "%s (%s)" % (label, format_count(count))
+    return label
 
 
 def render_holders_concentration(data: dict) -> str:
@@ -389,25 +396,34 @@ def render_holders_concentration(data: dict) -> str:
         return '        <div class="md-concentration" id="holders-concentration" hidden></div>'
     chain = conc.get("chain_name") or "Ethereum"
     label = "Holder concentration (%s)" % chain
+    body = []
+    for row in conc["rows"]:
+        row_id = row.get("id") or ""
+        id_attr = ' id="conc-%s"' % esc(row_id) if row_id else ""
+        body.append(
+            "                <tr>\n"
+            '                  <th scope="row">%s</th>\n'
+            '                  <td class="num"%s>%s</td>\n'
+            "                </tr>"
+            % (esc(concentration_row_label(row)), id_attr, esc(format_pct(row["display_pct"])))
+        )
     return (
         '        <div class="md-concentration" id="holders-concentration">\n'
         '          <p class="figure-label" id="concentration-label">%s</p>\n'
         '          <div class="md-table-wrap">\n'
         '            <table class="md-table md-facts">\n'
         "              <tbody>\n"
-        "                <tr>\n"
-        '                  <th scope="row">Top 10 wallets</th>\n'
-        '                  <td class="num" id="conc-top10">%s</td>\n'
-        "                </tr>\n"
-        "                <tr>\n"
-        '                  <th scope="row">Top 100 wallets</th>\n'
-        '                  <td class="num" id="conc-top100">%s</td>\n'
+        "%s\n"
+        '                <tr class="md-total">\n'
+        '                  <th scope="row">Total</th>\n'
+        '                  <td class="num" id="conc-total">100.0%%</td>\n'
         "                </tr>\n"
         "              </tbody>\n"
         "            </table>\n"
         "          </div>\n"
+        '          <p class="figure-note">Of the 1 billion total supply on Ethereum.</p>\n'
         "        </div>"
-        % (esc(label), esc(format_pct(conc["top10_pct"])), esc(format_pct(conc["top100_pct"])))
+        % (esc(label), "\n".join(body))
     )
 
 

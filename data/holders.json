@@ -74,17 +74,50 @@
     }
   ],
   "concentration": {
-    "as_of": "2026-12-01T08:39:59-06:00",
+    "as_of": "2026-12-01T08:47:07-06:00",
     "source": "Blockscout",
     "source_url": "https://eth.blockscout.com/token/0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C",
     "chain": "ethereum",
     "chain_name": "Ethereum",
     "total_supply": 1000000000.0,
     "decimals": 8,
+    "holder_count": 49897,
     "top10_pct": 12.6615,
-    "top100_pct": 40.0118,
-    "excluded_count": 23,
-    "holders_fetched": 150,
+    "next90_pct": 27.3503,
+    "other_pct": 28.319,
+    "excluded_pct": 31.6692,
+    "excluded_count": 35,
+    "holders_fetched": 400,
+    "rows": [
+      {
+        "id": "top10",
+        "label": "Top 10 wallets",
+        "pct": 12.6615,
+        "display_pct": 12.7,
+        "count": 10
+      },
+      {
+        "id": "next90",
+        "label": "Wallets 11\u2013100",
+        "pct": 27.3503,
+        "display_pct": 27.3,
+        "count": 90
+      },
+      {
+        "id": "other",
+        "label": "All other wallets",
+        "pct": 28.319,
+        "display_pct": 28.3,
+        "count": 49762
+      },
+      {
+        "id": "excluded",
+        "label": "Excluded addresses",
+        "pct": 31.6692,
+        "display_pct": 31.7,
+        "count": 35
+      }
+    ],
     "excluded": [
       {
         "address": "0x3ee18b2214aff97000d974cf647e7c347e8fa585",
@@ -114,7 +147,7 @@
         "address": "0x52c77b0cb827afbad022e6d6caf2c44452edbc39",
         "reason": "liquidity pool/DEX pair (uniswap SPX/WETH)",
         "label": "Uniswap V2",
-        "share_pct": 1.4325
+        "share_pct": 1.4335
       },
       {
         "address": "0xd2dd7b597fd2435b6db61ddf48544fd931e6869f",
@@ -223,8 +256,80 @@
         "reason": "exchange wallet",
         "label": "Indodax: Hot Wallet",
         "share_pct": 0.0928
+      },
+      {
+        "address": "0x446b86a33e2a438f569b15855189e3da28d027ba",
+        "reason": "exchange wallet",
+        "label": "ERC1967Proxy",
+        "share_pct": 0.0804
+      },
+      {
+        "address": "0xb8e6d31e7b212b2b7250ee9c26c56cebbfbe6b23",
+        "reason": "exchange wallet",
+        "label": "ERC1967Proxy",
+        "share_pct": 0.0663
+      },
+      {
+        "address": "0x3154cf16ccdb4c6d922629664174b904d80f2c35",
+        "reason": "Base L1 Standard Bridge",
+        "label": "L1ChugSplashProxy",
+        "share_pct": 0.0528
+      },
+      {
+        "address": "0x5b71d5fd6bb118665582dd87922bf3b9de6c75f9",
+        "reason": "exchange wallet",
+        "label": "Crypto.com 21",
+        "share_pct": 0.0407
+      },
+      {
+        "address": "0x7c1c4a2cf81d2fc83b89bfd34f4d2c7e90044b32",
+        "reason": "liquidity pool/DEX pair (uniswap SPX/SPX)",
+        "label": "JamUniswapV2Pair",
+        "share_pct": 0.0331
+      },
+      {
+        "address": "0x120051a72966950b8ce12eb5496b5d1eeec1541b",
+        "reason": "exchange wallet",
+        "label": "LBank: Hot Wallet 3",
+        "share_pct": 0.0329
+      },
+      {
+        "address": "0x0d0707963952f2fba59dd06f2b425ace40b492fe",
+        "reason": "exchange wallet",
+        "label": "Gate.io: Hot Wallet",
+        "share_pct": 0.0314
+      },
+      {
+        "address": "0xdb861e302ef7b7578a448e951aede06302936c28",
+        "reason": "exchange wallet",
+        "label": "Phemex 1",
+        "share_pct": 0.0299
+      },
+      {
+        "address": "0x7c706586679af2ba6d1a9fc2da9c6af59883fdd3",
+        "reason": "liquidity pool/DEX pair (uniswap SPX/WETH)",
+        "label": "UniswapV3Pool",
+        "share_pct": 0.0276
+      },
+      {
+        "address": "0x1157a2076b9bb22a85cc2c162f20fab3898f4101",
+        "reason": "exchange wallet",
+        "label": "FalconX: 0x115...101",
+        "share_pct": 0.0254
+      },
+      {
+        "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
+        "reason": "exchange wallet",
+        "label": "KuCoin: Hot Wallet",
+        "share_pct": 0.0242
+      },
+      {
+        "address": "0xa74e8ae2f83d2564af25420ad4d6a7fe224b053f",
+        "reason": "exchange wallet",
+        "label": "Binance: Deposit Address",
+        "share_pct": 0.0208
       }
     ],
-    "note": "Holder concentration is for Ethereum only and is a share of the 1 billion total supply. The top 10 and top 100 figures count the largest wallets after leaving out exchange hot and cold wallets, the token contract, liquidity pools, bridges and burn addresses. Labels come from Blockscout; pool addresses are also taken from DexScreener. Solana is omitted because no reliable free source returned a labelled list of top holders. 23 such addresses were left out of this snapshot."
+    "note": "Shares are of the 1 billion total supply on Ethereum and add up to 100%. Excluded addresses are exchange wallets, liquidity pools, bridges and the burn address. Labels come from Blockscout; pool addresses are also taken from DexScreener. Solana is omitted because no reliable free source returned a labelled list of top holders."
   }
 }

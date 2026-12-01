@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import re
 import time
 import urllib.error
@@ -141,15 +142,15 @@ SAFE_MARKERS = (
 )
 
 CONCENTRATION_NOTE = (
-    "Holder concentration is for Ethereum only and is a share of the 1 billion "
-    "total supply. The top 10 and top 100 figures count the largest wallets after "
-    "leaving out exchange hot and cold wallets, the token contract, liquidity "
-    "pools, bridges and burn addresses. Labels come from Blockscout; pool "
-    "addresses are also taken from DexScreener. Solana is omitted because no "
-    "reliable free source returned a labelled list of top holders."
+    "Shares are of the 1 billion total supply on Ethereum and add up to 100%. "
+    "Excluded addresses are exchange wallets, liquidity pools, bridges and the "
+    "burn address. Labels come from Blockscout; pool addresses are also taken "
+    "from DexScreener. Solana is omitted because no reliable free source "
+    "returned a labelled list of top holders."
 )
 
-# Fetch enough holders that, after exclusions, 100 remain, with a margin.
+# Fetch enough holders that, after exclusions, 100 remain. Extra pages
+# improve the excluded-address total, so the long tail is cleaner.
 CONCENTRATION_TARGET_KEPT = 120
 CONCENTRATION_MAX_PAGES = 8
 
@@ -388,12 +389,13 @@ def dex_pool_exclusions(address: str) -> dict[str, str]:
     return found
 
 
-def fetch_blockscout_token() -> tuple[int, int]:
+def fetch_blockscout_token() -> tuple[int, int, int]:
     url = "https://eth.blockscout.com/api/v2/tokens/%s" % ETH
     data = get_json(url)
     decimals = as_raw_int(data.get("decimals"), "token decimals")
     total = as_raw_int(data.get("total_supply"), "total supply")
-    return total, decimals
+    holder_count = as_raw_int(data.get("holders_count"), "holder count")
+    return total, decimals, holder_count
 
 
 def fetch_blockscout_holders(extra_exclude: dict[str, str]) -> list[dict]:
@@ -440,8 +442,6 @@ def fetch_blockscout_holders(extra_exclude: dict[str, str]) -> list[dict]:
             "Blockscout holders page %s: %s fetched, %s kept after exclusions"
             % (page + 1, len(holders), kept)
         )
-        if kept >= CONCENTRATION_TARGET_KEPT:
-            break
         nxt = data.get("next_page_params")
         if not isinstance(nxt, dict) or not nxt:
             break
@@ -458,6 +458,35 @@ def fetch_blockscout_holders(extra_exclude: dict[str, str]) -> list[dict]:
     return holders
 
 
+def round_shares_to_pct(shares, digits: int = 1) -> list[float]:
+    """Round shares to `digits` decimals so they sum to exactly 100.0.
+
+    Uses the largest-remainder method. `shares` must already sum to 100.
+    """
+    if len(shares) == 0:
+        return []
+    factor = 10 ** digits
+    target = 100 * factor
+    exact = []
+    for value in shares:
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value < 0:
+            raise FetchError("share is not a usable percentage: %r" % (value,))
+        exact.append(value * factor)
+    floors = [int(math.floor(value + 1e-12)) for value in exact]
+    leftover = target - sum(floors)
+    remainders = [value - floor for value, floor in zip(exact, floors)]
+    order = sorted(range(len(shares)), key=lambda i: (-remainders[i], i))
+    result = floors[:]
+    if leftover > 0:
+        for i in order[:leftover]:
+            result[i] += 1
+    elif leftover < 0:
+        reduce_order = sorted(range(len(shares)), key=lambda i: (remainders[i], i))
+        for i in reduce_order[: -leftover]:
+            result[i] -= 1
+    return [n / factor for n in result]
+
+
 def compute_concentration(
     holders: list[dict],
     *,
@@ -465,11 +494,13 @@ def compute_concentration(
     decimals: int,
     as_of: str,
     extra_exclude=None,
+    holder_count=None,
 ) -> dict:
     if total_supply <= 0:
         raise FetchError("total supply must be positive")
     kept = []
     excluded = []
+    excluded_value = 0
     for row in holders:
         if not isinstance(row, dict):
             continue
@@ -494,6 +525,7 @@ def compute_concentration(
         }
         if reason:
             excluded.append(entry)
+            excluded_value += value
         else:
             kept.append({"address": entry["address"], "value": value, "share_pct": entry["share_pct"]})
 
@@ -502,15 +534,54 @@ def compute_concentration(
             "only %s holders remain after exclusions, need 100" % len(kept)
         )
 
-    def share_of(rows: list[dict]) -> float:
-        return sum(r["value"] for r in rows) / total_supply * 100
+    top10_value = sum(r["value"] for r in kept[:10])
+    next90_value = sum(r["value"] for r in kept[10:100])
+    used = top10_value + next90_value + excluded_value
+    if used > total_supply:
+        raise FetchError("identified balances exceed total supply")
+    other_value = total_supply - used
 
-    top10_pct = share_of(kept[:10])
-    top100_pct = share_of(kept[:100])
+    top10_pct = top10_value / total_supply * 100
+    next90_pct = next90_value / total_supply * 100
+    other_pct = other_value / total_supply * 100
+    excluded_pct = excluded_value / total_supply * 100
+    display = round_shares_to_pct([top10_pct, next90_pct, other_pct, excluded_pct])
+
+    other_count = None
+    if isinstance(holder_count, int) and not isinstance(holder_count, bool) and holder_count >= 100 + len(excluded):
+        other_count = holder_count - 100 - len(excluded)
+
     unit = 10 ** decimals
-    note = CONCENTRATION_NOTE
-    if excluded:
-        note += " %s such addresses were left out of this snapshot." % len(excluded)
+    rows = [
+        {
+            "id": "top10",
+            "label": "Top 10 wallets",
+            "pct": round(top10_pct, 4),
+            "display_pct": display[0],
+            "count": 10,
+        },
+        {
+            "id": "next90",
+            "label": "Wallets 11–100",
+            "pct": round(next90_pct, 4),
+            "display_pct": display[1],
+            "count": 90,
+        },
+        {
+            "id": "other",
+            "label": "All other wallets",
+            "pct": round(other_pct, 4),
+            "display_pct": display[2],
+            "count": other_count,
+        },
+        {
+            "id": "excluded",
+            "label": "Excluded addresses",
+            "pct": round(excluded_pct, 4),
+            "display_pct": display[3],
+            "count": len(excluded),
+        },
+    ]
     return {
         "as_of": as_of,
         "source": "Blockscout",
@@ -519,19 +590,38 @@ def compute_concentration(
         "chain_name": "Ethereum",
         "total_supply": total_supply / unit if unit else total_supply,
         "decimals": decimals,
+        "holder_count": holder_count if isinstance(holder_count, int) and not isinstance(holder_count, bool) else None,
         "top10_pct": round(top10_pct, 4),
-        "top100_pct": round(top100_pct, 4),
+        "next90_pct": round(next90_pct, 4),
+        "other_pct": round(other_pct, 4),
+        "excluded_pct": round(excluded_pct, 4),
         "excluded_count": len(excluded),
         "holders_fetched": len(holders),
+        "rows": rows,
         "excluded": excluded,
-        "note": note,
+        "note": CONCENTRATION_NOTE,
     }
+
+
+def concentration_is_complete(conc) -> bool:
+    if not isinstance(conc, dict):
+        return False
+    rows = conc.get("rows")
+    if not isinstance(rows, list) or len(rows) != 4:
+        return False
+    for row in rows:
+        if not isinstance(row, dict):
+            return False
+        pct = row.get("display_pct")
+        if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not math.isfinite(pct) or pct < 0:
+            return False
+    return True
 
 
 def fetch_concentration(as_of: str) -> dict:
     extra = dex_pool_exclusions(ETH)
     time.sleep(0.4)
-    total_supply, decimals = fetch_blockscout_token()
+    total_supply, decimals, holder_count = fetch_blockscout_token()
     time.sleep(0.4)
     holders = fetch_blockscout_holders(extra)
     result = compute_concentration(
@@ -540,13 +630,17 @@ def fetch_concentration(as_of: str) -> dict:
         decimals=decimals,
         as_of=as_of,
         extra_exclude=extra,
+        holder_count=holder_count,
     )
     print(
-        "Ethereum concentration: top 10 %s%%, top 100 %s%% (excluded %s of %s)"
+        "Ethereum concentration: top 10 %s%%, wallets 11-100 %s%%, other %s%%, excluded %s%% (n=%s of %s holders, fetched %s)"
         % (
-            result["top10_pct"],
-            result["top100_pct"],
+            result["rows"][0]["display_pct"],
+            result["rows"][1]["display_pct"],
+            result["rows"][2]["display_pct"],
+            result["rows"][3]["display_pct"],
             result["excluded_count"],
+            result.get("holder_count"),
             result["holders_fetched"],
         )
     )
@@ -665,7 +759,7 @@ def main() -> int:
         payload["concentration"] = fetch_concentration(payload["updated_at"])
     except FetchError as e:
         prior = existing.get("concentration") if isinstance(existing, dict) else None
-        if isinstance(prior, dict) and isinstance(prior.get("top10_pct"), (int, float)) and isinstance(prior.get("top100_pct"), (int, float)):
+        if concentration_is_complete(prior):
             print("concentration not refreshed, keeping previous snapshot: %s" % e)
             payload["concentration"] = prior
         else:
