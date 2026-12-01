@@ -1010,7 +1010,17 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   text-transform: uppercase;
   text-align: right;
 }
-.stream-body { display: block; color: inherit; }
+.stream-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  color: inherit;
+}
+.stream-item-has-thumb .stream-body {
+  grid-template-columns: minmax(0, 1fr) 167px;
+}
+.stream-copy { min-width: 0; }
 .stream-body:hover { color: inherit; }
 .stream-body:hover .stream-title { color: var(--claret); }
 .stream-title {
@@ -1022,7 +1032,19 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   line-height: 1.22;
 }
 .stream-body .ft-dek { display: block; font-size: 14px; }
-.stream-body .ft-stamp { margin-top: 8px; }
+.stream-body .ft-stamp { display: none; margin-top: 8px; }
+.stream-thumb {
+  display: block;
+  width: 167px;
+  overflow: hidden;
+  background: var(--wheat);
+}
+.stream-thumb .pic {
+  display: block;
+  width: 167px;
+  height: 94px;
+  object-fit: cover;
+}
 
 /* Memes as an FT stream: copy left, thumbnail right; first item leads. */
 .wall { display: block; margin-top: 0; }
@@ -1768,6 +1790,13 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .sec-lead-title { font-size: 24px; }
   .stream-item { grid-template-columns: 1fr; gap: 4px; }
   .stream-date { display: none; }
+  .stream-body .ft-stamp { display: block; }
+  .stream-item-has-thumb .stream-body {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 14px;
+  }
+  .stream-thumb { width: 120px; }
+  .stream-thumb .pic { width: 120px; height: 68px; }
   .meme { grid-template-columns: minmax(0, 1fr) 120px; gap: 14px; }
   .meme .meme-title { font-size: 18px; }
   .meme-lead { display: flex; flex-direction: column-reverse; gap: 0; margin-left: -14px; margin-right: -14px; }

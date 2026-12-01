@@ -154,6 +154,7 @@ def valid_videos(stacks: dict) -> list:
             continue
         seen.add(key)
         out.append(item)
+    out.sort(key=lambda item: str(item.get("date") or ""), reverse=True)
     return out
 
 

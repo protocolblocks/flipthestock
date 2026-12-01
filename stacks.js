@@ -418,6 +418,8 @@
   function validVideos() {
     return data().videos.filter(function (video) {
       return !!videoKey(video);
+    }).slice().sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || ""));
     });
   }
 
@@ -698,12 +700,24 @@
       return list.map(function (article) {
         var showDate = article.date !== lastDate;
         lastDate = article.date;
-        return '<li class="stream-item"><p class="stream-date">' + (showDate ? formatDate(article.date) : "") + '</p>' +
+        var img = articleImage(article);
+        var thumb = img
+          ? '<span class="stream-thumb">' + imgTag({
+              src: "/" + img.src,
+              alt: img.alt || "",
+              className: "pic",
+              width: img.width,
+              height: img.height
+            }) + '</span>'
+          : "";
+        return '<li class="stream-item' + (img ? " stream-item-has-thumb" : "") + '"><p class="stream-date">' + (showDate ? formatDate(article.date) : "") + '</p>' +
           '<a class="stream-body" href="' + pieceHref("", article.slug) + '">' +
+          '<span class="stream-copy">' +
           '<span class="ft-tag">' + esc(article.kicker || "Latest") + '</span>' +
           '<span class="stream-title">' + esc(article.title) + '</span>' +
           '<span class="ft-dek">' + esc(article.dek) + '</span>' +
-          '<span class="ft-stamp">' + esc(stampText(article.date)) + '</span></a></li>';
+          '<span class="ft-stamp">' + esc(stampText(article.date)) + '</span></span>' +
+          thumb + '</a></li>';
       }).join("");
     }
 

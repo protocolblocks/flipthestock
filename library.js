@@ -339,23 +339,27 @@ window.STACKS = {
       credit: "Post on X · @INGE__X__"
     },
     {
-      id: "8QfHmsC_CS0",
-      title: "The Truth About SPX6900",
-      note: "SPX Filmmaker, 2 February 2026. About two minutes and thirty-eight seconds. A short titled “The Truth About SPX6900”."
-    },
-    {
       id: "ap49upiNLQ8",
+      date: "2026-11-29",
       title: "Snippets from Sunday’s Volleyball Practice Space",
       note: "Leon, 29 November 2026. About seventeen minutes and thirty-five seconds. A cut of Sunday’s Volleyball Practice Space, with Murad and other regulars, on YouTube as @leon-spx and on X as @leongaban."
     },
     {
+      id: "8QfHmsC_CS0",
+      date: "2026-11-28",
+      title: "The Truth About SPX6900",
+      note: "SPX Filmmaker, 2 February 2026. About two minutes and thirty-eight seconds. A short titled “The Truth About SPX6900”."
+    },
+    {
       id: "n1_dvGj82zA",
+      date: "2026-11-27",
       title: "Bitcoin and SPX6900, argued by the Flip The Stock Market crew",
       note: "Flip The Stock Market, 25 November 2026. A livestream of about an hour and six minutes. Four co-hosts set Bitcoin’s fixed supply against SPX6900’s complaint about the wider system, and conclude that plenty of people hold both."
     },
     {
       x: "https://x.com/MustStopMurad/status/2124964992277446975",
       poster: "videos/posters/2026-11-23-only-seen-it-with-bitcoin.jpg",
+      date: "2026-11-24",
       width: 1200,
       height: 675,
       title: "Murad has only seen this once before, with Bitcoin",
@@ -364,26 +368,31 @@ window.STACKS = {
     },
     {
       id: "tdh4QMHkXMU",
+      date: "2026-11-23",
       title: "Murad: The SPX6900 Memecoin Will Flip The US Stock Market",
       note: "NGMI, 22 October 2025. About an hour. Murad on the genesis of the token and why he calls it a movement coin."
     },
     {
       id: "dgEjKVT_KsU",
+      date: "2026-11-23",
       title: "Murad explores his memecoin thesis and support for SPX6900",
       note: "The Block, 16 July 2025. Fifty-five minutes with Tim Copeland and Kelvin Sparks. SPX6900 as a meeting point, and the flip as a talking point."
     },
     {
       id: "B6Jzj1wjJTM",
+      date: "2026-11-23",
       title: "Persist Forever — Murad on SPX6900 as a belief system",
       note: "Southern Fried Chad, 24 September 2025. About forty-nine minutes. The case that the token is a belief system rather than a trade."
     },
     {
       id: "nFnwrFWfW9w",
+      date: "2026-11-23",
       title: "Murad with threadguy, on memecoins in 2026",
       note: "TG Podcast, 20 November 2025. An hour and twelve minutes. Bitcoin, the old list of memes, and the SPX pitch inside a longer interview."
     },
     {
       id: "Urr3BeFqEZY",
+      date: "2026-11-23",
       title: "Must Stop Murad — Into the Cognisphere 058",
       note: "Southern Fried Chad, 18 November 2026. A livestream of about an hour and forty-six minutes, with Murad as the guest."
     }

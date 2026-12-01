@@ -174,6 +174,110 @@ class BakedPages(unittest.TestCase):
         self.assertIn('property="og:image:type" content="image/jpeg"', self.home)
         self.assertNotIn("/assets/og.png", self.home)
 
+    def test_every_video_has_a_site_added_date(self):
+        for video in self.stacks["videos"]:
+            self.assertRegex(
+                video.get("date") or "",
+                r"^\d{4}-\d{2}-\d{2}$",
+                video.get("title"),
+            )
+
+    def test_videos_are_listed_newest_first(self):
+        videos = self.stacks["videos"]
+        dates = [video["date"] for video in videos]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        newest = max(videos, key=lambda video: video["date"])
+        self.assertEqual(videos[0]["date"], newest["date"])
+        self.assertEqual(videos[0]["title"], newest["title"])
+
+        def card_titles(html):
+            return re.findall(r'class="ft-card-title">(.*?)</span>', html)
+
+        def page_titles(html):
+            return re.findall(r'<h2><a href="[^"]+">(.*?)</a></h2>', html)
+
+        video_row = re.search(
+            r"<!-- baked:video-row -->(.*?)<!-- /baked:video-row -->", self.home, re.S
+        ).group(1)
+        self.assertEqual(card_titles(video_row), [v["title"] for v in videos[:4]])
+        first_card = video_row.split("</article>", 1)[0]
+        self.assertIn("Featured video", first_card)
+        self.assertIn(videos[0]["title"], first_card)
+
+        videos_page = (ROOT / "videos/index.html").read_text()
+        stack = re.search(
+            r"<!-- baked:stack -->(.*?)<!-- /baked:stack -->", videos_page, re.S
+        ).group(1)
+        listed = page_titles(stack)
+        self.assertGreaterEqual(len(listed), 1)
+        self.assertEqual(listed, [v["title"] for v in videos[: len(listed)]])
+        self.assertIn("video-lead", stack.split("</article>", 1)[0])
+
+    def test_articles_list_shows_thumbnails_when_a_piece_has_an_image(self):
+        html = (ROOT / "articles/index.html").read_text()
+        stack = re.search(
+            r"<!-- baked:stack -->(.*?)<!-- /baked:stack -->", html, re.S
+        ).group(1)
+        articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
+        # The lead story is the newest piece; the stream starts after it.
+        stream = stack.split('<ol class="stream">', 1)[1]
+        items = re.findall(r'<li class="stream-item.*?</li>', stream, re.S)
+        self.assertGreaterEqual(len(items), 1)
+        stream_articles = articles[1 : 1 + len(items)]
+        self.assertEqual(len(items), len(stream_articles))
+        imaged = 0
+        text_only = 0
+        for article, item in zip(stream_articles, items):
+            self.assertIn('href="' + article["slug"] + '/"', item)
+            if article.get("image"):
+                imaged += 1
+                self.assertIn("stream-item-has-thumb", item)
+                self.assertIn('class="stream-thumb"', item)
+                self.assertIn("/" + article["image"], item)
+                img = re.search(r"<img\b[^>]+>", item).group(0)
+                self.assertIn('loading="lazy"', img)
+                self.assertRegex(img, r'width="\d+"')
+                self.assertRegex(img, r'height="\d+"')
+            else:
+                text_only += 1
+                self.assertNotIn("stream-item-has-thumb", item)
+                self.assertNotIn("stream-thumb", item)
+                self.assertNotIn("<img", item)
+        self.assertGreaterEqual(imaged, 1)
+        self.assertGreaterEqual(text_only, 1)
+
+        css = (ROOT / "site.css").read_text()
+        self.assertIn(".stream-thumb .pic", css)
+        self.assertIn("width: 167px", css)
+        self.assertIn("height: 94px", css)
+        self.assertIn("object-fit: cover", css)
+        # Titles stay smaller than the masthead (48px desktop, 28px mobile).
+        title_rule = re.search(r"^\.stream-title \{[^}]*\}", css, re.M)
+        self.assertIsNotNone(title_rule)
+        self.assertIn("font-size: 21px", title_rule.group(0))
+
+    def test_articles_list_shows_each_date_once_on_desktop(self):
+        html = (ROOT / "articles/index.html").read_text()
+        stack = re.search(
+            r"<!-- baked:stack -->(.*?)<!-- /baked:stack -->", html, re.S
+        ).group(1)
+        items = re.findall(r'<li class="stream-item.*?</li>', stack, re.S)
+        self.assertGreaterEqual(len(items), 1)
+        for item in items:
+            self.assertIn('class="stream-date"', item)
+            self.assertIn('class="ft-stamp"', item)
+        css = (ROOT / "site.css").read_text()
+        # Desktop: the date column is visible and the stamp under the summary is hidden.
+        self.assertRegex(
+            css,
+            r"\.stream-body \.ft-stamp \{[^}]*display:\s*none",
+        )
+        mobile = re.search(r"@media \(max-width: 640px\) \{(.*)\n\}", css, re.S)
+        self.assertIsNotNone(mobile)
+        rules = mobile.group(1)
+        self.assertIn(".stream-date { display: none; }", rules)
+        self.assertIn(".stream-body .ft-stamp { display: block; }", rules)
+
     def test_lists_are_in_raw_html(self):
         videos = (ROOT / "videos/index.html").read_text()
         self.assertIn(self.stacks["videos"][0]["title"].split(",")[0][:20].replace("'", "’"), videos.replace("&#x27;", "’"))
