@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -56,6 +58,100 @@ OMITTED = [
     },
 ]
 
+
+# Documented exclusions and label cues for holder concentration.
+# Addresses are matched case-insensitively. Label cues are applied to
+# Blockscout names, tags and slugs after punctuation is turned into spaces.
+ALWAYS_EXCLUDE = {
+    "0x0000000000000000000000000000000000000000": "zero address",
+    "0x000000000000000000000000000000000000dead": "burn address",
+    ETH.lower(): "SPX6900 token contract",
+    "0x3ee18b2214aff97000d974cf647e7c347e8fa585": "Wormhole Token Bridge",
+    "0x3154cf16ccdb4c6d922629664174b904d80f2c35": "Base L1 Standard Bridge",
+}
+
+# Protocol and venue names: substring match on the normalised label text.
+BRIDGE_MARKERS = (
+    "bridge",
+    "wormhole",
+    "layerzero",
+    "axelar",
+)
+BURN_MARKERS = (
+    "burn",
+    "dead",
+)
+POOL_MARKERS = (
+    "liquidity pool",
+    "uniswap",
+    "sushiswap",
+    "pancakeswap",
+    "camelot",
+    "aerodrome",
+    "velodrome",
+    "balancer",
+    "uniswapv2pair",
+    "uniswapv3pool",
+)
+EXCHANGE_MARKERS = (
+    "exchange",
+    "binance",
+    "coinbase",
+    "kraken",
+    "bybit",
+    "okx",
+    "okex",
+    "kucoin",
+    "gate io",
+    "gateio",
+    "mexc",
+    "bitfinex",
+    "bitstamp",
+    "bitvavo",
+    "bitpanda",
+    "crypto com",
+    "cryptocom",
+    "coinspot",
+    "upbit",
+    "bithumb",
+    "deribit",
+    "phemex",
+    "lbank",
+    "indodax",
+    "revolut",
+    "falconx",
+    "gemini",
+    "robinhood",
+    "huobi",
+    "htx",
+    "poloniex",
+    "bitget",
+    "whitebit",
+    "bingx",
+    "coincheck",
+    "hot wallet",
+    "deposit address",
+    "cold wallet",
+)
+# Smart-account wallets are contracts, but they are still holders.
+SAFE_MARKERS = (
+    "safeproxy",
+    "gnosissafeproxy",
+    "smart account by safe",
+)
+
+CONCENTRATION_NOTE = (
+    "Holder concentration is for Ethereum only and is a share of the 1 billion "
+    "total supply. The top 10 and top 100 figures count the largest wallets after "
+    "leaving out exchange hot and cold wallets, the token contract, liquidity "
+    "pools, bridges and burn addresses. Labels come from Blockscout; pool "
+    "addresses are also taken from DexScreener. Solana is omitted because no "
+    "reliable free source returned a labelled list of top holders."
+)
+
+# Fetch enough holders that, after exclusions, 100 remain, with a margin.
+CONCENTRATION_TARGET_KEPT = 120
+CONCENTRATION_MAX_PAGES = 8
 
 class FetchError(Exception):
     pass
@@ -172,6 +268,290 @@ def first_ok(name: str, fetchers) -> tuple[int, str, str]:
     raise FetchError("%s: all sources failed (%s)" % (name, "; ".join(errors)))
 
 
+def as_raw_int(value, what: str) -> int:
+    if isinstance(value, bool) or value is None:
+        raise FetchError("missing %s" % what)
+    if isinstance(value, str):
+        value = value.replace(",", "").strip()
+        if not value:
+            raise FetchError("empty %s" % what)
+    try:
+        number = int(value)
+    except (TypeError, ValueError) as e:
+        raise FetchError("%s is not an integer: %r" % (what, value)) from e
+    if number <= 0:
+        raise FetchError("%s must be positive, got %s" % (what, number))
+    return number
+
+
+def normalise_label(parts) -> str:
+    text = " ".join(str(p) for p in parts if p)
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def has_marker(text: str, markers) -> bool:
+    if not text:
+        return False
+    padded = " %s " % text
+    for marker in markers:
+        if " %s " % marker in padded:
+            return True
+        # DEX names often appear inside contract names such as JamUniswapV2Pair.
+        if " " not in marker and marker in text:
+            return True
+    return False
+
+
+def exclusion_reason(
+    address: str,
+    *,
+    name: str = "",
+    tags=None,
+    extra_exclude=None,
+) -> str | None:
+    """Return a short reason if this wallet should be left out of concentration."""
+    addr = (address or "").lower()
+    if not re.fullmatch(r"0x[0-9a-f]{40}", addr):
+        return None
+    if addr in ALWAYS_EXCLUDE:
+        return ALWAYS_EXCLUDE[addr]
+    extra = extra_exclude or {}
+    if addr in extra:
+        return extra[addr]
+
+    tag_names = []
+    slugs = []
+    if isinstance(tags, list):
+        for tag in tags:
+            if not isinstance(tag, dict):
+                continue
+            if tag.get("name"):
+                tag_names.append(str(tag.get("name")))
+            if tag.get("slug"):
+                slugs.append(str(tag.get("slug")))
+    blob = normalise_label([name] + tag_names + slugs)
+    # Safes are contracts, but they count as wallets.
+    if has_marker(blob, SAFE_MARKERS):
+        # A Safe should still be excluded if it is also a known venue
+        # (none of the documented cases), so fall through only for venue tags.
+        pass
+    if has_marker(blob, BURN_MARKERS):
+        return "burn/dead address"
+    if has_marker(blob, BRIDGE_MARKERS):
+        return "bridge"
+    if has_marker(blob, POOL_MARKERS):
+        return "liquidity pool/DEX pair"
+    if has_marker(blob, EXCHANGE_MARKERS):
+        return "exchange wallet"
+    return None
+
+
+def holder_label(name: str, tags) -> str:
+    if name:
+        return name
+    if isinstance(tags, list):
+        for tag in tags:
+            if isinstance(tag, dict) and tag.get("name") and tag.get("tagType") == "name":
+                return str(tag.get("name"))
+        for tag in tags:
+            if isinstance(tag, dict) and tag.get("name"):
+                label = str(tag.get("name"))
+                if label not in {"note_0", "Null"}:
+                    return label
+    return ""
+
+
+def dex_pool_exclusions(address: str) -> dict[str, str]:
+    """Map Ethereum pair addresses for this token to an exclusion reason."""
+    url = "https://api.dexscreener.com/latest/dex/tokens/%s" % address
+    try:
+        data = get_json(url)
+    except FetchError as e:
+        print("  DexScreener pool list failed: %s" % e)
+        return {}
+    pairs = data.get("pairs")
+    if not isinstance(pairs, list):
+        return {}
+    found = {}
+    for pair in pairs:
+        if not isinstance(pair, dict):
+            continue
+        if str(pair.get("chainId") or "").lower() != "ethereum":
+            continue
+        raw = str(pair.get("pairAddress") or "").lower()
+        if not re.fullmatch(r"0x[0-9a-f]{40}", raw):
+            continue
+        dex = pair.get("dexId") or "DEX"
+        quote = (pair.get("quoteToken") or {}).get("symbol") or "token"
+        found[raw] = "liquidity pool/DEX pair (%s SPX/%s)" % (dex, quote)
+    print("DexScreener: %s Ethereum pools for exclusion" % len(found))
+    return found
+
+
+def fetch_blockscout_token() -> tuple[int, int]:
+    url = "https://eth.blockscout.com/api/v2/tokens/%s" % ETH
+    data = get_json(url)
+    decimals = as_raw_int(data.get("decimals"), "token decimals")
+    total = as_raw_int(data.get("total_supply"), "total supply")
+    return total, decimals
+
+
+def fetch_blockscout_holders(extra_exclude: dict[str, str]) -> list[dict]:
+    """Page through Blockscout holders until enough remain after exclusions."""
+    holders = []
+    kept = 0
+    url = "https://eth.blockscout.com/api/v2/tokens/%s/holders" % ETH
+    for page in range(CONCENTRATION_MAX_PAGES):
+        data = get_json(url)
+        items = data.get("items")
+        if not isinstance(items, list) or not items:
+            break
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            addr_info = item.get("address") if isinstance(item.get("address"), dict) else {}
+            address = addr_info.get("hash") or ""
+            try:
+                value = as_raw_int(item.get("value"), "holder balance")
+            except FetchError:
+                continue
+            tags = addr_info.get("metadata", {}).get("tags") if isinstance(addr_info.get("metadata"), dict) else []
+            if not isinstance(tags, list):
+                tags = []
+            name = addr_info.get("name") or ""
+            reason = exclusion_reason(
+                address,
+                name=name,
+                tags=tags,
+                extra_exclude=extra_exclude,
+            )
+            row = {
+                "address": address,
+                "value": value,
+                "name": name,
+                "tags": tags,
+                "is_contract": bool(addr_info.get("is_contract")),
+                "reason": reason,
+            }
+            holders.append(row)
+            if reason is None:
+                kept += 1
+        print(
+            "Blockscout holders page %s: %s fetched, %s kept after exclusions"
+            % (page + 1, len(holders), kept)
+        )
+        if kept >= CONCENTRATION_TARGET_KEPT:
+            break
+        nxt = data.get("next_page_params")
+        if not isinstance(nxt, dict) or not nxt:
+            break
+        url = "https://eth.blockscout.com/api/v2/tokens/%s/holders?%s" % (
+            ETH,
+            urllib.parse.urlencode(nxt),
+        )
+        time.sleep(0.4)
+    if kept < 100:
+        raise FetchError(
+            "Blockscout returned only %s holders after exclusions, need 100 (fetched %s)"
+            % (kept, len(holders))
+        )
+    return holders
+
+
+def compute_concentration(
+    holders: list[dict],
+    *,
+    total_supply: int,
+    decimals: int,
+    as_of: str,
+    extra_exclude=None,
+) -> dict:
+    if total_supply <= 0:
+        raise FetchError("total supply must be positive")
+    kept = []
+    excluded = []
+    for row in holders:
+        if not isinstance(row, dict):
+            continue
+        address = row.get("address") or ""
+        value = row.get("value")
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            continue
+        reason = row.get("reason")
+        if reason is None:
+            reason = exclusion_reason(
+                address,
+                name=row.get("name") or "",
+                tags=row.get("tags"),
+                extra_exclude=extra_exclude,
+            )
+        share = value / total_supply * 100
+        entry = {
+            "address": address.lower() if isinstance(address, str) else address,
+            "reason": reason,
+            "label": holder_label(row.get("name") or "", row.get("tags")),
+            "share_pct": round(share, 4),
+        }
+        if reason:
+            excluded.append(entry)
+        else:
+            kept.append({"address": entry["address"], "value": value, "share_pct": entry["share_pct"]})
+
+    if len(kept) < 100:
+        raise FetchError(
+            "only %s holders remain after exclusions, need 100" % len(kept)
+        )
+
+    def share_of(rows: list[dict]) -> float:
+        return sum(r["value"] for r in rows) / total_supply * 100
+
+    top10_pct = share_of(kept[:10])
+    top100_pct = share_of(kept[:100])
+    unit = 10 ** decimals
+    note = CONCENTRATION_NOTE
+    if excluded:
+        note += " %s such addresses were left out of this snapshot." % len(excluded)
+    return {
+        "as_of": as_of,
+        "source": "Blockscout",
+        "source_url": "https://eth.blockscout.com/token/%s" % ETH,
+        "chain": "ethereum",
+        "chain_name": "Ethereum",
+        "total_supply": total_supply / unit if unit else total_supply,
+        "decimals": decimals,
+        "top10_pct": round(top10_pct, 4),
+        "top100_pct": round(top100_pct, 4),
+        "excluded_count": len(excluded),
+        "holders_fetched": len(holders),
+        "excluded": excluded,
+        "note": note,
+    }
+
+
+def fetch_concentration(as_of: str) -> dict:
+    extra = dex_pool_exclusions(ETH)
+    time.sleep(0.4)
+    total_supply, decimals = fetch_blockscout_token()
+    time.sleep(0.4)
+    holders = fetch_blockscout_holders(extra)
+    result = compute_concentration(
+        holders,
+        total_supply=total_supply,
+        decimals=decimals,
+        as_of=as_of,
+        extra_exclude=extra,
+    )
+    print(
+        "Ethereum concentration: top 10 %s%%, top 100 %s%% (excluded %s of %s)"
+        % (
+            result["top10_pct"],
+            result["top100_pct"],
+            result["excluded_count"],
+            result["holders_fetched"],
+        )
+    )
+    return result
+
 
 def load_tool(name: str):
     path = Path(__file__).resolve().parent / (name + ".py")
@@ -281,6 +661,16 @@ def main() -> int:
         "omitted": OMITTED,
         "history": history_for(now.date().isoformat(), total, existing),
     }
+    try:
+        payload["concentration"] = fetch_concentration(payload["updated_at"])
+    except FetchError as e:
+        prior = existing.get("concentration") if isinstance(existing, dict) else None
+        if isinstance(prior, dict) and isinstance(prior.get("top10_pct"), (int, float)) and isinstance(prior.get("top100_pct"), (int, float)):
+            print("concentration not refreshed, keeping previous snapshot: %s" % e)
+            payload["concentration"] = prior
+        else:
+            print("concentration omitted: %s" % e)
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=2) + "\n")
     print("wrote %s (total %s)" % (OUT.relative_to(ROOT), total))

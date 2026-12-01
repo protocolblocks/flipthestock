@@ -40,6 +40,16 @@
     return Math.min(100, pct);
   }
 
+  function formatPct(n) {
+    if (typeof n !== "number" || !isFinite(n) || n < 0) return "—";
+    return n.toFixed(1) + "%";
+  }
+
+  function validConcentration(conc) {
+    return !!(conc && typeof conc.top10_pct === "number" && isFinite(conc.top10_pct) && conc.top10_pct >= 0
+      && typeof conc.top100_pct === "number" && isFinite(conc.top100_pct) && conc.top100_pct >= 0);
+  }
+
   function asDate(iso) {
     if (!iso) return null;
     var d = typeof iso === "number" ? new Date(iso * 1000) : new Date(iso);
@@ -216,6 +226,35 @@
       "</svg>";
   }
 
+  function renderConcentration(data) {
+    var el = $("holders-concentration");
+    if (!el) return;
+    var conc = data && data.concentration;
+    if (!validConcentration(conc)) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    var chain = conc.chain_name || "Ethereum";
+    el.hidden = false;
+    el.innerHTML =
+      '<p class="figure-label" id="concentration-label">Holder concentration (' + escapeHtml(chain) + ")</p>" +
+      '<div class="md-table-wrap">' +
+        '<table class="md-table md-facts">' +
+          "<tbody>" +
+            "<tr>" +
+              '<th scope="row">Top 10 wallets</th>' +
+              '<td class="num" id="conc-top10">' + escapeHtml(formatPct(conc.top10_pct)) + "</td>" +
+            "</tr>" +
+            "<tr>" +
+              '<th scope="row">Top 100 wallets</th>' +
+              '<td class="num" id="conc-top100">' + escapeHtml(formatPct(conc.top100_pct)) + "</td>" +
+            "</tr>" +
+          "</tbody>" +
+        "</table>" +
+      "</div>";
+  }
+
   function renderMethod(data) {
     var el = $("holders-method");
     if (!el) return;
@@ -223,9 +262,14 @@
       if (!chain.source) return "";
       return escapeHtml(chain.name || chain.id) + ": " + chainSourceLink(chain);
     }).filter(Boolean);
+    var conc = data && data.concentration;
+    if (validConcentration(conc) && conc.source) {
+      sources.push("Ethereum concentration: " + sourceLink(conc.source, conc.source_url));
+    }
     var html = "<h3>Sources and method</h3>";
     if (data.note) html += "<p>" + escapeHtml(data.note) + "</p>";
     if (sources.length) html += "<p>" + sources.join(". ") + ".</p>";
+    if (validConcentration(conc) && conc.note) html += "<p>" + escapeHtml(conc.note) + "</p>";
     el.innerHTML = html;
   }
 
@@ -260,6 +304,7 @@
       }).join("");
     }
     renderHistory(data.history);
+    renderConcentration(data);
     renderMethod(data);
   }
 

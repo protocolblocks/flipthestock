@@ -97,6 +97,12 @@ def format_share(n, total) -> str:
     return "%.1f%%" % (n / total * 100)
 
 
+def format_pct(n, digits: int = 1) -> str:
+    if not isinstance(n, (int, float)) or isinstance(n, bool) or not math.isfinite(n) or n < 0:
+        return "—"
+    return ("%." + str(digits) + "f%%") % n
+
+
 def share_width(n, total) -> float:
     if (
         not isinstance(n, (int, float))
@@ -360,6 +366,51 @@ def render_holders_chains(data: dict) -> str:
     return "\n".join(rows)
 
 
+def valid_concentration(conc) -> bool:
+    if not isinstance(conc, dict):
+        return False
+    top10 = conc.get("top10_pct")
+    top100 = conc.get("top100_pct")
+    return (
+        isinstance(top10, (int, float))
+        and isinstance(top100, (int, float))
+        and not isinstance(top10, bool)
+        and not isinstance(top100, bool)
+        and math.isfinite(top10)
+        and math.isfinite(top100)
+        and top10 >= 0
+        and top100 >= 0
+    )
+
+
+def render_holders_concentration(data: dict) -> str:
+    conc = data.get("concentration") if isinstance(data, dict) else None
+    if not valid_concentration(conc):
+        return '        <div class="md-concentration" id="holders-concentration" hidden></div>'
+    chain = conc.get("chain_name") or "Ethereum"
+    label = "Holder concentration (%s)" % chain
+    return (
+        '        <div class="md-concentration" id="holders-concentration">\n'
+        '          <p class="figure-label" id="concentration-label">%s</p>\n'
+        '          <div class="md-table-wrap">\n'
+        '            <table class="md-table md-facts">\n'
+        "              <tbody>\n"
+        "                <tr>\n"
+        '                  <th scope="row">Top 10 wallets</th>\n'
+        '                  <td class="num" id="conc-top10">%s</td>\n'
+        "                </tr>\n"
+        "                <tr>\n"
+        '                  <th scope="row">Top 100 wallets</th>\n'
+        '                  <td class="num" id="conc-top100">%s</td>\n'
+        "                </tr>\n"
+        "              </tbody>\n"
+        "            </table>\n"
+        "          </div>\n"
+        "        </div>"
+        % (esc(label), esc(format_pct(conc["top10_pct"])), esc(format_pct(conc["top100_pct"])))
+    )
+
+
 def render_holders_method(data: dict) -> str:
     parts = ['          <h3>Sources and method</h3>']
     note = data.get("note")
@@ -371,8 +422,16 @@ def render_holders_method(data: dict) -> str:
             continue
         label = chain.get("name") or chain.get("id") or "Chain"
         sources.append("%s: %s" % (esc(label), source_link(chain.get("source"), chain.get("source_url"))))
+    conc = data.get("concentration") if isinstance(data, dict) else None
+    if valid_concentration(conc) and conc.get("source"):
+        sources.append(
+            "Ethereum concentration: %s"
+            % source_link(conc.get("source"), conc.get("source_url"))
+        )
     if sources:
         parts.append("          <p>%s.</p>" % ". ".join(sources))
+    if valid_concentration(conc) and conc.get("note"):
+        parts.append("          <p>%s</p>" % esc(conc.get("note")))
     return "\n".join(parts)
 
 
@@ -803,16 +862,19 @@ def build() -> None:
         )
         history = render_history([])
         chains = render_holders_chains({})
+        concentration = render_holders_concentration({})
         method = '          <h3>Sources and method</h3>\n          <p>The latest saved counts will appear here once they are recorded.</p>'
     else:
         lead = render_holders_lead(holders)
         history = render_history(holders.get("history"))
         chains = render_holders_chains(holders)
+        concentration = render_holders_concentration(holders)
         method = render_holders_method(holders)
 
     page = replace_block(page, "holders-lead", lead)
     page = replace_block(page, "holders-history", history)
     page = replace_block(page, "holders-chains", chains)
+    page = replace_block(page, "holders-concentration", concentration)
     page = replace_block(page, "holders-method", method)
     page = replace_block(page, "market-snapshot", render_market_snapshot(market))
     page = replace_block(page, "comparison", render_comparison(comparison))

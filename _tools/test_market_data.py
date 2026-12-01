@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 import build_market_card as card
 import build_market_data as build
 import update_comparison as comparison
+import update_holders as holders
 import update_market as market
 
 
@@ -48,6 +49,12 @@ class FormatTests(unittest.TestCase):
         self.assertEqual(build.format_as_of(dt), "As of 26 November 2026 6:50 am MT")
         self.assertEqual(build.format_as_of(dt, live=True), "Updated 26 November 2026 6:50 am MT")
         self.assertEqual(build.format_short_date("2026-11-25"), "25 Nov 2026")
+
+    def test_pct(self):
+        self.assertEqual(build.format_pct(12.6612), "12.7%")
+        self.assertEqual(build.format_pct(40.01), "40.0%")
+        self.assertEqual(build.format_pct(-1), "—")
+        self.assertEqual(build.format_pct(None), "—")
 
 
 class ParseTests(unittest.TestCase):
@@ -174,6 +181,132 @@ class BakeTests(unittest.TestCase):
         self.assertEqual(build.format_return(7282.41), "▲ 7,282.4%")
         self.assertEqual(build.format_return(0), "– 0.0%")
         self.assertEqual(build.format_return(None), "—")
+
+
+class ConcentrationTests(unittest.TestCase):
+    def test_excludes_documented_and_labelled_venues(self):
+        self.assertEqual(
+            holders.exclusion_reason("0x000000000000000000000000000000000000dEaD"),
+            "burn address",
+        )
+        self.assertEqual(
+            holders.exclusion_reason("0x3ee18B2214AFF97000D974cf647E7C347E8fa585"),
+            "Wormhole Token Bridge",
+        )
+        self.assertEqual(
+            holders.exclusion_reason("0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C"),
+            "SPX6900 token contract",
+        )
+        self.assertEqual(
+            holders.exclusion_reason(
+                "0x7DAFbA1d69F6C01AE7567Ffd7b046Ca03B706f83",
+                tags=[{"name": "Kraken 245", "slug": "kraken-245"}, {"name": "Exchange", "slug": "exchange"}],
+            ),
+            "exchange wallet",
+        )
+        self.assertEqual(
+            holders.exclusion_reason(
+                "0x52c77b0CB827aFbAD022E6d6CAF2C44452eDbc39",
+                name="Uniswap V2",
+                tags=[{"name": "Liquidity Pool", "slug": "liquidity-pool"}, {"name": "UniswapV2Pair"}],
+            ),
+            "liquidity pool/DEX pair",
+        )
+        self.assertEqual(
+            holders.exclusion_reason(
+                "0x7C706586679Af2BA6D1A9fC2DA9C6aF59883fdD3",
+                name="UniswapV3Pool",
+            ),
+            "liquidity pool/DEX pair",
+        )
+        self.assertEqual(
+            holders.exclusion_reason(
+                "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                extra_exclude={"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "liquidity pool/DEX pair (uniswap SPX/WETH)"},
+            ),
+            "liquidity pool/DEX pair (uniswap SPX/WETH)",
+        )
+
+    def test_keeps_ordinary_wallets_and_safes(self):
+        self.assertIsNone(
+            holders.exclusion_reason(
+                "0xaf06FF6243d166D20438d31B294b421c19994899",
+                name="",
+                tags=[],
+            )
+        )
+        self.assertIsNone(
+            holders.exclusion_reason(
+                "0x5e4f52F5F4eeDeCD5596CA4d487A878A818D61FD",
+                name="SafeProxy",
+                tags=[{"name": "Smart Account by Safe", "slug": "smart-account-by-safe"}],
+            )
+        )
+        # A personal ENS should not be treated as a venue.
+        self.assertIsNone(
+            holders.exclusion_reason(
+                "0x90be4e1Da4BB2F464576749abAc99774148bC9a2",
+                name="",
+                tags=[],
+            )
+        )
+
+    def test_compute_and_render(self):
+        # 1 billion tokens, 8 decimals. After dropping a burn and a bridge,
+        # the next 10 and 100 wallets should produce known percentages.
+        unit = 10 ** 8
+        total = 1_000_000_000 * unit
+        rows = [
+            {"address": "0x000000000000000000000000000000000000dEaD", "value": 69_000_000 * unit, "name": "", "tags": [{"name": "Burn"}]},
+            {"address": "0x3ee18B2214AFF97000D974cf647E7C347E8fa585", "value": 100_000_000 * unit, "name": "TokenBridge", "tags": [{"name": "Bridge"}]},
+        ]
+        # 10 wallets of 2% each, then 90 of 0.2% each: top 10 = 20%, top 100 = 38%.
+        for i in range(10):
+            rows.append({"address": "0x%040x" % (i + 1), "value": 20_000_000 * unit, "name": "", "tags": []})
+        for i in range(90):
+            rows.append({"address": "0x%040x" % (i + 11), "value": 2_000_000 * unit, "name": "", "tags": []})
+        conc = holders.compute_concentration(
+            rows,
+            total_supply=total,
+            decimals=8,
+            as_of="2026-12-01T08:00:00-06:00",
+        )
+        self.assertEqual(conc["chain"], "ethereum")
+        self.assertEqual(conc["source"], "Blockscout")
+        self.assertEqual(conc["top10_pct"], 20.0)
+        self.assertEqual(conc["top100_pct"], 38.0)
+        self.assertEqual(conc["excluded_count"], 2)
+        self.assertEqual(conc["total_supply"], 1_000_000_000)
+        self.assertIn("Ethereum only", conc["note"])
+        self.assertIn("2 such addresses", conc["note"])
+        reasons = {row["reason"] for row in conc["excluded"]}
+        self.assertIn("burn address", reasons)
+        self.assertIn("Wormhole Token Bridge", reasons)
+
+        html = build.render_holders_concentration({"concentration": conc})
+        self.assertIn('id="holders-concentration"', html)
+        self.assertNotIn(" hidden", html)
+        self.assertIn("Holder concentration (Ethereum)", html)
+        self.assertIn("Top 10 wallets", html)
+        self.assertIn("20.0%", html)
+        self.assertIn("Top 100 wallets", html)
+        self.assertIn("38.0%", html)
+
+        method = build.render_holders_method({
+            "note": "A short method note.",
+            "chains": [{"name": "Ethereum", "source": "Ethplorer", "source_url": "https://ethplorer.io/example"}],
+            "concentration": conc,
+        })
+        self.assertIn("A short method note.", method)
+        self.assertIn("Ethereum: ", method)
+        self.assertIn("Ethereum concentration:", method)
+        self.assertIn("Blockscout", method)
+        self.assertIn("eth.blockscout.com/token/", method)
+        self.assertIn("leaving out exchange hot and cold wallets", method)
+
+        empty = build.render_holders_concentration({})
+        self.assertIn("hidden", empty)
+        self.assertIn('id="holders-concentration"', empty)
 
 
 class ComparisonParseTests(unittest.TestCase):
