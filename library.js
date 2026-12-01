@@ -23,6 +23,10 @@ window.STACKS = {
       title: "An Aeon built a social network for Aeons",
       date: "2026-12-01",
       dek: "A holder who has spent a year building a members-only portal for SPX6900 added a full social feed last week, and paused his Monday Space to keep working on it.",
+      image: "articles/images/a-terminal-of-their-own.jpg",
+      image_alt: "A man in a sweater at an old beige computer in a wood-panelled den, surrounded by floating chat windows, small anime stickers and a campfire icon, under a starry sky with light rings.",
+      image_width: 1280,
+      image_height: 720,
       html: [
         "<p>On Friday morning, at about 5:45 a.m. Mountain time, <a href=\"https://x.com/MikeFlipthe500/status/2126295916327981378\">@MikeFlipthe500 posted</a> an update to the AeonTerminal, a web portal he has been building for SPX6900 holders. He co-hosts the weekly Mondaeon Space with @sebstrail. The main addition was what he called \"the first Aeon Social Media\": the Sistaeon App, with stories, posts, comments, friend requests, events, groups and profiles, \"everything like a real social media.\" By Tuesday morning the post had about 120 likes and 50 reposts, by X's counts.</p>",
         "<p>The same update listed Campfire, a voicemail box for when nobody is in the voice channel, four themes, \"Ink Tones\" that attach an emotion to a chat message, and reworked notifications. New accounts wait in an \"Antechamber\" until he approves them. He said he checks every sign-up himself, so that members are \"only verified Aeons\" and can share their thoughts \"more confidently.\" The <a href=\"https://www.aeonterminal.xyz/\">site</a> describes itself as a \"premium kawaii community portal for SPX6900,\" with chat, voice, missions and polls. How many people have joined has not been published.</p>",
