@@ -45,18 +45,27 @@
     return n.toFixed(1) + "%";
   }
 
+  var CONCENTRATION_COUNT_IDS = { other: true, exchanges: true, pools: true, bridged: true, burned: true, other_excluded: true };
+  var CONCENTRATION_REQUIRED_IDS = ["top10", "next90", "other", "exchanges", "pools", "bridged", "burned"];
+
   function validConcentration(conc) {
-    if (!conc || !conc.rows || conc.rows.length !== 4) return false;
+    if (!conc || !conc.rows || conc.rows.length < 7) return false;
+    var ids = {};
     for (var i = 0; i < conc.rows.length; i++) {
-      var pct = conc.rows[i] && conc.rows[i].display_pct;
+      var row = conc.rows[i];
+      var pct = row && row.display_pct;
       if (typeof pct !== "number" || !isFinite(pct) || pct < 0) return false;
+      if (row.id) ids[row.id] = true;
+    }
+    for (var j = 0; j < CONCENTRATION_REQUIRED_IDS.length; j++) {
+      if (!ids[CONCENTRATION_REQUIRED_IDS[j]]) return false;
     }
     return true;
   }
 
   function concentrationRowLabel(row) {
     var label = row.label || row.id || "Wallets";
-    if ((row.id === "other" || row.id === "excluded") && typeof row.count === "number" && isFinite(row.count) && row.count >= 0) {
+    if (CONCENTRATION_COUNT_IDS[row.id] && typeof row.count === "number" && isFinite(row.count) && row.count >= 0) {
       return label + " (" + formatCount(row.count) + ")";
     }
     return label;
@@ -250,9 +259,13 @@
     var chain = conc.chain_name || "Ethereum";
     var body = conc.rows.map(function (row) {
       var idAttr = row.id ? ' id="conc-' + escapeHtml(row.id) + '"' : "";
+      var heading = '<span class="md-row-name">' + escapeHtml(concentrationRowLabel(row)) + "</span>";
+      if (row.description) {
+        heading += '<span class="md-row-desc">' + escapeHtml(row.description) + "</span>";
+      }
       return (
         "<tr>" +
-          '<th scope="row">' + escapeHtml(concentrationRowLabel(row)) + "</th>" +
+          '<th scope="row">' + heading + "</th>" +
           '<td class="num"' + idAttr + ">" + escapeHtml(formatPct(row.display_pct)) + "</td>" +
         "</tr>"
       );

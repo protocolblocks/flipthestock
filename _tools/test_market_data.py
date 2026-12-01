@@ -264,9 +264,54 @@ class ConcentrationTests(unittest.TestCase):
         )
         self.assertEqual(holders.round_shares_to_pct([20.0, 18.0, 45.1, 16.9]), [20.0, 18.0, 45.1, 16.9])
 
+    def test_ambiguous_addresses_stay_exchanges(self):
+        # Contract type names are not evidence on their own; tags and public
+        # name records are. These four are known exchange wallets.
+        kucoin_tags = [
+            {"name": "KuCoin 65", "tagType": "name"},
+            {"name": "Exchange", "slug": "exchange"},
+        ]
+        self.assertEqual(
+            holders.classify_holder("0xdd276dc5223d0120f9bf1776f38957cc8da23cb0", name="ERC1967Proxy", tags=kucoin_tags),
+            ("exchange", "exchange wallet"),
+        )
+        self.assertEqual(
+            holders.holder_label("ERC1967Proxy", kucoin_tags),
+            "KuCoin 65",
+        )
+        self.assertEqual(
+            holders.classify_holder(
+                "0x446b86a33e2a438f569b15855189e3da28d027ba",
+                name="ERC1967Proxy",
+                tags=[{"name": "KuCoin: Hot Wallet", "tagType": "name"}, {"name": "Exchange", "slug": "exchange"}, {"name": "KuCoin"}],
+            )[0],
+            "exchange",
+        )
+        self.assertEqual(
+            holders.classify_holder(
+                "0xb8e6d31e7b212b2b7250ee9c26c56cebbfbe6b23",
+                name="ERC1967Proxy",
+                tags=[{"name": "KuCoin: Hot Wallet", "tagType": "name"}, {"name": "Exchange", "slug": "exchange"}],
+            )[0],
+            "exchange",
+        )
+        coinbase_tags = [
+            {"name": "Coinbase Exchange: Hot Wallet", "tagType": "name"},
+            {"name": "HOT WALLET"},
+            {"name": "Coinbase10"},
+            {"name": "Coinbase Exchange"},
+        ]
+        self.assertEqual(
+            holders.classify_holder("0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43", name="HotWallet", tags=coinbase_tags),
+            ("exchange", "exchange wallet"),
+        )
+        self.assertEqual(
+            holders.holder_label("HotWallet", coinbase_tags),
+            "Coinbase Exchange: Hot Wallet",
+        )
+
     def test_compute_and_render(self):
-        # 1 billion tokens, 8 decimals. After dropping a burn and a bridge,
-        # the remaining supply is split across top 10, wallets 11-100, and the rest.
+        # 1 billion tokens, 8 decimals, split across wallets, a burn and a bridge.
         unit = 10 ** 8
         total = 1_000_000_000 * unit
         rows = [
@@ -290,16 +335,26 @@ class ConcentrationTests(unittest.TestCase):
         self.assertEqual(conc["top10_pct"], 20.0)
         self.assertEqual(conc["next90_pct"], 18.0)
         self.assertEqual(conc["other_pct"], 45.1)
-        self.assertEqual(conc["excluded_pct"], 16.9)
+        self.assertEqual(conc["exchange_pct"], 0.0)
+        self.assertEqual(conc["pool_pct"], 0.0)
+        self.assertEqual(conc["bridge_pct"], 10.0)
+        self.assertEqual(conc["burn_pct"], 6.9)
         self.assertEqual(conc["excluded_count"], 2)
         self.assertEqual(conc["total_supply"], 1_000_000_000)
         self.assertEqual(conc["holder_count"], 1000)
-        self.assertEqual([row["display_pct"] for row in conc["rows"]], [20.0, 18.0, 45.1, 16.9])
+        by_id = {row["id"]: row for row in conc["rows"]}
+        self.assertEqual(
+            [by_id[i]["display_pct"] for i in ["top10", "next90", "other", "exchanges", "pools", "bridged", "burned"]],
+            [20.0, 18.0, 45.1, 0.0, 0.0, 10.0, 6.9],
+        )
         self.assertEqual(sum(row["display_pct"] for row in conc["rows"]), 100.0)
-        self.assertEqual(conc["rows"][2]["count"], 898)  # 1000 - 100 - 2
+        self.assertEqual(by_id["other"]["count"], 898)  # 1000 - 100 - 2
+        self.assertEqual(by_id["bridged"]["count"], 1)
+        self.assertEqual(by_id["burned"]["count"], 1)
+        self.assertEqual(by_id["exchanges"]["count"], 0)
         self.assertIn("add up to 100%", conc["note"])
         self.assertIn("1 billion total supply", conc["note"])
-        self.assertNotIn("2 such addresses", conc["note"])
+        self.assertIn("Tokens held on exchanges for customers.", by_id["exchanges"]["description"])
         reasons = {row["reason"] for row in conc["excluded"]}
         self.assertIn("burn address", reasons)
         self.assertIn("Wormhole Token Bridge", reasons)
@@ -314,13 +369,20 @@ class ConcentrationTests(unittest.TestCase):
         self.assertIn("18.0%", html)
         self.assertIn("All other wallets (898)", html)
         self.assertIn("45.1%", html)
-        self.assertIn("Excluded addresses (2)", html)
-        self.assertIn("16.9%", html)
+        self.assertIn("Exchanges (0)", html)
+        self.assertIn("Trading pools (0)", html)
+        self.assertIn("Bridged to other chains (1)", html)
+        self.assertIn("10.0%", html)
+        self.assertIn("Burned (1)", html)
+        self.assertIn("6.9%", html)
+        self.assertIn("Tokens sent to a dead address and permanently out of circulation.", html)
+        self.assertIn("md-row-desc", html)
         self.assertIn("md-total", html)
-        self.assertIn("Total", html)
+        self.assertIn(">Total</th>", html)
         self.assertIn("100.0%", html)
         self.assertIn("Of the 1 billion total supply on Ethereum.", html)
         self.assertNotIn("Top 100 wallets", html)
+        self.assertNotIn("Excluded addresses", html)
 
         method = build.render_holders_method({
             "note": "A short method note.",
@@ -333,7 +395,7 @@ class ConcentrationTests(unittest.TestCase):
         self.assertIn("Blockscout", method)
         self.assertIn("eth.blockscout.com/token/", method)
         self.assertIn("add up to 100%", method)
-        self.assertIn("Excluded addresses are exchange wallets", method)
+        self.assertIn("Exchanges, trading pools, bridges and burned tokens", method)
 
         empty = build.render_holders_concentration({})
         self.assertIn("hidden", empty)

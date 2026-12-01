@@ -63,12 +63,13 @@ OMITTED = [
 # Documented exclusions and label cues for holder concentration.
 # Addresses are matched case-insensitively. Label cues are applied to
 # Blockscout names, tags and slugs after punctuation is turned into spaces.
+# Address -> (category, reason). Categories: burn, bridge, pool, exchange.
 ALWAYS_EXCLUDE = {
-    "0x0000000000000000000000000000000000000000": "zero address",
-    "0x000000000000000000000000000000000000dead": "burn address",
-    ETH.lower(): "SPX6900 token contract",
-    "0x3ee18b2214aff97000d974cf647e7c347e8fa585": "Wormhole Token Bridge",
-    "0x3154cf16ccdb4c6d922629664174b904d80f2c35": "Base L1 Standard Bridge",
+    "0x0000000000000000000000000000000000000000": ("burn", "zero address"),
+    "0x000000000000000000000000000000000000dead": ("burn", "burn address"),
+    ETH.lower(): ("other_excluded", "SPX6900 token contract"),
+    "0x3ee18b2214aff97000d974cf647e7c347e8fa585": ("bridge", "Wormhole Token Bridge"),
+    "0x3154cf16ccdb4c6d922629664174b904d80f2c35": ("bridge", "Base L1 Standard Bridge"),
 }
 
 # Protocol and venue names: substring match on the normalised label text.
@@ -143,11 +144,75 @@ SAFE_MARKERS = (
 
 CONCENTRATION_NOTE = (
     "Shares are of the 1 billion total supply on Ethereum and add up to 100%. "
-    "Excluded addresses are exchange wallets, liquidity pools, bridges and the "
-    "burn address. Labels come from Blockscout; pool addresses are also taken "
-    "from DexScreener. Solana is omitted because no reliable free source "
-    "returned a labelled list of top holders."
+    "Exchanges, trading pools, bridges and burned tokens are shown separately. "
+    "Labels come from Blockscout; pool addresses are also taken from DexScreener. "
+    "Solana is omitted because no reliable free source returned a labelled list "
+    "of top holders."
 )
+
+# Contract names that are types, not useful labels. Prefer explorer name tags.
+GENERIC_CONTRACT_NAMES = {
+    "erc1967proxy",
+    "hotwallet",
+    "safeproxy",
+    "gnosissafeproxy",
+    "proxy",
+    "l1chugsplashproxy",
+    "tokenbridge",
+    "uniswap v2",
+    "uniswapv2pair",
+    "uniswapv3pool",
+    "jamuniswapv2pair",
+}
+
+CONCENTRATION_ROWS = [
+    {
+        "id": "top10",
+        "label": "Top 10 wallets",
+        "description": "The ten largest wallets, not counting the groups below.",
+        "show_count": False,
+    },
+    {
+        "id": "next90",
+        "label": "Wallets 11–100",
+        "description": "The next 90 largest wallets, not counting the groups below.",
+        "show_count": False,
+    },
+    {
+        "id": "other",
+        "label": "All other wallets",
+        "description": "Every remaining wallet outside the top 100.",
+        "show_count": True,
+    },
+    {
+        "id": "exchanges",
+        "category": "exchange",
+        "label": "Exchanges",
+        "description": "Tokens held on exchanges for customers.",
+        "show_count": True,
+    },
+    {
+        "id": "pools",
+        "category": "pool",
+        "label": "Trading pools",
+        "description": "Tokens locked in Uniswap and other DEX liquidity pools.",
+        "show_count": True,
+    },
+    {
+        "id": "bridged",
+        "category": "bridge",
+        "label": "Bridged to other chains",
+        "description": "Tokens locked in bridges that back SPX6900 on Solana, Base and other chains.",
+        "show_count": True,
+    },
+    {
+        "id": "burned",
+        "category": "burn",
+        "label": "Burned",
+        "description": "Tokens sent to a dead address and permanently out of circulation.",
+        "show_count": True,
+    },
+]
 
 # Fetch enough holders that, after exclusions, 100 remain. Extra pages
 # improve the excluded-address total, so the long tail is cleaner.
@@ -303,22 +368,25 @@ def has_marker(text: str, markers) -> bool:
     return False
 
 
-def exclusion_reason(
+def classify_holder(
     address: str,
     *,
     name: str = "",
     tags=None,
     extra_exclude=None,
-) -> str | None:
-    """Return a short reason if this wallet should be left out of concentration."""
+) -> tuple[str | None, str | None]:
+    """Return (category, reason), or (None, None) for an ordinary wallet."""
     addr = (address or "").lower()
     if not re.fullmatch(r"0x[0-9a-f]{40}", addr):
-        return None
+        return None, None
     if addr in ALWAYS_EXCLUDE:
         return ALWAYS_EXCLUDE[addr]
     extra = extra_exclude or {}
     if addr in extra:
-        return extra[addr]
+        value = extra[addr]
+        if isinstance(value, tuple) and len(value) == 2:
+            return value[0], value[1]
+        return "pool", str(value)
 
     tag_names = []
     slugs = []
@@ -331,35 +399,55 @@ def exclusion_reason(
             if tag.get("slug"):
                 slugs.append(str(tag.get("slug")))
     blob = normalise_label([name] + tag_names + slugs)
-    # Safes are contracts, but they count as wallets.
+    # Safes are contracts, but they count as wallets unless also a venue.
     if has_marker(blob, SAFE_MARKERS):
-        # A Safe should still be excluded if it is also a known venue
-        # (none of the documented cases), so fall through only for venue tags.
         pass
     if has_marker(blob, BURN_MARKERS):
-        return "burn/dead address"
+        return "burn", "burn/dead address"
     if has_marker(blob, BRIDGE_MARKERS):
-        return "bridge"
+        return "bridge", "bridge"
     if has_marker(blob, POOL_MARKERS):
-        return "liquidity pool/DEX pair"
+        return "pool", "liquidity pool/DEX pair"
     if has_marker(blob, EXCHANGE_MARKERS):
-        return "exchange wallet"
-    return None
+        return "exchange", "exchange wallet"
+    return None, None
+
+
+def exclusion_reason(
+    address: str,
+    *,
+    name: str = "",
+    tags=None,
+    extra_exclude=None,
+) -> str | None:
+    """Return a short reason if this wallet should be left out of concentration."""
+    _category, reason = classify_holder(
+        address, name=name, tags=tags, extra_exclude=extra_exclude
+    )
+    return reason
 
 
 def holder_label(name: str, tags) -> str:
-    if name:
-        return name
+    """Prefer an explorer name tag over a generic contract type name."""
+    tag_label = ""
     if isinstance(tags, list):
         for tag in tags:
             if isinstance(tag, dict) and tag.get("name") and tag.get("tagType") == "name":
-                return str(tag.get("name"))
-        for tag in tags:
-            if isinstance(tag, dict) and tag.get("name"):
+                tag_label = str(tag.get("name"))
+                break
+        if not tag_label:
+            for tag in tags:
+                if not isinstance(tag, dict) or not tag.get("name"):
+                    continue
                 label = str(tag.get("name"))
-                if label not in {"note_0", "Null"}:
-                    return label
-    return ""
+                if label not in {"note_0", "Null"} and normalise_label([label]) not in GENERIC_CONTRACT_NAMES:
+                    tag_label = label
+                    break
+    if tag_label:
+        return tag_label
+    if name and normalise_label([name]) not in GENERIC_CONTRACT_NAMES:
+        return name
+    return name or ""
 
 
 def dex_pool_exclusions(address: str) -> dict[str, str]:
@@ -421,7 +509,7 @@ def fetch_blockscout_holders(extra_exclude: dict[str, str]) -> list[dict]:
             if not isinstance(tags, list):
                 tags = []
             name = addr_info.get("name") or ""
-            reason = exclusion_reason(
+            category, reason = classify_holder(
                 address,
                 name=name,
                 tags=tags,
@@ -433,6 +521,7 @@ def fetch_blockscout_holders(extra_exclude: dict[str, str]) -> list[dict]:
                 "name": name,
                 "tags": tags,
                 "is_contract": bool(addr_info.get("is_contract")),
+                "category": category,
                 "reason": reason,
             }
             holders.append(row)
@@ -508,9 +597,10 @@ def compute_concentration(
         value = row.get("value")
         if not isinstance(value, int) or isinstance(value, bool) or value < 0:
             continue
+        category = row.get("category")
         reason = row.get("reason")
-        if reason is None:
-            reason = exclusion_reason(
+        if reason is None and category is None:
+            category, reason = classify_holder(
                 address,
                 name=row.get("name") or "",
                 tags=row.get("tags"),
@@ -519,9 +609,11 @@ def compute_concentration(
         share = value / total_supply * 100
         entry = {
             "address": address.lower() if isinstance(address, str) else address,
+            "category": category,
             "reason": reason,
             "label": holder_label(row.get("name") or "", row.get("tags")),
             "share_pct": round(share, 4),
+            "value": value,
         }
         if reason:
             excluded.append(entry)
@@ -541,47 +633,78 @@ def compute_concentration(
         raise FetchError("identified balances exceed total supply")
     other_value = total_supply - used
 
+    category_balances = {"exchange": 0, "pool": 0, "bridge": 0, "burn": 0, "other_excluded": 0}
+    category_counts = {"exchange": 0, "pool": 0, "bridge": 0, "burn": 0, "other_excluded": 0}
+    for item in excluded:
+        cat = item.get("category") if item.get("category") in category_balances else "other_excluded"
+        category_counts[cat] += 1
+        # Value is reconstructed from share_pct only if raw value is absent.
+        raw = item.get("value")
+        if isinstance(raw, int) and not isinstance(raw, bool):
+            category_balances[cat] += raw
+        else:
+            category_balances[cat] += int(round((item.get("share_pct") or 0) / 100 * total_supply))
+
     top10_pct = top10_value / total_supply * 100
     next90_pct = next90_value / total_supply * 100
     other_pct = other_value / total_supply * 100
-    excluded_pct = excluded_value / total_supply * 100
-    display = round_shares_to_pct([top10_pct, next90_pct, other_pct, excluded_pct])
+    exchange_pct = category_balances["exchange"] / total_supply * 100
+    pool_pct = category_balances["pool"] / total_supply * 100
+    bridge_pct = category_balances["bridge"] / total_supply * 100
+    burn_pct = category_balances["burn"] / total_supply * 100
+    other_excluded_pct = category_balances["other_excluded"] / total_supply * 100
+
+    pcts = [top10_pct, next90_pct, other_pct, exchange_pct, pool_pct, bridge_pct, burn_pct]
+    specs = list(CONCENTRATION_ROWS)
+    counts = {
+        "top10": 10,
+        "next90": 90,
+        "other": None,
+        "exchanges": category_counts["exchange"],
+        "pools": category_counts["pool"],
+        "bridged": category_counts["bridge"],
+        "burned": category_counts["burn"],
+    }
+    if other_excluded_pct > 0 or category_counts["other_excluded"]:
+        # Keep the 100% identity honest if a non-bucketed contract appears.
+        pcts.append(other_excluded_pct)
+        specs.append({
+            "id": "other_excluded",
+            "label": "Other excluded",
+            "description": "Addresses set aside that do not fit the groups above.",
+            "show_count": True,
+        })
+        counts["other_excluded"] = category_counts["other_excluded"]
+
+    display = round_shares_to_pct(pcts)
 
     other_count = None
-    if isinstance(holder_count, int) and not isinstance(holder_count, bool) and holder_count >= 100 + len(excluded):
-        other_count = holder_count - 100 - len(excluded)
+    classified = len(excluded)
+    if isinstance(holder_count, int) and not isinstance(holder_count, bool) and holder_count >= 100 + classified:
+        other_count = holder_count - 100 - classified
+    counts["other"] = other_count
 
     unit = 10 ** decimals
-    rows = [
-        {
-            "id": "top10",
-            "label": "Top 10 wallets",
-            "pct": round(top10_pct, 4),
-            "display_pct": display[0],
-            "count": 10,
-        },
-        {
-            "id": "next90",
-            "label": "Wallets 11–100",
-            "pct": round(next90_pct, 4),
-            "display_pct": display[1],
-            "count": 90,
-        },
-        {
-            "id": "other",
-            "label": "All other wallets",
-            "pct": round(other_pct, 4),
-            "display_pct": display[2],
-            "count": other_count,
-        },
-        {
-            "id": "excluded",
-            "label": "Excluded addresses",
-            "pct": round(excluded_pct, 4),
-            "display_pct": display[3],
-            "count": len(excluded),
-        },
-    ]
+    rows = []
+    raw_by_id = {
+        "top10": top10_pct,
+        "next90": next90_pct,
+        "other": other_pct,
+        "exchanges": exchange_pct,
+        "pools": pool_pct,
+        "bridged": bridge_pct,
+        "burned": burn_pct,
+        "other_excluded": other_excluded_pct,
+    }
+    for spec, shown in zip(specs, display):
+        rows.append({
+            "id": spec["id"],
+            "label": spec["label"],
+            "description": spec["description"],
+            "pct": round(raw_by_id[spec["id"]], 4),
+            "display_pct": shown,
+            "count": counts.get(spec["id"]),
+        })
     return {
         "as_of": as_of,
         "source": "Blockscout",
@@ -594,11 +717,14 @@ def compute_concentration(
         "top10_pct": round(top10_pct, 4),
         "next90_pct": round(next90_pct, 4),
         "other_pct": round(other_pct, 4),
-        "excluded_pct": round(excluded_pct, 4),
+        "exchange_pct": round(exchange_pct, 4),
+        "pool_pct": round(pool_pct, 4),
+        "bridge_pct": round(bridge_pct, 4),
+        "burn_pct": round(burn_pct, 4),
         "excluded_count": len(excluded),
         "holders_fetched": len(holders),
         "rows": rows,
-        "excluded": excluded,
+        "excluded": [{k: v for k, v in item.items() if k != "value"} for item in excluded],
         "note": CONCENTRATION_NOTE,
     }
 
@@ -607,7 +733,11 @@ def concentration_is_complete(conc) -> bool:
     if not isinstance(conc, dict):
         return False
     rows = conc.get("rows")
-    if not isinstance(rows, list) or len(rows) != 4:
+    if not isinstance(rows, list) or len(rows) < 7:
+        return False
+    ids = {row.get("id") for row in rows if isinstance(row, dict)}
+    needed = {"top10", "next90", "other", "exchanges", "pools", "bridged", "burned"}
+    if not needed.issubset(ids):
         return False
     for row in rows:
         if not isinstance(row, dict):
@@ -632,13 +762,13 @@ def fetch_concentration(as_of: str) -> dict:
         extra_exclude=extra,
         holder_count=holder_count,
     )
+    shown = ", ".join(
+        "%s %s%%" % (row["id"], row["display_pct"]) for row in result["rows"]
+    )
     print(
-        "Ethereum concentration: top 10 %s%%, wallets 11-100 %s%%, other %s%%, excluded %s%% (n=%s of %s holders, fetched %s)"
+        "Ethereum concentration: %s (classified %s of %s holders, fetched %s)"
         % (
-            result["rows"][0]["display_pct"],
-            result["rows"][1]["display_pct"],
-            result["rows"][2]["display_pct"],
-            result["rows"][3]["display_pct"],
+            shown,
             result["excluded_count"],
             result.get("holder_count"),
             result["holders_fetched"],

@@ -1385,7 +1385,22 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   border-top: 1px solid var(--ink);
   padding-top: 14px;
 }
+.md-row-name { display: block; }
+.md-row-desc {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.35;
+  max-width: 48ch;
+}
 .md-concentration .figure-note { margin-top: 12px; }
+.md-concentration tbody th { vertical-align: top; padding-top: 12px; }
+.md-concentration tbody td.num { vertical-align: top; padding-top: 14px; }
 .md-note {
   margin-top: 28px;
 }

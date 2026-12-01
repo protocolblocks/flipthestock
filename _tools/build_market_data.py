@@ -366,26 +366,33 @@ def render_holders_chains(data: dict) -> str:
     return "\n".join(rows)
 
 
+CONCENTRATION_COUNT_IDS = {"other", "exchanges", "pools", "bridged", "burned", "other_excluded"}
+CONCENTRATION_REQUIRED_IDS = {"top10", "next90", "other", "exchanges", "pools", "bridged", "burned"}
+
+
 def valid_concentration(conc) -> bool:
     if not isinstance(conc, dict):
         return False
     rows = conc.get("rows")
-    if not isinstance(rows, list) or len(rows) != 4:
+    if not isinstance(rows, list) or len(rows) < 7:
         return False
+    ids = set()
     for row in rows:
         if not isinstance(row, dict):
             return False
         pct = row.get("display_pct")
         if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not math.isfinite(pct) or pct < 0:
             return False
-    return True
+        if row.get("id"):
+            ids.add(row.get("id"))
+    return CONCENTRATION_REQUIRED_IDS.issubset(ids)
 
 
 def concentration_row_label(row: dict) -> str:
     label = row.get("label") or row.get("id") or "Wallets"
     row_id = row.get("id")
     count = row.get("count")
-    if row_id in {"other", "excluded"} and isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+    if row_id in CONCENTRATION_COUNT_IDS and isinstance(count, int) and not isinstance(count, bool) and count >= 0:
         return "%s (%s)" % (label, format_count(count))
     return label
 
@@ -400,12 +407,24 @@ def render_holders_concentration(data: dict) -> str:
     for row in conc["rows"]:
         row_id = row.get("id") or ""
         id_attr = ' id="conc-%s"' % esc(row_id) if row_id else ""
+        name = concentration_row_label(row)
+        desc = row.get("description") or ""
+        if desc:
+            heading = (
+                '                  <th scope="row">\n'
+                '                    <span class="md-row-name">%s</span>\n'
+                '                    <span class="md-row-desc">%s</span>\n'
+                "                  </th>\n"
+                % (esc(name), esc(desc))
+            )
+        else:
+            heading = '                  <th scope="row">%s</th>\n' % esc(name)
         body.append(
             "                <tr>\n"
-            '                  <th scope="row">%s</th>\n'
+            "%s"
             '                  <td class="num"%s>%s</td>\n'
             "                </tr>"
-            % (esc(concentration_row_label(row)), id_attr, esc(format_pct(row["display_pct"])))
+            % (heading, id_attr, esc(format_pct(row["display_pct"])))
         )
     return (
         '        <div class="md-concentration" id="holders-concentration">\n'
