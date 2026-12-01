@@ -41,7 +41,7 @@ window.STACKS = {
       date: "2026-12-01",
       dek: "Value often rests on shared agreement, not on the object itself. A new essay argues that SPX6900 is a newer, more openly stated version of the same idea.",
       image: "articles/images/belief-as-an-asset-class.jpg",
-      image_alt: "Six people in 1970s clothes stand in a marble museum hall, admiring stacked gold bars, a large diamond on a velvet pedestal and a framed portrait, with a glowing gold coin floating above them.",
+      image_alt: "Six people in 1970s clothes stand in a marble museum hall, admiring stacked gold bars, a large diamond on a velvet pedestal and a framed portrait, with rings of light and sparkles floating above them.",
       image_width: 1280,
       image_height: 720,
       html: [
@@ -91,7 +91,7 @@ window.STACKS = {
       date: "2026-11-27",
       dek: "American Aeons spent the holiday posting thanks to one another. A small poll that closed the same day suggested many hold little else.",
       image: "articles/images/thanksgiving-on-the-timeline.jpg",
-      image_alt: "A 1970s family at a Thanksgiving table, with a glowing gold coin in the sky and an old computer showing a poll chart.",
+      image_alt: "A 1970s family at a Thanksgiving table under a starry sky, with an old computer showing a poll chart.",
       image_width: 1280,
       image_height: 720,
       html: [
@@ -108,7 +108,7 @@ window.STACKS = {
       date: "2026-11-26",
       dek: "Late on Wednesday the @wallstreetbets account posted “believe in something” with no further comment. SPX6900 holders took it as theirs.",
       image: "articles/images/wallstreetbets-believe-in-something.jpg",
-      image_alt: "A group of young adults in 1970s clothes gather around a bulletin board in a wood-panelled office at night, with a gold coin hanging in the starry sky outside the window.",
+      image_alt: "A group of young adults in 1970s clothes gather around a bulletin board in a wood-panelled office at night, with a starry sky and city lights outside the window.",
       image_width: 1280,
       image_height: 720,
       html: [
@@ -140,7 +140,7 @@ window.STACKS = {
       date: "2026-11-24",
       dek: "The name arrived with a secret NFT mint in November 2023. Community pages say it means eternity. The dictionary, and the paper trail, are a little more complicated.",
       image: "articles/images/they-call-themselves-aeons.jpg",
-      image_alt: "Six people in 1970s clothes stand together on a grassy hillside at dusk, looking up at a gold coin ringed with starlight in a vast night sky.",
+      image_alt: "Six people in 1970s clothes stand together on a grassy hillside at dusk, looking up at rings of starlight in a vast night sky.",
       image_width: 1280,
       image_height: 720,
       html: [
@@ -176,7 +176,7 @@ window.STACKS = {
       date: "2026-11-23",
       dek: "A fair launch on Ethereum in August 2023, a crew that left, and a crowd that kept believing until it had a name.",
       image: "articles/images/origin-story.jpg",
-      image_alt: "A group of people in 1970s clothes stand together on a wooden lakeside pier at sunset, looking up at a glowing gold coin in a starry sky, with a small boat on the water in the distance.",
+      image_alt: "A group of people in 1970s clothes stand together on a wooden lakeside pier at sunset, looking up at a shaft of light in a starry sky, with a small boat on the water in the distance.",
       image_width: 1280,
       image_height: 720,
       html: [
@@ -211,7 +211,7 @@ window.STACKS = {
       date: "2026-11-16",
       dek: "Stop trading and believe in something. Flip the stock market. By early 2025 the pair was doing the work.",
       image: "articles/images/two-sentences.jpg",
-      image_alt: "A calm group in 1970s clothes stands in an open doorway looking out at a gold coin in a night sky, while a crowded trading floor throws papers in the air behind them.",
+      image_alt: "A calm group in 1970s clothes stands in an open doorway looking out at a spiral of stars in a night sky, while a crowded trading floor throws papers in the air behind them.",
       image_width: 1280,
       image_height: 720,
       html: [
@@ -227,7 +227,7 @@ window.STACKS = {
       date: "2026-11-09",
       dek: "Copies on Solana, Base, BNB Chain, and Sui are bridges. A bridge can fail on its own.",
       image: "articles/images/ethereum-is-home.jpg",
-      image_alt: "A warmly lit brick house at dusk, with people standing on the porch, wooden footbridges crossing a stream in the foreground, and a gold coin hanging in a starry sky above the house.",
+      image_alt: "A warmly lit brick house at dusk, with people standing on the porch, wooden footbridges crossing a stream in the foreground, and a starry twilight sky above the house.",
       image_width: 1280,
       image_height: 720,
       html: [
