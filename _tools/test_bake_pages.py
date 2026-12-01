@@ -140,8 +140,11 @@ class BakedPages(unittest.TestCase):
     def test_featured_meme_and_video_use_site_added_date(self):
         meme = self.stacks["memes"][0]
         video = self.stacks["videos"][0]
-        self.assertEqual(meme.get("date"), "2026-11-30")
+        self.assertRegex(meme.get("date") or "", r"^\d{4}-\d{2}-\d{2}$")
         self.assertEqual(video.get("date"), "2026-11-30")
+        import datetime
+        y, mo, d = (int(x) for x in meme["date"].split("-"))
+        meme_stamp = "%d %s %d" % (d, datetime.date(y, mo, d).strftime("%B"), y)
         meme_row = re.search(
             r"<!-- baked:meme-row -->(.*?)<!-- /baked:meme-row -->", self.home, re.S
         ).group(1)
@@ -151,7 +154,7 @@ class BakedPages(unittest.TestCase):
         first_meme = meme_row.split("</article>", 1)[0]
         first_video = video_row.split("</article>", 1)[0]
         self.assertIn("Featured meme", first_meme)
-        self.assertIn("30 November 2026", first_meme)
+        self.assertIn(meme_stamp, first_meme)
         self.assertIn("Featured video", first_video)
         self.assertIn("30 November 2026", first_video)
 

@@ -175,7 +175,8 @@ class MediaPages(unittest.TestCase):
         self.assertEqual(media_pages.slugify("The Truth About SPX6900"), "the-truth-about-spx6900")
 
     def test_entry_date_prefers_site_added_date(self):
-        meme = self.memes[0]
+        # A fixed meme whose site date (11-30) differs from its filename date (11-29).
+        meme = next(m for m in self.memes if m["src"] == "wall/2026-11-29-protect-tiny.jpg")
         video = self.videos[0]
         self.assertEqual(meme.get("date"), "2026-11-30")
         self.assertEqual(video.get("date"), "2026-11-30")

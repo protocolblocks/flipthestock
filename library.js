@@ -190,6 +190,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-01-crystal-hands.jpg",
+      date: "2026-12-01",
+      width: 1080,
+      height: 863,
+      alt: "A translucent crystal hand, scattered with small diamond shards, holds up a glossy gold SPX6900 coin against a plain white background.",
+      caption: "Diamond hands, rendered literally. The coin stays put.",
+      credit: "Post on X · @MrrAnderson11",
+      href: "https://x.com/MrrAnderson11/status/2127340824006402065"
+    },
+    {
       src: "wall/2026-11-29-protect-tiny.jpg",
       date: "2026-11-30",
       width: 1280,
