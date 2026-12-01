@@ -415,22 +415,6 @@ window.STACKS = {
       note: "Usually 2 p.m. Eastern, 7 p.m. UTC. The live link is typically posted on Saturday."
     },
     {
-      id: "mondaeon-2026-11-30",
-      type: "online",
-      title: "Mondaeon",
-      host: "@MikeFlipthe500",
-      start: "2026-11-30T21:15:00Z",
-      end: null,
-      timezone: "America/New_York",
-      location: null,
-      url: null,
-      source: "https://x.com/MikeFlipthe500/status/2124934336914883017",
-      recurring: "weekly-monday",
-      inferred: true,
-      standing: false,
-      note: "Usually 4:15 p.m. Eastern, 9:15 p.m. UTC, with @sebstrail. The link is typically posted the same day."
-    },
-    {
       id: "art-basel-miami-2026",
       type: "in-person",
       title: "SPX6900 Art Basel Miami",
@@ -472,7 +456,7 @@ window.STACKS = {
       timezone: "America/New_York",
       location: null,
       url: null,
-      source: "https://x.com/MikeFlipthe500/status/2124934336914883017",
+      source: "https://x.com/MikeFlipthe500/status/2127455577076879717",
       recurring: "weekly-monday",
       inferred: true,
       standing: false,
