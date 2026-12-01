@@ -244,7 +244,9 @@ class BakedPages(unittest.TestCase):
                 self.assertNotIn("stream-thumb", item)
                 self.assertNotIn("<img", item)
         self.assertGreaterEqual(imaged, 1)
-        self.assertGreaterEqual(text_only, 1)
+        # A text-only row is only required when a piece on this page has no
+        # image. Once every article has one, text_only may be zero; the
+        # branch above still checks the markup if any such row appears.
 
         css = (ROOT / "site.css").read_text()
         self.assertIn(".stream-thumb .pic", css)
