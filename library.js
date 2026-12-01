@@ -18,6 +18,23 @@
 window.STACKS = {
   articles: [
     {
+      slug: "belief-as-an-asset-class",
+      kicker: "Explained",
+      title: "Belief as an Asset Class",
+      date: "2026-12-01",
+      dek: "Value often rests on shared agreement, not on the object itself. A new essay argues that SPX6900 is a newer, more openly stated version of the same idea.",
+      image: "articles/images/belief-as-an-asset-class.jpg",
+      image_alt: "Six people in 1970s clothes stand in a marble museum hall, admiring stacked gold bars, a large diamond on a velvet pedestal and a framed portrait, with a glowing gold coin floating above them.",
+      image_width: 1280,
+      image_height: 720,
+      html: [
+        "<p>Value is easy to mistake for a property of objects. Gold is heavy. Diamonds are hard. A painting hangs on a wall. Look more closely, though, and the price often comes from something less tangible: enough people have agreed that the thing matters, and they expect others to keep agreeing.</p>",
+        "<p>That is the argument of a new essay on this site's Explained page. The Mona Lisa is not priceless because of the poplar and the paint. Gold's industrial uses do not explain its role as a store of worth. Diamonds became a symbol of commitment long before they were useful as abrasives. The same pattern shows up in luxury watches, rare sneakers and companies whose valuations run ahead of their cash flows. In each case the material is only part of the story. Shared conviction does the rest.</p>",
+        "<p>The essay places SPX6900 in that company, with one difference: the belief is stated plainly. Its worth comes from the people who hold it, share it and build culture around it. It is a newer, more open form of a very old habit: a crowd agreeing that something is worth holding.</p>",
+        "<p><a href=\"../../explained/#belief\">Read the full essay on the Explained page</a>.</p>"
+      ].join(""),
+    },
+    {
       slug: "halfway-through-a-hundred-days",
       kicker: "Community",
       title: "Halfway through a hundred days of videos",
