@@ -177,7 +177,8 @@ class MediaPages(unittest.TestCase):
     def test_entry_date_prefers_site_added_date(self):
         # A fixed meme whose site date (11-30) differs from its filename date (11-29).
         meme = next(m for m in self.memes if m["src"] == "wall/2026-11-29-protect-tiny.jpg")
-        video = self.videos[0]
+        # A fixed video whose site date (11-30) differs from its post date (11-29).
+        video = next(v for v in self.videos if v.get("x", "").endswith("/status/2126986694318530706"))
         self.assertEqual(meme.get("date"), "2026-11-30")
         self.assertEqual(video.get("date"), "2026-11-30")
         self.assertEqual(media_pages.entry_date(meme, "meme"), "2026-11-30")

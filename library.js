@@ -319,6 +319,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/GrillapeTRW/status/2127361894482682124",
+      poster: "videos/posters/2026-11-30-spx6900-heads-to-art-basel.jpg",
+      date: "2026-12-01",
+      width: 675,
+      height: 1200,
+      title: "SPX6900 heads to Art Basel",
+      note: "GrillapeTRW, 30 November 2026. About twenty seconds. A vertical clip counting down five days to an SPX6900 party during Art Basel in Miami on 4 December, cut with community memes.",
+      credit: "Post on X · @GrillapeTRW"
+    },
+    {
       x: "https://x.com/INGE__X__/status/2126986694318530706",
       poster: "videos/posters/2026-11-29-finite-supply-unlimited-believers.jpg",
       date: "2026-11-30",

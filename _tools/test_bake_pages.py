@@ -141,7 +141,7 @@ class BakedPages(unittest.TestCase):
         meme = self.stacks["memes"][0]
         video = self.stacks["videos"][0]
         self.assertRegex(meme.get("date") or "", r"^\d{4}-\d{2}-\d{2}$")
-        self.assertEqual(video.get("date"), "2026-11-30")
+        self.assertRegex(video.get("date") or "", r"^\d{4}-\d{2}-\d{2}$")
         import datetime
         y, mo, d = (int(x) for x in meme["date"].split("-"))
         meme_stamp = "%d %s %d" % (d, datetime.date(y, mo, d).strftime("%B"), y)
@@ -156,7 +156,9 @@ class BakedPages(unittest.TestCase):
         self.assertIn("Featured meme", first_meme)
         self.assertIn(meme_stamp, first_meme)
         self.assertIn("Featured video", first_video)
-        self.assertIn("30 November 2026", first_video)
+        vy, vmo, vd = (int(x) for x in video["date"].split("-"))
+        video_stamp = "%d %s %d" % (vd, datetime.date(vy, vmo, vd).strftime("%B"), vy)
+        self.assertIn(video_stamp, first_video)
 
     def test_default_share_image_is_a_small_jpeg(self):
         jpg = ROOT / "assets/og.jpg"
