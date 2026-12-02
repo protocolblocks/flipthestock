@@ -22,18 +22,16 @@ window.STACKS = {
       kicker: "Explained",
       title: "Hidden Utility",
       date: "2026-12-01",
-      dek: "Most people believe that belief assets have no utility. The utility is how a belief asset makes its holder feel, and the number of people who recognise themselves in those stories is its product-market fit.",
+      dek: "Most people believe that belief assets have no utility. A new essay argues that the utility is how a holder feels, and that the number of people who recognise themselves in the story is the product-market fit.",
       image: "articles/images/hidden-utility.jpg",
       image_alt: "Seven people in 1970s clothes stand in a wood-panelled studio around a large cut diamond on a velvet cushion, with a running track at dusk and rings of starlight visible through tall windows, and drafting tables to one side.",
       image_width: 1280,
       image_height: 720,
       html: [
-        "<p>Most people believe that belief assets have no utility. On closer examination, that is not correct. The utility of a belief asset is how it makes its holder feel. That feeling comes from the art, culture, stories and videos around it, and the number of people who recognise themselves in those stories is its product-market fit.</p>",
-        "<p>Diamonds make the case plainly. A diamond does little that a cheaper stone cannot. What it carries is a story of lasting love, compressed into four words: a diamond is forever. Every engagement is one more person who resonates with that story.</p>",
-        "<p>Apple makes it again. Its machines do much of what rival machines do. What sets them apart is a story told in two words in 1997: think different. It offers the feeling of being creative and of belonging among people who challenge the status quo. The fit shows in how widely that identity has been adopted, in studios, in classrooms and across the culture.</p>",
-        "<p>Nike makes it with the most force. In 1988 it launched Just Do It, and the message was not about the shoe. It was about will. The campaign turned athletic wear into a statement of personal defiance against age, against doubt and against the voice that says stop. Anyone could claim that feeling, whether they ran marathons or were only about to start. That emotional charge made the fit universal. Nike stopped selling to athletes and started selling to everyone who wanted to believe they could push further.</p>",
-        "<p>SPX6900 works the same way. Its art, memes and videos tell one story: the current financial system is broken, and people can choose to believe in something else. Holders do not hold it for cash flow. They hold it for what it says about them.</p>",
-        "<p>The bet, then, is not on a feature but on resonance. As more people come to feel that the system is not working for them, more will see themselves in the story. That resonance is the product-market fit. As it grows, it draws more people to the asset, and the $69 trillion North Star becomes the aspiration of a very large crowd rather than a small one.</p>"
+        "<p>Most people believe that belief assets have no utility. Look more closely, though, and that is not correct. The utility of a belief asset is how it makes its holder feel. That feeling comes from the art, culture, stories and videos around it, and the number of people who recognise themselves in those stories is its product-market fit.</p>",
+        "<p>That is the argument of a new essay on this site's Explained page. Diamonds carry a story of lasting love, compressed into four words: a diamond is forever. Apple, in 1997, offered the feeling of being creative and of belonging among people who challenge the status quo. Nike's Just Do It turned athletic wear into a statement of personal defiance. In each case the feeling is what made the fit.</p>",
+        "<p>The essay places SPX6900 in that company. Its art, memes and videos tell one story: the current financial system is broken, and people can choose to believe in something else. Holders do not hold it for cash flow. They hold it for what it says about them. As more people come to feel that the system is not working for them, more will see themselves in the story. That resonance is the product-market fit.</p>",
+        "<p><a href=\"../../explained/#hidden-utility\">Read the full essay on the Explained page</a>.</p>"
       ].join(""),
     },
     {
