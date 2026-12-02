@@ -395,6 +395,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/xOllywood35/status/2127771217583128775",
+      poster: "videos/posters/2026-12-01-three-minutes-from-sundays-space.jpg",
+      date: "2026-12-02",
+      width: 720,
+      height: 720,
+      title: "Three minutes from Sunday’s Space",
+      note: "xOllywood35, 1 December 2026. About three minutes and twenty seconds. A cut from Sunday’s SPX6900 Space on X, posted as the poster’s case for holding and buying steadily.",
+      credit: "Post on X · @xOllywood35"
+    },
+    {
       x: "https://x.com/GrillapeTRW/status/2127361894482682124",
       poster: "videos/posters/2026-11-30-spx6900-heads-to-art-basel.jpg",
       date: "2026-12-01",
