@@ -22,13 +22,13 @@ window.STACKS = {
       kicker: "Explained",
       title: "Hidden Utility",
       date: "2026-12-01",
-      dek: "Most people believe that belief assets have no utility. A new essay argues that the utility is how a holder feels, and that the number of people who recognise themselves in the story is the product-market fit.",
+      dek: "Most people believe that assets that derive their value from belief have no utility. A new essay argues that the utility is how a holder feels, and that the number of people who recognise themselves in the story is the product-market fit.",
       image: "articles/images/hidden-utility.jpg",
       image_alt: "Seven people in 1970s clothes stand in a wood-panelled studio around a large cut diamond on a velvet cushion, with a running track at dusk and rings of starlight visible through tall windows, and drafting tables to one side.",
       image_width: 1280,
       image_height: 720,
       html: [
-        "<p>Most people believe that belief assets have no utility. Look more closely, though, and that is not correct. The utility of a belief asset is how it makes its holder feel. That feeling comes from the art, culture, stories and videos around it, and the number of people who recognise themselves in those stories is its product-market fit.</p>",
+        "<p>Most people believe that assets that derive their value from belief have no utility. Look more closely, though, and that is not correct. The utility of such an asset is how it makes its holder feel. That feeling comes from the art, culture, stories and videos around it, and the number of people who recognise themselves in those stories is its product-market fit.</p>",
         "<p>That is the argument of a new essay on this site's Explained page. Diamonds carry a story of lasting love, compressed into four words: a diamond is forever. Apple, in 1997, offered the feeling of being creative and of belonging among people who challenge the status quo. Nike's Just Do It turned athletic wear into a statement of personal defiance. In each case the feeling is what made the fit.</p>",
         "<p>The essay places SPX6900 in that company. Its art, memes and videos tell one story: the current financial system is broken, and people can choose to believe in something else. Holders do not hold it for cash flow. They hold it for what it says about them. As more people come to feel that the system is not working for them, more will see themselves in the story. That resonance is the product-market fit.</p>",
         "<p><a href=\"../../explained/#hidden-utility\">Read the full essay on the Explained page</a>.</p>"
