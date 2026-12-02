@@ -256,6 +256,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-02-peaceful-life.jpg",
+      date: "2026-12-02",
+      width: 900,
+      height: 900,
+      alt: "A smiling blonde anime girl on a sunny palm-lined beach holds up a gold SPX6900 coin beside a small cream puppy, framed by shattered glass that opens onto a dark backdrop of red falling candlestick charts. Bold white text below reads: Peaceful life over greed.",
+      caption: "Through the broken screen, the beach. The red candles stay behind the glass.",
+      credit: "Post on X · @1d34h4z4rd",
+      href: "https://x.com/1d34h4z4rd/status/2127804527382565301"
+    },
+    {
       src: "wall/2026-12-01-crystal-hands.jpg",
       date: "2026-12-01",
       width: 1080,
