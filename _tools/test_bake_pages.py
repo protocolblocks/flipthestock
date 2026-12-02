@@ -290,7 +290,48 @@ class BakedPages(unittest.TestCase):
         self.assertIn("Regulars", events)
 
 
+    def test_belief_is_the_asset_slug_and_old_path_redirects(self):
+        new = ROOT / "articles/belief-is-the-asset/index.html"
+        old = ROOT / "articles/belief-as-an-asset-class/index.html"
+        self.assertTrue(new.is_file())
+        self.assertTrue(old.is_file())
+        new_html = new.read_text()
+        self.assertIn("<!-- generated:article", new_html)
+        self.assertIn("<h1>Belief Is the Asset</h1>", new_html)
+        self.assertIn(
+            'rel="canonical" href="https://www.flipthestock.com/articles/belief-is-the-asset/"',
+            new_html,
+        )
+        self.assertIn(
+            'property="og:url" content="https://www.flipthestock.com/articles/belief-is-the-asset/"',
+            new_html,
+        )
+        old_html = old.read_text()
+        self.assertNotIn("<!-- generated:article", old_html)
+        self.assertIn('http-equiv="refresh"', old_html)
+        self.assertIn(
+            "url=https://www.flipthestock.com/articles/belief-is-the-asset/",
+            old_html,
+        )
+        self.assertIn(
+            'rel="canonical" href="https://www.flipthestock.com/articles/belief-is-the-asset/"',
+            old_html,
+        )
+        self.assertIn("noindex", old_html)
+        self.assertIn('location.replace("/articles/belief-is-the-asset/"', old_html)
+        xml = (ROOT / "sitemap.xml").read_text()
+        self.assertIn("https://www.flipthestock.com/articles/belief-is-the-asset/", xml)
+        self.assertNotIn("belief-as-an-asset-class", xml)
+        feed = (ROOT / "feed.xml").read_text()
+        self.assertIn("https://www.flipthestock.com/articles/belief-is-the-asset/", feed)
+        self.assertNotIn("belief-as-an-asset-class", feed)
+        home = (ROOT / "index.html").read_text()
+        self.assertIn("articles/belief-is-the-asset/", home)
+        self.assertNotIn("articles/belief-as-an-asset-class/", home)
+
+
 class EventExpiry(unittest.TestCase):
+
     def test_past_events_leave_upcoming(self):
         later = render("2027-01-01T00:00:00Z")["events/index.html"]["stack"]
         self.assertIn("Nothing dated is on the calendar just now", later)

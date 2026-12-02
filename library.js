@@ -54,7 +54,7 @@ window.STACKS = {
       ].join(""),
     },
     {
-      slug: "belief-as-an-asset-class",
+      slug: "belief-is-the-asset",
       kicker: "Explained",
       title: "Belief Is the Asset",
       date: "2026-12-01",
