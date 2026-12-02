@@ -51,7 +51,7 @@ class BakedPages(unittest.TestCase):
         self.assertEqual(bake_pages.bake(check=True), [], "run build_articles.py to refresh the baked blocks")
 
     def test_every_root_has_content(self):
-        for page, ids in bake_pages.PAGES.items():
+        for page, ids in bake_pages.all_pages().items():
             text = (ROOT / page).read_text()
             for element_id in ids:
                 m = bake_pages.block_pattern(element_id).search(text)
@@ -59,7 +59,7 @@ class BakedPages(unittest.TestCase):
                 self.assertGreater(len(m.group(0)), 80, "%s #%s is empty" % (page, element_id))
 
     def test_no_google_fonts(self):
-        for page in list(bake_pages.PAGES) + ["site.css"]:
+        for page in list(bake_pages.all_pages()) + ["site.css"]:
             text = (ROOT / page).read_text()
             self.assertNotIn("fonts.googleapis", text, page)
             self.assertNotIn("fonts.gstatic", text, page)
@@ -102,7 +102,7 @@ class BakedPages(unittest.TestCase):
         self.assertIn("articles/%s/" % newest["slug"], lead)
 
     def test_no_relative_dates_are_baked(self):
-        for page in bake_pages.PAGES:
+        for page in bake_pages.all_pages():
             text = (ROOT / page).read_text()
             for block in re.findall(r"<!-- baked:.*?<!-- /baked:", text, re.S):
                 self.assertNotRegex(block, r">(Today|Yesterday|\d days ago)<", page)
@@ -330,6 +330,72 @@ class BakedPages(unittest.TestCase):
         home = (ROOT / "index.html").read_text()
         self.assertIn("articles/belief-is-the-asset/", home)
         self.assertNotIn("articles/belief-as-an-asset-class/", home)
+
+
+class TopicPagesAndArticleFoot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stacks = stacks()
+        cls.articles = cls.stacks["articles"]
+
+    def test_each_kicker_has_a_topic_page_in_the_sitemap(self):
+        xml = (ROOT / "sitemap.xml").read_text()
+        slugs = set()
+        for article in self.articles:
+            kicker = str(article.get("kicker") or "").strip()
+            slug = re.sub(r"[^a-z0-9]+", "-", kicker.lower()).strip("-")
+            self.assertTrue(slug, article.get("slug"))
+            slugs.add(slug)
+            page = ROOT / "articles" / "topic" / slug / "index.html"
+            self.assertTrue(page.is_file(), "missing topic page for %s" % kicker)
+            html = page.read_text()
+            self.assertIn("<!-- generated:topic", html)
+            self.assertIn("<h1>%s</h1>" % kicker, html)
+            self.assertIn(article["slug"] + "/", html)
+            self.assertIn("https://www.flipthestock.com/articles/topic/%s/" % slug, xml)
+            # Headings stay at the existing section size, below the masthead.
+            self.assertIn('class="sec-head"', html)
+
+    def test_article_tags_point_at_their_topic_page(self):
+        for article in self.articles:
+            slug = article["slug"]
+            kicker = str(article.get("kicker") or "").strip()
+            topic = re.sub(r"[^a-z0-9]+", "-", kicker.lower()).strip("-")
+            html = (ROOT / "articles" / slug / "index.html").read_text()
+            self.assertIn('href="../topic/%s/"' % topic, html)
+            self.assertIn('class="ft-tag"', html)
+            # The headline tag must not point only at the general Articles page.
+            self.assertNotRegex(
+                html,
+                r'<p class="article-tag"><a class="ft-tag" href="../">',
+            )
+
+    def test_article_pages_carry_a_corrections_line(self):
+        for article in self.articles:
+            html = (ROOT / "articles" / article["slug"] / "index.html").read_text()
+            self.assertIn("Spotted an error?", html)
+            self.assertIn('href="../../contact/"', html)
+            self.assertIn("Send a correction", html)
+            self.assertIn("article-correction", html)
+
+    def test_weekday_openings_include_a_date(self):
+        weekdays = r"(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
+        months = r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+        for article in self.articles:
+            html = str(article.get("html") or "")
+            m = re.search(r"<p>(.*?)</p>", html, re.S)
+            if not m:
+                continue
+            first = re.sub(r"<[^>]+>", "", m.group(1))
+            opening = first[:160]
+            if re.search(r"^On %s\b" % weekdays, opening) or re.search(
+                r"^((Early on )|At .* time on )?%s\b" % weekdays, opening
+            ):
+                self.assertRegex(
+                    opening,
+                    months,
+                    "%s opens on a weekday without a month" % article["slug"],
+                )
 
 
 class EventExpiry(unittest.TestCase):

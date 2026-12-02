@@ -237,10 +237,39 @@ def generated_section_pages(folder, marker, current, tag):
     return extra
 
 
+def topic_pages():
+    extra = []
+    root = ROOT / "articles" / "topic"
+    if not root.is_dir():
+        return extra
+    for path in sorted(root.iterdir()):
+        index = path / "index.html"
+        if not path.is_dir() or not index.is_file():
+            continue
+        try:
+            text = index.read_text()
+        except OSError:
+            continue
+        if "<!-- generated:topic" not in text:
+            continue
+        slug = path.name
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            continue
+        extra.append((
+            "articles/topic/%s/index.html" % slug,
+            "../../../",
+            "Articles",
+            "newsletter-email-topic-%s" % slug,
+            "articles",
+        ))
+    return extra
+
+
 def all_pages():
     return (
         list(PAGES)
         + article_pages()
+        + topic_pages()
         + generated_section_pages("videos", VIDEO_MARKER, "Videos", "video")
         + generated_section_pages("memes", MEME_MARKER, "Memes", "meme")
     )

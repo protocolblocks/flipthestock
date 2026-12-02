@@ -41,6 +41,36 @@ PAGES = {
     "events/index.html": ["stack", "rail"],
 }
 
+TOPIC_MARKER = "<!-- generated:topic"
+TOPIC_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def topic_page_entries() -> dict[str, list[str]]:
+    root = ROOT / "articles" / "topic"
+    out: dict[str, list[str]] = {}
+    if not root.is_dir():
+        return out
+    for path in sorted(root.iterdir()):
+        index = path / "index.html"
+        if not path.is_dir() or not index.is_file():
+            continue
+        try:
+            text = index.read_text()
+        except OSError:
+            continue
+        if TOPIC_MARKER not in text:
+            continue
+        if not TOPIC_SLUG_RE.fullmatch(path.name):
+            continue
+        out["articles/topic/%s/index.html" % path.name] = ["stack", "rail"]
+    return out
+
+
+def all_pages() -> dict[str, list[str]]:
+    pages = dict(PAGES)
+    pages.update(topic_page_entries())
+    return pages
+
 
 class BakeError(Exception):
     pass
@@ -97,7 +127,7 @@ def bake(check: bool = False) -> list[str]:
         videos, memes, media_pages.video_slugs(videos), media_pages.meme_slugs(memes)
     )
     changed = []
-    for page, ids in PAGES.items():
+    for page, ids in all_pages().items():
         path = ROOT / page
         if not path.exists():
             raise BakeError("missing %s" % page)
@@ -129,7 +159,7 @@ def main(argv: list[str]) -> int:
             return 1
         print("baked blocks are current")
         return 0
-    for page in PAGES:
+    for page in all_pages():
         print("%s %s" % ("baked" if page in changed else "unchanged", page))
     return 0
 

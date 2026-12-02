@@ -288,6 +288,21 @@
     return (prefix || "") + safe + "/";
   }
 
+  function topicSlug(kicker) {
+    return String(kicker || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function topicHref(articlesPrefix, kicker) {
+    var slug = topicSlug(kicker);
+    if (!slug) return articlesPrefix || "./";
+    return (articlesPrefix || "") + "topic/" + slug + "/";
+  }
+
+  window.topicSlug = topicSlug;
+
   function safeImage(src) {
     var path = String(src || "");
     if (!/^[A-Za-z0-9_./-]+$/.test(path) || path.indexOf("..") !== -1) return "";
@@ -688,10 +703,21 @@
     if (ld && jsonLd) ld.textContent = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
   }
 
-  window.renderArticles = function (root) {
+  window.renderArticles = function (root, settings) {
+    settings = settings || {};
+    var topic = String(settings.topic || "");
+    var hrefPrefix = settings.hrefPrefix || "";
     var articles = sortedArticles();
+    if (topic) {
+      articles = articles.filter(function (article) {
+        return topicSlug(article.kicker || "") === topic;
+      });
+    }
     if (!articles.length) {
-      root.innerHTML = empty("The shelf is empty.", "Written pieces will be filed here, newest first.");
+      root.innerHTML = empty(
+        topic ? "No articles in this topic yet." : "The shelf is empty.",
+        "Written pieces will be filed here, newest first."
+      );
       placePager(root, 1, 0);
       return;
     }
@@ -711,7 +737,7 @@
             }) + '</span>'
           : "";
         return '<li class="stream-item' + (img ? " stream-item-has-thumb" : "") + '"><p class="stream-date">' + (showDate ? formatDate(article.date) : "") + '</p>' +
-          '<a class="stream-body" href="' + pieceHref("", article.slug) + '">' +
+          '<a class="stream-body" href="' + pieceHref(hrefPrefix, article.slug) + '">' +
           '<span class="stream-copy">' +
           '<span class="ft-tag">' + esc(article.kicker || "Latest") + '</span>' +
           '<span class="stream-title">' + esc(article.title) + '</span>' +
@@ -729,12 +755,15 @@
       var html = "";
       if (page === 1 && slice.length) {
         var lead = slice[0];
-        html += '<a class="sec-lead" href="' + pieceHref("", lead.slug) + '">' +
+        html += '<a class="sec-lead" href="' + pieceHref(hrefPrefix, lead.slug) + '">' +
           '<span class="ft-tag">' + esc(lead.kicker || "Latest") + '</span>' +
           '<span class="sec-lead-title">' + esc(lead.title) + '</span>' +
           '<span class="ft-dek">' + esc(lead.dek) + '</span>' +
           '<span class="ft-stamp">' + esc(stampText(lead.date)) + '</span></a>';
-        html += '<h2 class="col-head">Latest articles</h2><ol class="stream">' + streamItems(slice.slice(1), lead.date) + '</ol>';
+        var rest = slice.slice(1);
+        if (rest.length || !topic) {
+          html += '<h2 class="col-head">Latest articles</h2><ol class="stream">' + streamItems(rest, lead.date) + '</ol>';
+        }
       } else {
         html += '<h2 class="col-head">Latest articles</h2><ol class="stream">' + streamItems(slice, null) + '</ol>';
       }
@@ -810,7 +839,7 @@
     var shareX = "https://x.com/intent/post?text=" + encodeURIComponent(article.title) + "&url=" + encodeURIComponent(pieceUrl);
     var more = sortedArticles().filter(function (item) { return item.slug !== article.slug; }).slice(0, 4);
     root.innerHTML = '<div class="article-layout"><article class="article">' +
-      '<p class="article-tag"><a class="ft-tag" href="./">' + esc(article.kicker || "Articles") + '</a></p>' +
+      '<p class="article-tag"><a class="ft-tag" href="' + esc(topicHref("./", article.kicker || "")) + '">' + esc(article.kicker || "Articles") + '</a></p>' +
       '<h1>' + esc(article.title) + '</h1>' +
       '<p class="article-dek">' + esc(article.dek) + '</p>' +
       '<div class="byline"><p><b>Flip the Stock</b>' +
@@ -819,7 +848,8 @@
       '<button type="button" class="share-copy" data-url="' + esc(pieceUrl) + '">Copy link</button></p></div>' +
       articlePicHtml(article) +
       '<div class="article-body">' + body + '</div>' +
-      '<p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="./">All articles</a></p></article>' +
+      '<p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="./">All articles</a></p>' +
+      '<p class="article-correction">Spotted an error? <a href="../contact/">Send a correction</a></p></article>' +
       '<aside class="rail" id="article-rail" aria-label="More on this site"></aside></div>' +
       (more.length ? '<section class="ft-slice related-slice" aria-label="More from Flip the Stock">' +
         '<h2 class="ft-slice-head"><a href="./">More from Flip the Stock</a></h2><div class="ft-row">' +

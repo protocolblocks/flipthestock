@@ -122,6 +122,39 @@ def format_date(iso) -> str:
     return "%s %s" % (d.day, d.strftime("%B %Y"))
 
 
+TOPIC_SLUG_RE = re.compile(r"[^a-z0-9]+")
+TOPIC_MARKER = "<!-- generated:topic"
+
+
+def topic_slug(kicker: str) -> str:
+    return TOPIC_SLUG_RE.sub("-", str(kicker or "").lower()).strip("-")
+
+
+def topic_href(kicker: str, articles_prefix: str) -> str:
+    slug = topic_slug(kicker)
+    if not slug:
+        return articles_prefix or "./"
+    return "%stopic/%s/" % (articles_prefix, slug)
+
+
+def topic_groups(articles: list) -> list[tuple[str, str, list]]:
+    """Unique kickers with their articles, newest first, in first-appearance order."""
+    groups: dict[str, list] = {}
+    labels: dict[str, str] = {}
+    order: list[str] = []
+    for article in articles:
+        label = str(article.get("kicker") or "").strip()
+        slug = topic_slug(label)
+        if not slug:
+            continue
+        if slug not in groups:
+            groups[slug] = []
+            labels[slug] = label
+            order.append(slug)
+        groups[slug].append(article)
+    return [(slug, labels[slug], groups[slug]) for slug in order]
+
+
 def published_time(iso) -> str:
     # Articles only store a calendar date, so publish that rather than a
     # midnight timestamp with a possibly-wrong offset.
@@ -373,7 +406,7 @@ def page_html(article, articles) -> str:
     <div class="wrap">
       <div class="article-layout">
         <article class="article">
-          <p class="article-tag"><a class="ft-tag" href="../">%s</a></p>
+          <p class="article-tag"><a class="ft-tag" href="%s">%s</a></p>
           <h1>%s</h1>
           <p class="article-dek">%s</p>
           <div class="byline">
@@ -388,6 +421,7 @@ def page_html(article, articles) -> str:
           </div>
           %s
           <p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="../">All articles</a></p>
+          <p class="article-correction">Spotted an error? <a href="../../contact/">Send a correction</a></p>
         </article>
         <aside class="rail" id="article-rail" aria-label="More on this site"></aside>
       </div>
@@ -442,6 +476,7 @@ def page_html(article, articles) -> str:
         published_meta,
         json_ld(article, url, description, image),
         chrome_header,
+        esc(topic_href(kicker, "../")),
         esc(kicker),
         esc(title),
         esc(dek),
@@ -489,6 +524,165 @@ def remove_stale(keep: set[str]) -> list[str]:
         except OSError:
             continue
         if sync_chrome.ARTICLE_MARKER not in text:
+            continue
+        index.unlink()
+        try:
+            path.rmdir()
+        except OSError:
+            pass
+        removed.append(path.name)
+    return removed
+
+
+def topic_page_html(slug: str, label: str, group: list) -> str:
+    title = "%s — %s" % (label, SITE)
+    description = (
+        "Articles tagged %s, filed newest first. A community site. Not financial advice."
+        % label
+    )
+    url = "%s/articles/topic/%s/" % (ORIGIN, slug)
+    prefix = "../../../"
+    chrome_header = sync_chrome.header(prefix, "Articles", True)
+    chrome_promo = sync_chrome.promo("newsletter-email-topic-%s" % slug, "articles")
+    chrome_footer = sync_chrome.footer(prefix, True)
+    og_image = ORIGIN + "/assets/card-articles.jpg"
+    og_alt = "Flip the Stock Articles, with a newspaper page of headline and columns."
+    ld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": label,
+            "url": url,
+            "description": description,
+            "isPartOf": {"@type": "WebSite", "name": SITE, "url": ORIGIN + "/"},
+            "inLanguage": "en",
+        },
+        ensure_ascii=True,
+        indent=2,
+    ).replace("<", "\\u003c")
+    html = """%s slug="%s" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>%s</title>
+  <meta name="description" content="%s">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#fff1e5">
+  <link rel="canonical" href="%s">
+  %s
+  <meta property="og:site_name" content="%s">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="%s">
+  <meta property="og:description" content="%s">
+  <meta property="og:url" content="%s">
+  <meta property="og:image" content="%s">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="%s">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="%s">
+  <meta name="twitter:description" content="%s">
+  <meta name="twitter:image" content="%s">
+  <meta name="twitter:image:alt" content="%s">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../../site.css">
+  <script type="application/ld+json">
+  %s
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  %s
+  <main id="main" class="page">
+    <div class="wrap">
+      <header class="sec-head">
+      <p class="ft-tag"><a href="../../">Articles</a></p>
+      <h1>%s</h1>
+      <p class="dek">Filed newest first.</p>
+      </header>
+      <div class="sec-layout">
+        <div class="sec-main">
+          <div class="shelf" id="stack"></div>
+        </div>
+        <aside class="rail" id="rail" aria-label="More on this site"></aside>
+      </div>
+    </div>
+  </main>
+  %s
+
+  %s
+  <script src="../../../library.js"></script>
+  <script src="../../../stacks.js"></script>
+  <script>renderArticles(document.getElementById("stack"), { topic: "%s", hrefPrefix: "../../" }); renderRail(document.getElementById("rail"), "../../../");</script>
+  <script src="../../../edition.js"></script>
+  <script src="../../../ticker.js"></script>
+  <script data-goatcounter="https://flipthestock.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
+""" % (
+        TOPIC_MARKER,
+        esc(slug),
+        esc(title),
+        esc(description),
+        esc(url),
+        sync_chrome.RSS_LINK,
+        esc(SITE),
+        esc(title),
+        esc(description),
+        esc(url),
+        esc(og_image),
+        esc(og_alt),
+        esc(title),
+        esc(description),
+        esc(og_image),
+        esc(og_alt),
+        ld,
+        chrome_header,
+        esc(label),
+        chrome_promo,
+        chrome_footer,
+        esc(slug),
+    )
+    return sync_chrome.bust_asset_urls(html)
+
+
+def write_topic_pages(articles: list) -> tuple[int, int]:
+    written = 0
+    groups = topic_groups(articles)
+    keep = {slug for slug, _label, _group in groups}
+    for slug, label, group in groups:
+        dest = ROOT / "articles" / "topic" / slug / "index.html"
+        if write_if_changed(dest, topic_page_html(slug, label, group)):
+            written += 1
+            print("wrote articles/topic/%s/index.html" % slug)
+        else:
+            print("unchanged articles/topic/%s/index.html" % slug)
+    return written, len(groups)
+
+
+def remove_stale_topics(keep: set[str]) -> list[str]:
+    removed = []
+    root = ROOT / "articles" / "topic"
+    if not root.is_dir():
+        return removed
+    for path in sorted(root.iterdir()):
+        index = path / "index.html"
+        if not path.is_dir() or not index.is_file():
+            continue
+        if path.name in keep:
+            continue
+        try:
+            text = index.read_text()
+        except OSError:
+            continue
+        if TOPIC_MARKER not in text:
             continue
         index.unlink()
         try:
@@ -573,6 +767,10 @@ def update_sitemap(articles: list, stacks: dict) -> bool:
     ]
     for article in articles:
         lines.append(sitemap_url("/articles/%s/" % article["slug"], article_date(article)))
+    for slug, _label, group in topic_groups(articles):
+        path = "/articles/topic/%s/" % slug
+        newest = newest_date(article_date(a) for a in group)
+        lines.append(sitemap_url(path, lastmod_for(path, newest, previous, newest)))
     meme_items = media_pages.valid_memes(stacks if isinstance(stacks, dict) else {})
     video_items = media_pages.valid_videos(stacks if isinstance(stacks, dict) else {})
     mslugs = media_pages.meme_slugs(meme_items)
@@ -686,6 +884,10 @@ def main() -> int:
     removed = remove_stale({a["slug"] for a in articles})
     for slug in removed:
         print("removed stale articles/%s/" % slug)
+    topic_written, topic_total = write_topic_pages(articles)
+    topic_removed = remove_stale_topics({slug for slug, _label, _group in topic_groups(articles)})
+    for slug in topic_removed:
+        print("removed stale articles/topic/%s/" % slug)
     if update_sitemap(articles, stacks):
         print("updated sitemap.xml")
     else:
@@ -700,10 +902,12 @@ def main() -> int:
         baked = bake_pages.bake()
     except bake_pages.BakeError as e:
         raise SystemExit("build_articles: %s" % e)
-    for page in bake_pages.PAGES:
+    for page in bake_pages.all_pages():
         print("%s %s" % ("baked" if page in baked else "unchanged", page))
     print("articles: %s written, %s unchanged, %s removed" % (
         written, len(articles) - written, len(removed)))
+    print("topics: %s written, %s unchanged, %s removed" % (
+        topic_written, topic_total - topic_written, len(topic_removed)))
     return 0
 
 

@@ -98,6 +98,21 @@ const jobs = {
   ]
 };
 
+(function addTopicJobs() {
+  const articles = (w.STACKS && Array.isArray(w.STACKS.articles)) ? w.STACKS.articles : [];
+  const seen = {};
+  articles.forEach(function (article) {
+    if (!article || typeof article !== "object") return;
+    const slug = (typeof w.topicSlug === "function") ? w.topicSlug(article.kicker) : "";
+    if (!slug || seen[slug]) return;
+    seen[slug] = true;
+    jobs["articles/topic/" + slug + "/index.html"] = [
+      ["stack", "renderArticles", [{ topic: slug, hrefPrefix: "../../" }]],
+      ["rail", "renderRail", ["../../../"]]
+    ];
+  });
+})();
+
 // Sub-elements the renderers fill in after drawing their root.
 const fills = [
   ['<aside class="ft-most" id="most-read-slot" aria-label="Latest"></aside>',
