@@ -18,6 +18,23 @@
 window.STACKS = {
   articles: [
     {
+      slug: "chipping-in-for-the-emergency-line",
+      kicker: "Ecosystem",
+      title: "SPX6900 chipped in for crypto’s emergency responders",
+      date: "2026-12-02",
+      dek: "The project’s main account said it had contributed to the Security Alliance, a group that helps people whose wallets are drained, and pointed Aeons to it.",
+      image: "articles/images/chipping-in-for-the-emergency-line.jpg",
+      image_alt: "Six people in 1970s sweaters and headsets sit at a wooden switchboard among clouds, one passing an envelope to another, under a starry sky with a chrome shield ringed by light.",
+      image_width: 1280,
+      image_height: 720,
+      html: [
+        "<p>On Tuesday afternoon, at about 3:45 p.m. Mountain time, the <a href=\"https://x.com/spx6900/status/2127896925118812540\">@spx6900 account posted</a> \"glad we could chip in!\" and told holders: \"Aeons, if you ever run into trouble onchain, hit up @_SEAL_Org!\" The post quoted a thank-you from the Security Alliance, or SEAL, a group that works on crypto security and lists an emergency contact on its X profile. By Wednesday morning it had about 60 likes and 14 reposts, by X's counts.</p>",
+        "<p>The thank-you, <a href=\"https://x.com/_SEAL_Org/status/2125659148050371065\">posted by @_SEAL_Org</a> on 25 November, was addressed to \"everyone who donated or pledged\" to three of its initiatives: SEAL Intel, SEAL Security Frameworks and SEAL audit transparency. It said that support had helped all three qualify for a fundraising vote by TheDAO's security fund. Before the vote on 17 November, SEAL <a href=\"https://x.com/_SEAL_Org/status/2122374134734983422\">wrote</a> that every dollar given could unlock about three dollars more for crypto security.</p>",
+        "<p>Neither account said how much SPX6900 contributed, to which initiative, or whether it was a donation or a pledge. SEAL's post tagged eight backers by name and @spx6900 was not among them, so the contribution rests on the project's own word.</p>",
+        "<p>Wallet security has been on the timeline lately. Ansem's wallet was drained on 24 November, <a href=\"../../articles/restraint-on-a-bad-day/\">as reported here</a>. Under Tuesday's post, <a href=\"https://x.com/1d34h4z4rd/status/2127900625354797432\">@1d34h4z4rd replied</a> that SEAL are \"the first people to reach out to\" after a wallet is drained or hacked.</p>"
+      ].join(""),
+    },
+    {
       slug: "hidden-utility",
       kicker: "Explained",
       title: "Hidden Utility",
