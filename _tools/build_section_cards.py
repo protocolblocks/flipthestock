@@ -189,7 +189,7 @@ CARDS = [
      "Upcoming SPX6900 meetups and events, in person and online.", TEAL, art_events,
      "Flip the Stock Gatherings, with a calendar page and one highlighted day."),
     ("explained", "explained/index.html", "EXPLAINED", "SPX6900, explained",
-     "Belief as an asset class: the principles and a short history.", GOLD, art_explained,
+     "Belief is the asset: the principles and a short history.", GOLD, art_explained,
      "Flip the Stock Explained, with concentric gold rings around a question mark."),
     ("contact", "contact/index.html", "CONTACT", "Get in touch",
      "Questions, tips and gatherings for the community site.", TEAL, art_contact,

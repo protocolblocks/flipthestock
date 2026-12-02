@@ -253,7 +253,7 @@ class BakedPages(unittest.TestCase):
         self.assertIn("width: 167px", css)
         self.assertIn("height: 94px", css)
         self.assertIn("object-fit: cover", css)
-        # Titles stay smaller than the masthead (48px desktop, 28px mobile).
+        # Titles stay smaller than the masthead (64px desktop, 36px mobile).
         title_rule = re.search(r"^\.stream-title \{[^}]*\}", css, re.M)
         self.assertIsNotNone(title_rule)
         self.assertIn("font-size: 21px", title_rule.group(0))

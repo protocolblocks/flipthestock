@@ -172,11 +172,12 @@ body > header, body > section, body > footer { width: 100%; }
 .nav-bar { border-top: 1px solid var(--line); }
 .logo {
   font-family: var(--wordmark);
-  font-size: 48px;
+  font-size: 64px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--ink);
 }
 .logo:hover { color: var(--ink); }
@@ -1809,8 +1810,8 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .video, .frame, .frame-x { min-width: 0; max-width: 100%; }
   .markets-bar { min-height: 32px; }
   .edition { font-size: 11px; }
-  .brand { justify-content: space-between; align-items: center; padding: 14px 0 12px; }
-  .logo { font-size: 28px; letter-spacing: 0; }
+  .brand { justify-content: space-between; align-items: center; padding: 14px 0 12px; flex-wrap: wrap; gap: 8px 12px; }
+  .logo { font-size: 36px; letter-spacing: 0; white-space: nowrap; flex-shrink: 0; }
   .brand-cta { position: static; transform: none; }
   .nav-links { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 8px; scrollbar-width: none; }
   .nav-links a { padding: 11px 0 9px; white-space: nowrap; font-size: 10px; letter-spacing: 0; }
