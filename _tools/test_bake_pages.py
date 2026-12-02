@@ -117,7 +117,9 @@ class BakedPages(unittest.TestCase):
         self.assertIn("location.replace", videos)
         self.assertIn("location.replace", memes)
         self.assertIn("the-truth-about-spx6900/", videos)
-        self.assertIn("the-truth-about-spx6900/", home)
+        import media_pages
+        newest_video = media_pages.slugify(self.stacks["videos"][0]["title"])
+        self.assertIn("videos/%s/" % newest_video, home)
         lead_src = self.stacks["memes"][0]["src"]
         lead_slug = lead_src.split("/")[-1].rsplit(".", 1)[0]
         self.assertIn(lead_slug + "/", memes)
