@@ -334,6 +334,47 @@ def first_ok(name: str, fetchers) -> tuple[int, str, str]:
     raise FetchError("%s: all sources failed (%s)" % (name, "; ".join(errors)))
 
 
+def previous_chain(existing: dict, chain_id: str) -> tuple[int, str, str] | None:
+    """Return the last good holder count for one chain, or None."""
+    if not isinstance(existing, dict):
+        return None
+    chains = existing.get("chains")
+    if not isinstance(chains, list):
+        return None
+    for row in chains:
+        if not isinstance(row, dict) or row.get("id") != chain_id:
+            continue
+        try:
+            count = as_int(row.get("holders"))
+        except FetchError:
+            return None
+        source = row.get("source")
+        source_url = row.get("source_url")
+        if not isinstance(source, str) or not source.strip():
+            return None
+        if not isinstance(source_url, str) or not source_url.strip():
+            return None
+        return count, source, source_url
+    return None
+
+
+def first_ok_or_previous(
+    name: str, chain_id: str, fetchers, existing: dict
+) -> tuple[int, str, str]:
+    """Fetch a chain's holder count, or keep the last good value if sources fail."""
+    try:
+        return first_ok(name, fetchers)
+    except FetchError as e:
+        prior = previous_chain(existing, chain_id)
+        if prior is None:
+            raise
+        print(
+            "%s: keeping last good value %s holders from %s (%s)"
+            % (name, prior[0], prior[1], e)
+        )
+        return prior
+
+
 def as_raw_int(value, what: str) -> int:
     if isinstance(value, bool) or value is None:
         raise FetchError("missing %s" % what)
@@ -813,8 +854,10 @@ def history_for(today: str, total: int, existing: dict) -> list:
 
 
 def main() -> int:
-    eth_n, eth_src, eth_url = first_ok(
+    existing = load_existing()
+    eth_n, eth_src, eth_url = first_ok_or_previous(
         "Ethereum",
+        "ethereum",
         [
             ethplorer,
             blockscout_eth,
@@ -824,10 +867,12 @@ def main() -> int:
                 "https://www.geckoterminal.com/eth/tokens/%s" % ETH.lower(),
             ),
         ],
+        existing,
     )
     time.sleep(0.6)
-    base_n, base_src, base_url = first_ok(
+    base_n, base_src, base_url = first_ok_or_previous(
         "Base",
+        "base",
         [
             lambda: geckoterminal(
                 "base",
@@ -835,10 +880,12 @@ def main() -> int:
                 "https://www.geckoterminal.com/base/tokens/%s" % BASE.lower(),
             ),
         ],
+        existing,
     )
     time.sleep(0.6)
-    sol_n, sol_src, sol_url = first_ok(
+    sol_n, sol_src, sol_url = first_ok_or_previous(
         "Solana",
+        "solana",
         [
             lambda: geckoterminal(
                 "solana",
@@ -846,11 +893,11 @@ def main() -> int:
                 "https://www.geckoterminal.com/solana/tokens/%s" % SOL,
             ),
         ],
+        existing,
     )
 
     now = datetime.now(TZ)
     total = eth_n + base_n + sol_n
-    existing = load_existing()
     payload = {
         "updated_at": now.isoformat(timespec="seconds"),
         "total": total,

@@ -652,6 +652,117 @@ class MarketCardTests(unittest.TestCase):
         self.assertIn('property="og:image" content="https://www.flipthestock.com/assets/market-data-card.jpg?v=', after)
 
 
+class HolderFallbackTests(unittest.TestCase):
+    def test_previous_chain_returns_last_good(self):
+        existing = {
+            "chains": [
+                {
+                    "id": "solana",
+                    "holders": 78373,
+                    "source": "GeckoTerminal",
+                    "source_url": "https://www.geckoterminal.com/solana/tokens/example",
+                }
+            ]
+        }
+        self.assertEqual(
+            holders.previous_chain(existing, "solana"),
+            (
+                78373,
+                "GeckoTerminal",
+                "https://www.geckoterminal.com/solana/tokens/example",
+            ),
+        )
+
+    def test_previous_chain_rejects_unusable_rows(self):
+        self.assertIsNone(holders.previous_chain({}, "solana"))
+        self.assertIsNone(
+            holders.previous_chain(
+                {
+                    "chains": [
+                        {
+                            "id": "base",
+                            "holders": 113804,
+                            "source": "GeckoTerminal",
+                            "source_url": "https://example",
+                        }
+                    ]
+                },
+                "solana",
+            )
+        )
+        self.assertIsNone(
+            holders.previous_chain(
+                {
+                    "chains": [
+                        {
+                            "id": "solana",
+                            "holders": 0,
+                            "source": "GeckoTerminal",
+                            "source_url": "https://example",
+                        }
+                    ]
+                },
+                "solana",
+            )
+        )
+        self.assertIsNone(
+            holders.previous_chain(
+                {"chains": [{"id": "solana", "holders": 78373, "source": "", "source_url": "https://example"}]},
+                "solana",
+            )
+        )
+
+    def test_first_ok_or_previous_uses_fresh_count(self):
+        existing = {
+            "chains": [
+                {
+                    "id": "ethereum",
+                    "holders": 50,
+                    "source": "Old",
+                    "source_url": "https://old.example",
+                }
+            ]
+        }
+        result = holders.first_ok_or_previous(
+            "Ethereum",
+            "ethereum",
+            [lambda: (49834, "Ethplorer", "https://ethplorer.io/example")],
+            existing,
+        )
+        self.assertEqual(result, (49834, "Ethplorer", "https://ethplorer.io/example"))
+
+    def test_first_ok_or_previous_falls_back_to_last_good(self):
+        existing = {
+            "chains": [
+                {
+                    "id": "solana",
+                    "holders": 78373,
+                    "source": "GeckoTerminal",
+                    "source_url": "https://www.geckoterminal.com/solana/tokens/example",
+                }
+            ]
+        }
+
+        def fail():
+            raise holders.FetchError("https://api.geckoterminal.com/example returned HTTP 429")
+
+        result = holders.first_ok_or_previous("Solana", "solana", [fail], existing)
+        self.assertEqual(
+            result,
+            (
+                78373,
+                "GeckoTerminal",
+                "https://www.geckoterminal.com/solana/tokens/example",
+            ),
+        )
+
+    def test_first_ok_or_previous_raises_without_prior(self):
+        def fail():
+            raise holders.FetchError("https://api.geckoterminal.com/example returned HTTP 429")
+
+        with self.assertRaises(holders.FetchError):
+            holders.first_ok_or_previous("Solana", "solana", [fail], {})
+
 
 if __name__ == "__main__":
     unittest.main()
