@@ -182,6 +182,8 @@
   function eventLinks(event) {
     var url = safeHttpUrl(event && event.url);
     var source = safeHttpUrl(event && event.source);
+    var articleSlug = String(event && event.article || "");
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(articleSlug)) articleSlug = "";
     var parts = [];
     if (url) {
       var label = event.type === "in-person" ? "Tickets or details" : "Space link";
@@ -192,6 +194,9 @@
     }
     if (source && source !== url) {
       parts.push('<a class="text-link" href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Source</a>');
+    }
+    if (articleSlug) {
+      parts.push('<a class="text-link" href="/articles/' + esc(articleSlug) + '/">Read the story</a>');
     }
     return parts.join('<span class="event-sep"> · </span>');
   }
@@ -835,7 +840,9 @@
       articleLd,
       "index, follow"
     );
-    var body = String(article.html || "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    var rawHtml = article.html;
+    if (Array.isArray(rawHtml)) rawHtml = rawHtml.join("");
+    var body = String(rawHtml || "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     var shareX = "https://x.com/intent/post?text=" + encodeURIComponent(article.title) + "&url=" + encodeURIComponent(pieceUrl);
     var more = sortedArticles().filter(function (item) { return item.slug !== article.slug; }).slice(0, 4);
     root.innerHTML = '<div class="article-layout"><article class="article">' +
@@ -848,7 +855,9 @@
       '<button type="button" class="share-copy" data-url="' + esc(pieceUrl) + '">Copy link</button></p></div>' +
       articlePicHtml(article) +
       '<div class="article-body">' + body + '</div>' +
-      '<p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="./">All articles</a></p>' +
+      '<p class="article-foot">Nothing here is an offer or financial advice. ' +
+      (String(article.kicker || "").toLowerCase() === "event" ? '<a class="back" href="../events/">See all gatherings</a> ' : '') +
+      '<a class="back" href="./">All articles</a></p>' +
       '<p class="article-correction">Spotted an error? <a href="../contact/">Send a correction</a></p></article>' +
       '<aside class="rail" id="article-rail" aria-label="More on this site"></aside></div>' +
       (more.length ? '<section class="ft-slice related-slice" aria-label="More from Flip the Stock">' +
@@ -914,17 +923,30 @@
     return latestArticleImage() ? memes.slice(0, 4) : memes.slice(1, 5);
   }
 
-  function frontGatheringHtml(eventsHref) {
+  function upcomingInPerson(now, limit) {
+    var list = upcomingEvents(now).filter(function (event) {
+      return event.type === "in-person";
+    });
+    return typeof limit === "number" ? list.slice(0, limit) : list;
+  }
+
+  function nextGatheringCards() {
     var online = firstUpcomingOfType("online");
-    var inPerson = firstUpcomingOfType("in-person");
+    var inPerson = upcomingInPerson(null, 2);
     var items = "";
     if (online) items += eventItemHtml(online, { compact: true });
-    if (inPerson) items += eventItemHtml(inPerson, { compact: true });
+    inPerson.forEach(function (event) {
+      items += eventItemHtml(event, { compact: true });
+    });
     if (!items) {
       items = '<p class="event-empty">Nothing dated is on the calendar just now. The regulars still meet.</p>';
     }
+    return items;
+  }
+
+  function frontGatheringHtml(eventsHref) {
     return '<aside class="ft-picks next-box" aria-label="Next gathering">' +
-      '<p class="ft-label"><a href="' + esc(eventsHref) + '">Next gathering</a></p>' + items +
+      '<p class="ft-label"><a href="' + esc(eventsHref) + '">Next gathering</a></p>' + nextGatheringCards() +
       '<p class="ft-all"><a class="more" href="' + esc(eventsHref) + '">All gatherings</a></p></aside>';
   }
 
@@ -1030,14 +1052,8 @@
     prefix = prefix || "../";
     var html = '<section class="rail-block" aria-label="Latest"><div class="ft-most" data-most></div></section>';
     if (!opts.noEvents) {
-      var online = firstUpcomingOfType("online");
-      var inPerson = firstUpcomingOfType("in-person");
-      var items = "";
-      if (online) items += eventItemHtml(online, { compact: true });
-      if (inPerson) items += eventItemHtml(inPerson, { compact: true });
-      if (!items) items = '<p class="event-empty">Nothing dated is on the calendar just now. The regulars still meet.</p>';
       html += '<section class="rail-block ft-picks" aria-label="Next gathering"><h2 class="rail-head"><a href="' + esc(prefix) + 'events/">Next gathering</a></h2>' +
-        items + '</section>';
+        nextGatheringCards() + '</section>';
     }
     html += '<section class="rail-block rail-letter" aria-label="Newsletter"><h2 class="rail-head">The monthly letter</h2>' +
       '<p>The writing, the memes, and the videos, once a month.</p>' +

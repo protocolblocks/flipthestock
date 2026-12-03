@@ -407,6 +407,19 @@ class EventExpiry(unittest.TestCase):
         self.assertIn("Art Basel Miami", now)
         self.assertIn("MT", now)
 
+    def test_austin_meetup_is_listed_and_cross_linked(self):
+        events = render("2026-12-03T18:00:00Z")["events/index.html"]["stack"]
+        home = render("2026-12-03T18:00:00Z")["index.html"]["news-grid"]
+        self.assertIn("Crypto Curious Austin: Bitcoin, Memecoins", events)
+        starts = [event.get("start") or "" for event in stacks()["events"]]
+        self.assertIn("2026-12-05T22:00:00Z", starts)
+        self.assertIn("/articles/austin-beginners-meetup/", events)
+        self.assertIn("Read the story", events)
+        self.assertNotIn("No dated next meeting was listed on Meetup as of 24 November", events)
+        self.assertIn("listed under Upcoming", events)
+        self.assertIn("Crypto Curious Austin: Bitcoin, Memecoins", home)
+        self.assertIn("Read the story", home)
+
 
 if __name__ == "__main__":
     unittest.main()

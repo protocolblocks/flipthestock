@@ -12,6 +12,7 @@
    Events: soonest dated items first, then standing regulars, then recent past.
    Fields: id, type (online|in-person), title, host, start, end, timezone,
    location, url, source, recurring, inferred, standing, note.
+   Optional article is the slug of a related story on this site.
    start and end are ISO 8601 UTC. standing regulars omit start (no fake date).
    inferred means the occurrence has not been posted yet for that week.
    Upcoming items drop off once end, or start plus two hours, has passed. */
@@ -30,10 +31,10 @@ window.STACKS = {
       html: [
         "<p>On Wednesday, 2 December, <a href=\"https://x.com/leongaban/status/2128261097400447099\">@leongaban</a>, a member of the SPX6900 community in Austin, Texas, announced that the city’s next SPX6900 meetup would take place this weekend. The public listing he linked describes it as a gathering for complete beginners: people curious about crypto, with no wallet or prior knowledge needed.</p>",
         "<p>SPX6900 is a cryptocurrency token whose holders call themselves Aeons (<a href=\"../../articles/they-call-themselves-aeons/\">explained here</a>). They rally around two slogans: “stop trading and believe in something”, and “flip the stock market”, which refers to the S&amp;P 500, the index of large American companies that shares the SPX ticker. Most of the community’s activity happens online, on X. Meetup, the site hosting the listing, is a website that lets local groups post events anyone can join.</p>",
-        "<p>According to the <a href=\"https://www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/events/317678409/\">listing</a>, “Crypto Curious Austin: Bitcoin, Memecoins &amp; What’s Next” runs on Saturday, 5 December, from 4pm to 7pm local time, at an outside table at the Central Market café on North Lamar Boulevard. It is hosted by a member named Ilya. Organisers say they will have a small poster stand and wear SPX6900 merchandise. Planned topics include how crypto works, what a wallet is (the app or device that holds a person’s coins) and how to avoid scams. The listing says plainly that the group is “a community, not financial advisors”, that nobody will sell attendees anything, and that there is “zero pressure to buy or hold any coin”.</p>",
+        "<p>According to the <a href=\"https://www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/events/317678409/\">listing</a>, “Crypto Curious Austin: Bitcoin, Memecoins &amp; What’s Next” runs on Saturday, 5 December, from 4pm to 7pm local time, at an outside table at the Central Market café on North Lamar Boulevard. It is hosted by a member named Ilya. Organisers say they will have a small poster stand and wear SPX6900 merchandise. Planned topics include how crypto works, what a wallet is (the app or device that holds a person’s coins) and how to avoid scams. The listing says plainly that the group is “a community, not financial advisors”, that nobody will sell attendees anything, and that there is “zero pressure to buy or hold any coin”. It is also listed on this site’s <a href=\"../../events/\">Gatherings page</a>.</p>",
         "<p>For SPX6900, the event matters for its pitch more than its size. Earlier gatherings, such as <a href=\"../../articles/london-aeons-met-in-the-rain/\">the London chapter’s</a> last month, were mostly for people already in the community. This one is aimed at outsiders, with a focus on safety basics. That focus is timely: wallet thefts have been in the news, including the draining of a well-known trader’s wallet in late November, <a href=\"../../articles/restraint-on-a-bad-day/\">as reported here</a>. @leongaban had also promoted an earlier Austin meetup in November, suggesting a regular local group.</p>",
         "<p>Turnout is unknown. On Thursday morning the listing showed four people signed up, and the announcement had about 28 likes and six reposts, by X’s own counts. The official @spx6900 account had not posted about the event.</p>"
-      ]
+      ].join("")
     },
     {
       slug: "chipping-in-for-the-emergency-line",
@@ -556,6 +557,23 @@ window.STACKS = {
       note: "A community party during Miami Art Week, 6 p.m. to 2 a.m. Eastern. Free entry, or an $80 ticket. Announced by the official @spx6900 account."
     },
     {
+      id: "austin-crypto-curious-2026-12-05",
+      type: "in-person",
+      title: "Crypto Curious Austin: Bitcoin, Memecoins & What’s Next",
+      host: "Ilya",
+      start: "2026-12-05T22:00:00Z",
+      end: "2026-12-06T01:00:00Z",
+      timezone: "America/Chicago",
+      location: "Central Market Café (outside table), 4001 N Lamar Blvd, Austin, TX",
+      url: "https://www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/events/317678409/",
+      source: "https://x.com/leongaban/status/2128261097400447099",
+      recurring: "weekly-saturday",
+      inferred: false,
+      standing: false,
+      article: "austin-beginners-meetup",
+      note: "A beginner-friendly meetup, 4–7 p.m. Central, at an outside table. Announced by @leongaban."
+    },
+    {
       id: "volleyball-vol-26",
       type: "online",
       title: "SPX6900 Sunday Spaces Volleyball Practice Vol. 26",
@@ -633,7 +651,7 @@ window.STACKS = {
       recurring: "weekly-saturday",
       inferred: false,
       standing: true,
-      note: "Organizers describe this as weekly on Saturdays, 4–7 p.m. local time, at Central Market. No dated next meeting was listed on Meetup as of 24 November 2026."
+      note: "Organisers describe this as weekly on Saturdays, 4–7 p.m. local time, at Central Market. A dated meeting for Saturday, 5 December 2026 is listed under Upcoming."
     },
     {
       id: "nyc-central-park-2026-11-07",

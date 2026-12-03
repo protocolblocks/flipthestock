@@ -163,6 +163,8 @@ def published_time(iso) -> str:
 
 
 def sanitize_body(raw) -> str:
+    if isinstance(raw, list):
+        raw = "".join(str(part or "") for part in raw)
     return SCRIPT_RE.sub("", str(raw or ""))
 
 
@@ -331,6 +333,15 @@ def page_html(article, articles) -> str:
     date_label = format_date(article.get("date")) if article.get("date") else ""
     body = sanitize_body(article.get("html"))
     sources = sources_html(article)
+    gatherings_link = (
+        '<a class="back" href="../../events/">See all gatherings</a> '
+        if kicker.strip().lower() == "event"
+        else ""
+    )
+    article_foot = (
+        '<p class="article-foot">Nothing here is an offer or financial advice. '
+        '%s<a class="back" href="../">All articles</a></p>' % gatherings_link
+    )
     share_x = (
         "https://x.com/intent/post?text="
         + _q(title)
@@ -420,7 +431,7 @@ def page_html(article, articles) -> str:
             %s
           </div>
           %s
-          <p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="../">All articles</a></p>
+          %s
           <p class="article-correction">Spotted an error? <a href="../../contact/">Send a correction</a></p>
         </article>
         <aside class="rail" id="article-rail" aria-label="More on this site"></aside>
@@ -486,6 +497,7 @@ def page_html(article, articles) -> str:
         article_figure_block(article),
         body,
         sources,
+        article_foot,
         related_html(article, articles),
         chrome_promo,
         chrome_footer,
