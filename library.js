@@ -274,6 +274,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-03-believers-on-the-map.jpg",
+      date: "2026-12-03",
+      width: 1400,
+      height: 652,
+      alt: "A satellite map of North America, the Atlantic and Europe crowded with hundreds of small profile pictures and usernames of SPX6900 holders, many tagged SPX6900, with a large translucent gold SPX6900 coin laid over the middle of the ocean.",
+      caption: "A census by avatar. Both shores are filling up; the supply is not.",
+      credit: "Post on X · @INGE__X__",
+      href: "https://x.com/INGE__X__/status/2128031589279895614"
+    },
+    {
       src: "wall/2026-12-02-peaceful-life.jpg",
       date: "2026-12-02",
       width: 900,
