@@ -424,6 +424,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/gourmandalf/status/2128105680133410952",
+      poster: "videos/posters/2026-12-02-warren-buffett-in-spx6900-colours.jpg",
+      date: "2026-12-03",
+      width: 1280,
+      height: 720,
+      title: "Warren Buffett, in SPX6900 colours",
+      note: "Gourmandalf, 2 December 2026. About forty-nine seconds. An edit of Warren Buffett beside the SPX6900 logo, posted with the caption “RIP” and the community’s motto, “Stop trading and believe in something”, after his death at 96 was reported.",
+      credit: "Post on X · @gourmandalf"
+    },
+    {
       x: "https://x.com/xOllywood35/status/2127771217583128775",
       poster: "videos/posters/2026-12-01-three-minutes-from-sundays-space.jpg",
       date: "2026-12-02",
