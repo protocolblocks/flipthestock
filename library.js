@@ -435,6 +435,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/1watchoholics/status/2128641602818379938",
+      poster: "videos/posters/2026-12-03-an-spx6900-billboard-truck-by-night.jpg",
+      date: "2026-12-04",
+      width: 1024,
+      height: 576,
+      title: "An SPX6900 billboard truck, by night",
+      note: "1watchoholics, 3 December 2026. About twenty-six seconds. A truck with lit screens on its sides, one showing an SPX6900 QR code and the other anime-style artwork with lines from the community’s “flip the stock market” verse, filmed on a palm-lined street.",
+      credit: "Post on X · @1watchoholics"
+    },
+    {
       x: "https://x.com/gourmandalf/status/2128105680133410952",
       poster: "videos/posters/2026-12-02-warren-buffett-in-spx6900-colours.jpg",
       date: "2026-12-03",
