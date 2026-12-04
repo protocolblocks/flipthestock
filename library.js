@@ -19,6 +19,24 @@
 window.STACKS = {
   articles: [
     {
+      slug: "art-basel-miami-party",
+      kicker: "Event",
+      title: "SPX6900 holders gather in Miami during Art Basel week",
+      date: "2026-12-04",
+      dek: "More than 200 people have signed up for a free SPX6900 community party in Miami on Friday night, timed to the city’s biggest art week, as holders try to meet in person and reach people outside crypto.",
+      image: "articles/images/art-basel-miami-party.jpg",
+      image_alt: "A group of people in 1970s plaid shirts and denim talk outside a pastel art-deco building at dusk, with palm trees, string lights, paintings on easels, chrome sculptures and swirling rings of light in the sky.",
+      image_width: 1280,
+      image_height: 720,
+      html: [
+        "<p>On Friday, 4 December, SPX6900 holders are holding a community party in Miami, timed to coincide with Art Basel Miami Beach, one of the world’s largest contemporary art fairs. By Friday morning, 208 people had registered on the event’s <a href=\"https://luma.com/x6ngu1f8\">listing</a>, a sizeable crowd for a community that mostly meets online, on X.</p>",
+        "<p>Art Basel is a Swiss organiser of art fairs. Its Miami Beach edition each December draws galleries, collectors and tourists, and the surrounding Miami Art Week fills the city with side events, many of them run by technology and crypto groups. The SPX6900 party is one of those side events, not part of the fair itself. It is listed on Luma, a website for event invitations and sign-ups, and hosted by Marie Rose. It runs from 6pm to 2am local time at 2812 NW 2nd Ave, with free entry. The listing calls it a chance to “network IRL and celebrate the culture developing around SPX6900”, whether guests are “a longtime member or discovering SPX6900 for the first time”. <a href=\"https://x.com/sky6900/status/2128220026838605903\">@sky6900</a> posted that drinks, DJs and karaoke are planned.</p>",
+        "<p>Sign-ups grew over the past fortnight. <a href=\"https://x.com/GrillapeTRW/status/2125699848380776613\">@GrillapeTRW</a>, a Miami-based holder who has been <a href=\"https://x.com/GrillapeTRW/status/2126724498405683651\">handing out flyers</a> at local events, posted 100 confirmed guests on 25 November and <a href=\"https://x.com/GrillapeTRW/status/2127773587150938122\">128 on 1 December</a>, adding that many had probably not heard of SPX6900 until recently. Some holders are travelling in: <a href=\"https://x.com/CountryBitcoin/status/2127784462465577014\">@CountryBitcoin</a> cancelled his weekly markets show to attend. On Thursday, <a href=\"https://x.com/1watchoholics/status/2128641602818379938\">@1watchoholics</a> posted video of a digital billboard truck, a lorry fitted with LED screens for street advertising, showing SPX6900 artwork and the “flip the stock market” slogan. <a href=\"https://x.com/aeon_kn/status/2128769105205313973\">@aeon_kn</a> linked it to the event: “Amsterdam had the flag. Miami has the truck.” Who paid for the truck has not been said.</p>",
+        "<p>The gathering matters because much of SPX6900’s promotion is done by holders themselves, and in-person events are where that online belief becomes a community people can meet. <a href=\"https://x.com/Solidsnake037/status/2128631225057247672\">@Solidsnake037</a> and @aeon_kn both described Miami as the fourth SPX6900 conference in a year; this site has also covered smaller meetups in <a href=\"../../articles/london-aeons-met-in-the-rain/\">London</a> and <a href=\"../../articles/austin-beginners-meetup/\">Austin</a>. Art Basel week puts that effort in front of visitors who mostly do not follow crypto.</p>",
+        "<p>Some things remain unclear. Accounts differ on how long the Miami event has run: @sky6900 called it the third annual, while <a href=\"https://x.com/aeon1414/status/2128248136472895920\">@aeon1414</a> recalled the first SPX6900 conference in Miami as last year. It is also not known whether any of the evening will be recorded or streamed for holders who cannot attend. Details are on this site’s <a href=\"../../events/\">Gatherings page</a>.</p>"
+      ]
+    },
+    {
       slug: "austin-beginners-meetup",
       kicker: "Event",
       title: "Austin’s SPX6900 group invites beginners to a Saturday meetup",
@@ -574,6 +592,7 @@ window.STACKS = {
       recurring: "annual",
       inferred: false,
       standing: false,
+      article: "art-basel-miami-party",
       note: "A community party during Miami Art Week, 6 p.m. to 2 a.m. Eastern. Free entry, or an $80 ticket. Announced by the official @spx6900 account."
     },
     {
