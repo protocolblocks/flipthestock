@@ -293,6 +293,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-04-billboard-truck.jpg",
+      date: "2026-12-04",
+      width: 1024,
+      height: 768,
+      alt: "A box truck parked on a city street carrying two large LED screens: one shows Warren Buffett eating an orange ice lolly beside the SPX6900 logo, the other a pink-haired anime girl holding an SPX6900 coin next to scrolling text that reads “Every dream you had was squandered by corporate guidance. Bid the protest, flip the stock market.” A white SUV is parked in front.",
+      caption: "Out-of-home advertising, SPX6900 edition. The message moves; the thesis stays parked.",
+      credit: "Post on X · @1watchoholics",
+      href: "https://x.com/1watchoholics/status/2128551146604396730"
+    },
+    {
       src: "wall/2026-12-03-believers-on-the-map.jpg",
       date: "2026-12-03",
       width: 1400,
