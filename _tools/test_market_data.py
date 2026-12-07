@@ -814,6 +814,25 @@ class HoldingPeriodTests(unittest.TestCase):
         page = build.PAGE.read_text()
         self.assertIn('id="holding-headline">About 55%', page)
 
+    def test_page_section_order(self):
+        page = build.PAGE.read_text()
+        positions = {
+            name: page.find('<section class="data-block" id="%s"' % name)
+            for name in ("snapshot", "holders", "holding", "comparison")
+        }
+        self.assertTrue(all(pos >= 0 for pos in positions.values()))
+        self.assertEqual(
+            sorted(positions, key=positions.get),
+            ["snapshot", "holders", "holding", "comparison"],
+        )
+        self.assertLess(positions["comparison"], page.find('id="newsletter"'))
+        start = page.find('<p class="dek">')
+        dek = page[start:page.find("</p>", start)]
+        self.assertIn("holder counts by chain", dek)
+        self.assertLess(dek.find("holder counts"), dek.find("how long holders have kept"))
+        self.assertLess(dek.find("how long holders have kept"), dek.find("S&amp;P 500"))
+        self.assertIn('href="#newsletter"', page)
+
 
 if __name__ == "__main__":
     unittest.main()
