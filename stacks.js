@@ -407,7 +407,7 @@
   }
 
   var VIDEO_PAGE_SIZE = 7;
-  var MEME_PAGE_SIZE = 7;
+  var MEME_PAGE_SIZE = 10;
   var ARTICLE_PAGE_SIZE = 10;
 
   function youtubeId(video) {
