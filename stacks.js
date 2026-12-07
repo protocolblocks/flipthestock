@@ -406,17 +406,7 @@
     return '<div class="empty"><div class="idx">Empty</div><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
   }
 
-  var VIDEO_FIRST_PAGE_SIZE = 11;
   var VIDEO_PAGE_SIZE = 10;
-  function videoPageCount(n) {
-    return n <= VIDEO_FIRST_PAGE_SIZE ? 1 : 1 + Math.ceil((n - VIDEO_FIRST_PAGE_SIZE) / VIDEO_PAGE_SIZE);
-  }
-  function videoPageStart(page) {
-    return page <= 1 ? 0 : VIDEO_FIRST_PAGE_SIZE + (page - 2) * VIDEO_PAGE_SIZE;
-  }
-  function videoPageForIndex(i) {
-    return i < VIDEO_FIRST_PAGE_SIZE ? 1 : 2 + Math.floor((i - VIDEO_FIRST_PAGE_SIZE) / VIDEO_PAGE_SIZE);
-  }
   var MEME_PAGE_SIZE = 10;
   var ARTICLE_PAGE_SIZE = 10;
 
@@ -484,7 +474,7 @@
     if (!hash) return 0;
     for (var i = 0; i < videos.length; i++) {
       var key = videoKey(videos[i]);
-      if (key && "v-" + key === hash) return videoPageForIndex(i);
+      if (key && "v-" + key === hash) return Math.floor(i / VIDEO_PAGE_SIZE) + 1;
     }
     return 0;
   }
@@ -1202,6 +1192,16 @@
     draw(page, { scroll: hashPage ? "hash" : "" });
   };
 
+  function videoCopy(video, lead, credit) {
+    var when = postedDate(video);
+    return '<div class="video-copy"><span class="ft-tag">' + (lead ? "Featured video" : "Video") + '</span>' +
+      '<h2><a href="' + esc(videoHref(video, "")) + '">' + esc(video.title) + '</a></h2>' +
+      (when ? '<span class="ft-stamp">' + esc(when) + '</span>' : '') +
+      (video.note ? '<p>' + esc(video.note) + '</p>' : '') +
+      (credit || "") +
+      '</div>';
+  }
+
   window.renderVideos = function (root) {
     if (redirectIndexHash("video")) return;
     var videos = validVideos();
@@ -1213,10 +1213,11 @@
 
     function draw(page, opts) {
       opts = opts || {};
-      var totalPages = videoPageCount(videos.length);
+      var totalPages = Math.ceil(videos.length / VIDEO_PAGE_SIZE);
       page = clampPage(page, totalPages);
-      var slice = videos.slice(videoPageStart(page), videoPageStart(page + 1));
+      var slice = videos.slice((page - 1) * VIDEO_PAGE_SIZE, page * VIDEO_PAGE_SIZE);
       root.innerHTML = slice.map(function (video, index) {
+        var lead = page === 1 && index === 0;
         var x = xPost(video);
         if (x) {
           var poster = posterSrc(video.poster);
@@ -1225,31 +1226,25 @@
               imgTag({
                 src: poster, alt: "",
                 width: entrySize(video).width, height: entrySize(video).height,
-                eager: page === 1 && index === 0
+                eager: lead
               }) +
               '<span class="x-fallback-label">Watch on X</span></a>'
             : "";
           var credit = video.credit
-            ? '<p><a class="credit" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer">' + esc(video.credit) + '</a></p>'
+            ? '<a class="credit" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer">' + esc(video.credit) + '</a>'
             : "";
-          return '<article class="video' + (page === 1 && index === 0 ? ' video-lead' : '') + '" id="v-' + x.id + '"><div class="frame frame-x">' + fallback +
+          return '<article class="video' + (lead ? ' video-lead' : '') + '" id="v-' + x.id + '">' +
+            videoCopy(video, lead, credit) +
+            '<div class="frame frame-x">' + fallback +
             '<blockquote class="twitter-tweet" data-dnt="true" data-media-max-width="560">' +
             '<a href="' + esc(x.href) + '">' + esc(video.title || "View on X") + '</a></blockquote></div>' +
-            '<p class="ft-tag">' + (page === 1 && index === 0 ? "Featured video" : "Video") + '</p>' +
-            '<h2><a href="' + esc(videoHref(video, "")) + '">' + esc(video.title) + '</a></h2>' +
-            (postedDate(video) ? '<p class="ft-stamp">' + esc(postedDate(video)) + '</p>' : '') +
-            (video.note ? '<p>' + esc(video.note) + '</p>' : '') +
-            credit +
             '</article>';
         }
         var id = youtubeId(video);
         if (!id) return "";
-        return '<article class="video' + (page === 1 && index === 0 ? ' video-lead' : '') + '" id="v-' + id + '">' +
-          youtubePosterHtml(video, page === 1 && index === 0) +
-          '<p class="ft-tag">' + (page === 1 && index === 0 ? "Featured video" : "Video") + '</p>' +
-          '<h2><a href="' + esc(videoHref(video, "")) + '">' + esc(video.title) + '</a></h2>' +
-          (postedDate(video) ? '<p class="ft-stamp">' + esc(postedDate(video)) + '</p>' : '') +
-          (video.note ? '<p>' + esc(video.note) + '</p>' : '') +
+        return '<article class="video' + (lead ? ' video-lead' : '') + '" id="v-' + id + '">' +
+          videoCopy(video, lead, "") +
+          youtubePosterHtml(video, lead) +
           '</article>';
       }).join("");
       loadTwitterWidgets(root);
@@ -1273,7 +1268,7 @@
     }
 
     var hashPage = pageForVideoHash(videos);
-    var page = hashPage || clampPage(pageFromSearch(), videoPageCount(videos.length));
+    var page = hashPage || clampPage(pageFromSearch(), Math.ceil(videos.length / VIDEO_PAGE_SIZE));
     draw(page, { scroll: hashPage ? "hash" : "" });
   };
 })();

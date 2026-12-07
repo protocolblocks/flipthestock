@@ -1089,21 +1089,43 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .meme-lead .meme-title { font-size: 32px; line-height: 1.1; }
 .meme-lead button { aspect-ratio: 4 / 3; background: #f2dfce; }
 
-/* Videos: lead video across the column, then a two-up grid. */
-.reel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; gap: 28px 28px; margin-top: 0; }
-.video { padding-top: 0; border-top: 0; scroll-margin-top: 20px; position: relative; }
-.video .ft-tag { margin: 12px 0 4px; color: var(--claret); font-size: 14px; }
-.video .ft-stamp { color: var(--muted); font-size: 11px; }
+/* Videos as an FT stream, matching the memes: copy left, video right; first item leads. */
+.reel { display: block; min-width: 0; margin-top: 0; }
+.video {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 20px;
+  align-items: start;
+  margin: 0;
+  padding: 16px 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 20px;
+  position: relative;
+}
+.video-copy { min-width: 0; }
+.video > .frame, .video > .frame-x { min-width: 0; }
+.video .ft-tag { margin: 0 0 6px; color: var(--claret); font-size: 14px; }
 .video h2 {
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 500;
   line-height: 1.22;
-  margin: 0 0 6px;
+  margin: 0;
 }
-.video .ft-stamp { margin: 0 0 6px; }
-.video-lead { grid-column: 1 / -1; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
-.video-lead h2 { font-size: 30px; line-height: 1.12; }
+.video .ft-stamp { display: block; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+.video-copy p { margin: 8px 0 0; }
+.video .credit { display: inline-block; margin-top: 8px; font-size: 13px; }
+.video-lead {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+  padding: 0;
+  margin-bottom: 12px;
+  background: var(--wheat);
+  border-bottom: 0;
+}
+.video-lead .video-copy { padding: 22px 0 22px 24px; }
+.video-lead h2 { font-size: 32px; line-height: 1.1; }
 .video-lead p { font-size: 15px; }
 
 /* Events stream. */
@@ -1964,8 +1986,8 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .learn-table td { padding: 0 0 8px; }
   .learn-table td:last-child { padding: 0; text-align: left; }
   .learn-table code { font-size: 12px; word-break: break-all; }
-  .reel, .doors { grid-template-columns: minmax(0, 1fr); }
-  .video, .frame, .frame-x { min-width: 0; max-width: 100%; }
+  .doors { grid-template-columns: minmax(0, 1fr); }
+  .frame, .frame-x { min-width: 0; max-width: 100%; }
   .markets-bar { min-height: 32px; }
   .edition { font-size: 11px; }
   .brand { justify-content: space-between; align-items: center; padding: 14px 0 12px; flex-wrap: wrap; gap: 8px 12px; }
@@ -1986,12 +2008,11 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   }
   .stream-thumb { width: 120px; }
   .stream-thumb .pic { width: 120px; height: 68px; }
-  .meme { grid-template-columns: minmax(0, 1fr) 120px; gap: 14px; }
-  .meme .meme-title { font-size: 18px; }
-  .meme-lead { display: flex; flex-direction: column-reverse; gap: 0; margin-left: -14px; margin-right: -14px; }
-  .meme-lead figcaption { padding: 14px 16px 18px; }
-  .meme-lead .meme-title { font-size: 26px; }
-  .video-lead h2 { font-size: 24px; }
+  .meme, .video { grid-template-columns: minmax(0, 1fr) 120px; gap: 14px; }
+  .meme .meme-title, .video h2 { font-size: 18px; }
+  .meme-lead, .video-lead { display: flex; flex-direction: column-reverse; gap: 0; margin-left: -14px; margin-right: -14px; }
+  .meme-lead figcaption, .video-lead .video-copy { padding: 14px 16px 18px; }
+  .meme-lead .meme-title, .video-lead h2 { font-size: 26px; }
   .article h1 { font-size: 24px; }
   .empty h2, .question h2 { font-size: 24px; }
   .learn-callout h3 { font-size: 22px; }
