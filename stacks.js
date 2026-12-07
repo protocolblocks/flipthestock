@@ -406,7 +406,17 @@
     return '<div class="empty"><div class="idx">Empty</div><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
   }
 
-  var VIDEO_PAGE_SIZE = 7;
+  var VIDEO_FIRST_PAGE_SIZE = 11;
+  var VIDEO_PAGE_SIZE = 10;
+  function videoPageCount(n) {
+    return n <= VIDEO_FIRST_PAGE_SIZE ? 1 : 1 + Math.ceil((n - VIDEO_FIRST_PAGE_SIZE) / VIDEO_PAGE_SIZE);
+  }
+  function videoPageStart(page) {
+    return page <= 1 ? 0 : VIDEO_FIRST_PAGE_SIZE + (page - 2) * VIDEO_PAGE_SIZE;
+  }
+  function videoPageForIndex(i) {
+    return i < VIDEO_FIRST_PAGE_SIZE ? 1 : 2 + Math.floor((i - VIDEO_FIRST_PAGE_SIZE) / VIDEO_PAGE_SIZE);
+  }
   var MEME_PAGE_SIZE = 10;
   var ARTICLE_PAGE_SIZE = 10;
 
@@ -474,7 +484,7 @@
     if (!hash) return 0;
     for (var i = 0; i < videos.length; i++) {
       var key = videoKey(videos[i]);
-      if (key && "v-" + key === hash) return Math.floor(i / VIDEO_PAGE_SIZE) + 1;
+      if (key && "v-" + key === hash) return videoPageForIndex(i);
     }
     return 0;
   }
@@ -1203,9 +1213,9 @@
 
     function draw(page, opts) {
       opts = opts || {};
-      var totalPages = Math.ceil(videos.length / VIDEO_PAGE_SIZE);
+      var totalPages = videoPageCount(videos.length);
       page = clampPage(page, totalPages);
-      var slice = videos.slice((page - 1) * VIDEO_PAGE_SIZE, page * VIDEO_PAGE_SIZE);
+      var slice = videos.slice(videoPageStart(page), videoPageStart(page + 1));
       root.innerHTML = slice.map(function (video, index) {
         var x = xPost(video);
         if (x) {
@@ -1263,7 +1273,7 @@
     }
 
     var hashPage = pageForVideoHash(videos);
-    var page = hashPage || clampPage(pageFromSearch(), Math.ceil(videos.length / VIDEO_PAGE_SIZE));
+    var page = hashPage || clampPage(pageFromSearch(), videoPageCount(videos.length));
     draw(page, { scroll: hashPage ? "hash" : "" });
   };
 })();
