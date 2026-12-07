@@ -1499,6 +1499,67 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .md-concentration .figure-note { margin-top: 12px; }
 .md-concentration tbody th { vertical-align: top; padding-top: 12px; }
 .md-concentration tbody td.num { vertical-align: top; padding-top: 14px; }
+/* Market Data: how long SPX6900 has been held. Plain horizontal bars in
+   the site's ink on wheat, no gradients. The figure stays below the
+   masthead size (64px desktop, 36px mobile). */
+.md-hold { padding-top: 4px; }
+.md-hold[hidden] { display: none; }
+.md-hold .figure-value.md-hold-figure { margin: 8px 0 6px; font-size: clamp(38px, 4.5vw, 52px); }
+.md-hold-lede { margin-bottom: 22px; }
+.md-hold-chart { margin: 0 0 22px; max-width: 760px; }
+.md-hold-title {
+  margin: 0 0 14px;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.md-hold-bars { margin: 0; padding: 0; list-style: none; }
+.md-hold-bars li,
+.md-hold-axis {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) 4.4rem;
+  column-gap: 10px;
+  align-items: center;
+}
+.md-hold-bars li { margin: 0 0 10px; }
+.md-hold-bars li.is-recent { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.md-hold-label,
+.md-hold-value {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.md-hold-value { text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.md-hold-track { display: block; height: 18px; background: var(--wheat); }
+.md-hold-fill { display: block; height: 100%; max-width: 100%; background: var(--ink); }
+.md-hold-bars li.is-recent .md-hold-fill { background: var(--muted); }
+.md-hold-axis { margin-top: 2px; }
+.md-hold-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--muted);
+  padding-top: 3px;
+}
+.md-hold-source { margin-top: 12px; }
+.md-hold-story { margin-bottom: 14px; }
+@media (max-width: 640px) {
+  .md-hold .figure-value.md-hold-figure { font-size: 38px; }
+  .md-hold-bars li,
+  .md-hold-axis { grid-template-columns: 1fr 3.6rem; row-gap: 4px; }
+  .md-hold-bars li .md-hold-label { grid-column: 1 / 2; }
+  .md-hold-bars li .md-hold-value { grid-column: 2 / 3; grid-row: 1; }
+  .md-hold-bars li .md-hold-track { grid-column: 1 / 3; grid-row: 2; }
+  .md-hold-axis { grid-template-columns: 1fr; }
+  .md-hold-axis > span { display: none; }
+}
 .md-note {
   margin-top: 28px;
 }

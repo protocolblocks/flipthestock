@@ -26,7 +26,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="../site.css?v=767ed230">
+  <link rel="stylesheet" href="../site.css?v=32e5bd88">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -84,7 +84,7 @@
       <header class="sec-head">
       <p class="ft-tag">Markets</p>
       <h1>Market Data</h1>
-      <p class="dek">The price, market value and 24-hour change for SPX6900, its price returns against the S&amp;P 500, and holder counts by chain. Each figure is shown with its source and the time it was taken.</p>
+      <p class="dek">The price, market value and 24-hour change for SPX6900, its price returns against the S&amp;P 500, holder counts by chain and how long holders have kept their tokens. Each figure is shown with its source and the time it was taken.</p>
       </header>
 
       <section class="data-block" id="snapshot" aria-labelledby="snapshot-heading">
@@ -342,6 +342,51 @@
           <p>Shares are of the 1 billion total supply on Ethereum and add up to 100%. Exchanges, trading pools, bridges and burned tokens are shown separately. Labels come from Blockscout; pool addresses are also taken from DexScreener. Solana is omitted because no reliable free source returned a labelled list of top holders.</p>
         <!-- /generated:holders-method -->
         </div>
+      </section>
+
+      <section class="data-block" id="holding" aria-labelledby="holding-heading">
+        <div class="section-head"><h2 id="holding-heading">How long it has been held</h2></div>
+        <!-- generated:holding-periods -->
+        <div class="md-hold" id="holding-periods">
+          <p class="figure-label" id="holding-label">How long SPX6900 has been held</p>
+          <span class="figure-value md-hold-figure" id="holding-headline">About 55%</span>
+          <p class="figure-note md-hold-lede" id="holding-lede">of SPX6900 on Ethereum has not moved in more than a year, as of 3 December 2026.</p>
+          <figure class="md-hold-chart">
+            <figcaption class="md-hold-title" id="holding-title">Share of supply on Ethereum, by time held</figcaption>
+            <p class="vh" id="holding-desc">Share of SPX6900 on Ethereum by time held, as of 3 December 2026. 1–2 years: 31.6%; 2–3 years: 18.8%; 3 years or more: 4.7%. About 55% has not moved in more than a year. Moved in the past month: about 6%.</p>
+            <ul class="md-hold-bars" role="img" aria-labelledby="holding-title" aria-describedby="holding-desc">
+              <li>
+                <span class="md-hold-label">1–2 years</span>
+                <span class="md-hold-track" aria-hidden="true"><span class="md-hold-fill" style="width:79.0%"></span></span>
+                <span class="md-hold-value">31.6%</span>
+              </li>
+              <li>
+                <span class="md-hold-label">2–3 years</span>
+                <span class="md-hold-track" aria-hidden="true"><span class="md-hold-fill" style="width:47.0%"></span></span>
+                <span class="md-hold-value">18.8%</span>
+              </li>
+              <li>
+                <span class="md-hold-label">3 years or more</span>
+                <span class="md-hold-track" aria-hidden="true"><span class="md-hold-fill" style="width:11.8%"></span></span>
+                <span class="md-hold-value">4.7%</span>
+              </li>
+              <li class="is-recent">
+                <span class="md-hold-label">Moved in the past month</span>
+                <span class="md-hold-track" aria-hidden="true"><span class="md-hold-fill" style="width:15.0%"></span></span>
+                <span class="md-hold-value">About 6%</span>
+              </li>
+            </ul>
+            <div class="md-hold-axis" aria-hidden="true"><span></span><div class="md-hold-scale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40%</span></div><span></span></div>
+            <p class="figure-note md-hold-source" id="holding-source">Source: Glassnode, via <a href="https://x.com/realcryptocow/status/2129654541587304958" target="_blank" rel="noopener noreferrer">@realcryptocow</a>, chart dated 3 Dec 2026. Ethereum only.</p>
+          </figure>
+          <p class="figure-note md-hold-story">Context: <a href="../articles/held-for-a-year/">More than half of SPX6900 has not moved in a year, data shows</a>.</p>
+          <div class="md-note" id="holding-method">
+            <h3>Sources and method</h3>
+            <p>Share of the SPX6900 supply on Ethereum, by how long it has stayed unmoved in the same wallets.</p>
+            <p>Snapshot of a Glassnode HODL-waves chart (a chart that groups supply by how long it has gone untouched), read from a post on X. Figures are read from the chart, so they are approximate. Glassnode&#x27;s data API needs a paid key, so this snapshot is updated by hand when a newer chart is published. Supply that last moved between one month and one year ago is not broken down in the figures available, so it is not shown.</p>
+          </div>
+        </div>
+        <!-- /generated:holding-periods -->
       </section>
     </div>
   </main>

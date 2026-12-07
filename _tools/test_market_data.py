@@ -764,5 +764,56 @@ class HolderFallbackTests(unittest.TestCase):
             holders.first_ok_or_previous("Solana", "solana", [fail], {})
 
 
+class HoldingPeriodTests(unittest.TestCase):
+    def snapshot(self):
+        return json.loads((build.HOLDING).read_text())
+
+    def test_committed_snapshot_is_valid_and_dated(self):
+        data = self.snapshot()
+        self.assertTrue(build.valid_holding(data))
+        self.assertEqual(data["as_of"], "2026-12-03")
+        self.assertEqual([b["pct"] for b in data["bands"]], [31.6, 18.8, 4.7])
+        self.assertNotIn("FlipTheStock", json.dumps(data))
+
+    def test_render_shows_headline_bars_and_source(self):
+        html = build.render_holding(self.snapshot())
+        self.assertIn("About 55%", html)
+        self.assertIn("31.6%", html)
+        self.assertIn("18.8%", html)
+        self.assertIn("4.7%", html)
+        self.assertIn("About 6%", html)
+        self.assertIn("3 Dec 2026", html)
+        self.assertIn("Ethereum only", html)
+        self.assertIn("../articles/held-for-a-year/", html)
+        self.assertIn('role="img"', html)
+        self.assertNotIn("Loading", html)
+        self.assertNotIn("gradient", html)
+
+    def test_bar_widths_scale_to_axis(self):
+        html = build.render_holding(self.snapshot())
+        self.assertIn("width:79.0%", html)  # 31.6 on a 0 to 40 axis
+
+    def test_newer_snapshot_with_larger_value_widens_axis(self):
+        data = self.snapshot()
+        data["as_of"] = "2026-12-10"
+        data["bands"][0]["pct"] = 45.0
+        data["bands"][1]["pct"] = 10.0
+        html = build.render_holding(data)
+        self.assertIn("10 December 2026", html)
+        self.assertIn("50%</span>", html)
+
+    def test_invalid_snapshot_is_hidden(self):
+        for bad in ({}, {"as_of": "x"}, {"as_of": "2026-12-03", "bands": []}):
+            self.assertFalse(build.valid_holding(bad))
+            self.assertIn("hidden", build.render_holding(bad))
+        data = self.snapshot()
+        data["bands"][0]["pct"] = 99
+        self.assertFalse(build.valid_holding(data))
+
+    def test_page_has_baked_chart(self):
+        page = build.PAGE.read_text()
+        self.assertIn('id="holding-headline">About 55%', page)
+
+
 if __name__ == "__main__":
     unittest.main()

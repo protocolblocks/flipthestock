@@ -24,6 +24,7 @@ PAGE = ROOT / "market-data" / "index.html"
 HOLDERS = ROOT / "data" / "holders.json"
 MARKET = ROOT / "data" / "market.json"
 COMPARISON = ROOT / "data" / "comparison.json"
+HOLDING = ROOT / "data" / "holding-periods.json"
 TZ = ZoneInfo("America/Edmonton")
 
 # Fully diluted value is only shown when it differs from market cap by
@@ -443,6 +444,155 @@ def render_holders_concentration(data: dict) -> str:
         '          <p class="figure-note">Of the 1 billion total supply on Ethereum.</p>\n'
         "        </div>"
         % (esc(label), "\n".join(body))
+    )
+
+
+def valid_holding(data) -> bool:
+    """A holding-periods snapshot needs a date, at least one band and a source."""
+    if not isinstance(data, dict):
+        return False
+    if not parse_iso_date(data.get("as_of")):
+        return False
+    bands = data.get("bands")
+    if not isinstance(bands, list) or not bands:
+        return False
+    total = 0.0
+    for band in bands:
+        if not isinstance(band, dict) or not band.get("label"):
+            return False
+        pct = band.get("pct")
+        if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not (0 <= pct <= 100):
+            return False
+        total += pct
+    if total > 100.0001:
+        return False
+    recent = data.get("recent")
+    if recent is not None:
+        if not isinstance(recent, dict) or not recent.get("label"):
+            return False
+        pct = recent.get("pct")
+        if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not (0 <= pct <= 100):
+            return False
+        if total + pct > 100.0001:
+            return False
+    source = data.get("source")
+    if not isinstance(source, dict) or not source.get("name") or not source.get("url"):
+        return False
+    return True
+
+
+def parse_iso_date(value):
+    try:
+        return datetime.strptime(str(value), "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return None
+
+
+def format_long_date(iso_date: str) -> str:
+    d = parse_iso_date(iso_date)
+    return d.strftime("%-d %B %Y") if d else ""
+
+
+HOLDING_AXIS_MAX = 40
+
+
+def render_holding(data: dict) -> str:
+    if not valid_holding(data):
+        return '        <div class="md-hold" id="holding-periods" hidden></div>'
+    chain = data.get("chain") or "Ethereum"
+    bands = data["bands"]
+    recent = data.get("recent")
+    total = sum(b["pct"] for b in bands)
+    headline = "About %d%%" % int(round(total))
+    long_date = format_long_date(data["as_of"])
+    short_date = format_short_date(data["as_of"])
+    top = max([b["pct"] for b in bands] + ([recent["pct"]] if recent else []))
+    axis_max = HOLDING_AXIS_MAX
+    while top > axis_max:
+        axis_max += 10
+
+    def bar(label: str, pct: float, text: str, css: str = "") -> str:
+        width = max(0.0, min(100.0, pct / axis_max * 100.0))
+        return (
+            '              <li%s>\n'
+            '                <span class="md-hold-label">%s</span>\n'
+            '                <span class="md-hold-track" aria-hidden="true"><span class="md-hold-fill" style="width:%.1f%%"></span></span>\n'
+            '                <span class="md-hold-value">%s</span>\n'
+            "              </li>"
+        ) % (' class="%s"' % css if css else "", esc(label), width, esc(text))
+
+    rows = [bar(b["label"], b["pct"], format_pct(b["pct"])) for b in bands]
+    if recent:
+        text = ("About %d%%" % int(round(recent["pct"]))) if recent.get("approx") else format_pct(recent["pct"])
+        rows.append(bar(recent["label"], recent["pct"], text, "is-recent"))
+    ticks = "".join("<span>%d%s</span>" % (v, "%" if v == axis_max else "") for v in range(0, axis_max + 1, 10))
+
+    parts = ["%s" % ("; ".join("%s: %s" % (b["label"], format_pct(b["pct"])) for b in bands))]
+    summary = (
+        "Share of SPX6900 on %s by time held, as of %s. %s. About %d%% has not moved in more than a year."
+        % (chain, long_date, parts[0], int(round(total)))
+    )
+    if recent:
+        summary += " %s: about %d%%." % (recent["label"], int(round(recent["pct"])))
+
+    source = data["source"]
+    via = source.get("via")
+
+    credit = "Source: %s" % source_link(source.get("name"), source.get("url"))
+    if via:
+        credit = "Source: %s, via %s" % (esc(source.get("name")), '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (esc(source.get("url")), esc(via)))
+    credit += ", chart dated %s. %s only." % (esc(short_date), esc(chain))
+
+    article = data.get("article") if isinstance(data.get("article"), dict) else {}
+    story = ""
+    if article.get("href") and article.get("title"):
+        story = (
+            '          <p class="figure-note md-hold-story">Context: <a href="%s">%s</a>.</p>\n'
+            % (esc(article["href"]), esc(article["title"]))
+        )
+    notes = []
+    if source.get("kind"):
+        notes.append(esc(source["kind"]) + ".")
+    if source.get("note"):
+        notes.append(esc(source["note"]))
+    notes.append(
+        "Supply that last moved between one month and one year ago is not broken down in the figures available, so it is not shown."
+    )
+    method = esc(data.get("measure") or "")
+    return (
+        '        <div class="md-hold" id="holding-periods">\n'
+        '          <p class="figure-label" id="holding-label">%s</p>\n'
+        '          <span class="figure-value md-hold-figure" id="holding-headline">%s</span>\n'
+        '          <p class="figure-note md-hold-lede" id="holding-lede">of SPX6900 on %s has not moved in more than a year, as of %s.</p>\n'
+        '          <figure class="md-hold-chart">\n'
+        '            <figcaption class="md-hold-title" id="holding-title">Share of supply on %s, by time held</figcaption>\n'
+        '            <p class="vh" id="holding-desc">%s</p>\n'
+        '            <ul class="md-hold-bars" role="img" aria-labelledby="holding-title" aria-describedby="holding-desc">\n'
+        "%s\n"
+        "            </ul>\n"
+        '            <div class="md-hold-axis" aria-hidden="true"><span></span><div class="md-hold-scale">%s</div><span></span></div>\n'
+        '            <p class="figure-note md-hold-source" id="holding-source">%s</p>\n'
+        "          </figure>\n"
+        "%s"
+        '          <div class="md-note" id="holding-method">\n'
+        "            <h3>Sources and method</h3>\n"
+        "            <p>%s</p>\n"
+        "            <p>%s</p>\n"
+        "          </div>\n"
+        "        </div>"
+    ) % (
+        esc(data.get("title") or "How long SPX6900 has been held"),
+        esc(headline),
+        esc(chain),
+        esc(long_date),
+        esc(chain),
+        esc(summary),
+        "\n".join(rows),
+        ticks,
+        credit,
+        story,
+        method,
+        " ".join(notes),
     )
 
 
@@ -888,6 +1038,7 @@ def build() -> None:
     holders = load_json(HOLDERS)
     market = load_json(MARKET)
     comparison = load_json(COMPARISON)
+    holding = load_json(HOLDING)
 
     if holders.get("total") is None:
         lead = (
@@ -913,6 +1064,7 @@ def build() -> None:
     page = replace_block(page, "holders-method", method)
     page = replace_block(page, "market-snapshot", render_market_snapshot(market))
     page = replace_block(page, "comparison", render_comparison(comparison))
+    page = replace_block(page, "holding-periods", render_holding(holding))
     PAGE.write_text(page)
     print("baked figures into %s" % PAGE.relative_to(ROOT))
 

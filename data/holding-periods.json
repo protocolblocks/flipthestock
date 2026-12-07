@@ -1,0 +1,39 @@
+{
+  "as_of": "2026-12-03",
+  "chain": "Ethereum",
+  "title": "How long SPX6900 has been held",
+  "measure": "Share of the SPX6900 supply on Ethereum, by how long it has stayed unmoved in the same wallets.",
+  "bands": [
+    {
+      "id": "1-2y",
+      "label": "1–2 years",
+      "pct": 31.6
+    },
+    {
+      "id": "2-3y",
+      "label": "2–3 years",
+      "pct": 18.8
+    },
+    {
+      "id": "3y-plus",
+      "label": "3 years or more",
+      "pct": 4.7
+    }
+  ],
+  "recent": {
+    "label": "Moved in the past month",
+    "pct": 6,
+    "approx": true
+  },
+  "source": {
+    "name": "Glassnode",
+    "via": "@realcryptocow",
+    "url": "https://x.com/realcryptocow/status/2129654541587304958",
+    "kind": "Snapshot of a Glassnode HODL-waves chart (a chart that groups supply by how long it has gone untouched), read from a post on X",
+    "note": "Figures are read from the chart, so they are approximate. Glassnode's data API needs a paid key, so this snapshot is updated by hand when a newer chart is published."
+  },
+  "article": {
+    "title": "More than half of SPX6900 has not moved in a year, data shows",
+    "href": "../articles/held-for-a-year/"
+  }
+}
