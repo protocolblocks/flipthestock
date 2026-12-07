@@ -480,6 +480,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/sebstrail/status/2129676122577334582",
+      poster: "videos/posters/2026-12-06-a-public-service-announcement-for-the-aeonterminal.jpg",
+      date: "2026-12-07",
+      width: 675,
+      height: 1200,
+      title: "A public service announcement for the AeonTerminal",
+      note: "sebstrail, 6 December 2026. About three minutes and twenty seconds. A costumed skit, billed as a “Mike Flip The Stocks Exclusive”, recommending the AeonTerminal, a community web portal built by @MikeFlipthe500.",
+      credit: "Post on X · @sebstrail"
+    },
+    {
       x: "https://x.com/1watchoholics/status/2128641602818379938",
       poster: "videos/posters/2026-12-03-an-spx6900-billboard-truck-by-night.jpg",
       date: "2026-12-04",
