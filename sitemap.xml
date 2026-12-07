@@ -6,7 +6,11 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/articles/held-for-a-year/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/art-basel-miami-party/</loc>
@@ -77,6 +81,10 @@
     <lastmod>2026-11-09</lastmod>
   </url>
   <url>
+    <loc>https://www.flipthestock.com/articles/topic/the-record/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://www.flipthestock.com/articles/topic/event/</loc>
     <lastmod>2026-12-04</lastmod>
   </url>
@@ -103,10 +111,6 @@
   <url>
     <loc>https://www.flipthestock.com/articles/topic/cover/</loc>
     <lastmod>2026-11-23</lastmod>
-  </url>
-  <url>
-    <loc>https://www.flipthestock.com/articles/topic/the-record/</loc>
-    <lastmod>2026-11-20</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/topic/the-lines/</loc>
@@ -262,6 +266,6 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/feed.xml</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>
