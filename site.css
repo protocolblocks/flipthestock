@@ -1089,7 +1089,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .meme-lead .meme-title { font-size: 32px; line-height: 1.1; }
 .meme-lead button { aspect-ratio: 4 / 3; background: #f2dfce; }
 
-/* Videos as an FT stream, matching the memes: copy left, video right; first item leads. */
+/* Videos as an FT stream: rows with copy left, video right; the featured video spans the full width on top, text underneath. */
 .reel { display: block; min-width: 0; margin-top: 0; }
 .video {
   display: grid;
@@ -1116,17 +1116,22 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .video .ft-stamp { display: block; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
 .video-copy p { margin: 8px 0 0; }
 .video .credit { display: inline-block; margin-top: 8px; font-size: 13px; }
+
+/* Featured video: full-width video on top, text underneath (as before f5e523f). */
 .video-lead {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 24px;
-  padding: 0;
-  margin-bottom: 12px;
-  background: var(--wheat);
-  border-bottom: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 0 24px;
 }
-.video-lead .video-copy { padding: 22px 0 22px 24px; }
-.video-lead h2 { font-size: 32px; line-height: 1.1; }
+.video-lead > .frame, .video-lead > .frame-x { width: 100%; }
+.video-lead .ft-tag { margin: 12px 0 4px; }
+.video-lead h2 { font-size: 30px; line-height: 1.12; margin: 0 0 6px; }
+.video-lead .ft-stamp { margin: 0 0 6px; }
+.video-lead .video-copy p { margin: 0; }
 .video-lead p { font-size: 15px; }
+.video-lead .credit { margin-top: 8px; font-size: inherit; }
 
 /* Events stream. */
 .event-band { margin-top: 0; margin-bottom: 28px; }
@@ -2011,8 +2016,10 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .meme, .video { grid-template-columns: minmax(0, 1fr) 120px; gap: 14px; }
   .meme .meme-title, .video h2 { font-size: 18px; }
   .meme-lead, .video-lead { display: flex; flex-direction: column-reverse; gap: 0; margin-left: -14px; margin-right: -14px; }
-  .meme-lead figcaption, .video-lead .video-copy { padding: 14px 16px 18px; }
-  .meme-lead .meme-title, .video-lead h2 { font-size: 26px; }
+  .meme-lead figcaption { padding: 14px 16px 18px; }
+  .video-lead .video-copy { padding: 0 14px; }
+  .meme-lead .meme-title { font-size: 26px; }
+  .video-lead h2 { font-size: 24px; }
   .article h1 { font-size: 24px; }
   .empty h2, .question h2 { font-size: 24px; }
   .learn-callout h3 { font-size: 22px; }
