@@ -682,6 +682,38 @@ window.STACKS = {
       note: "Usually 4:15 p.m. Eastern, 9:15 p.m. UTC, with @sebstrail. The link is typically posted the same day."
     },
     {
+      id: "volleyball-vol-27",
+      type: "online",
+      title: "SPX6900 Sunday Spaces Volleyball Practice Vol. 27",
+      host: "@MustStopMurad",
+      start: "2026-12-13T19:00:00Z",
+      end: null,
+      timezone: "America/New_York",
+      location: null,
+      url: null,
+      source: "https://x.com/MustStopMurad/status/2126824413571985785",
+      recurring: "weekly-sunday",
+      inferred: true,
+      standing: false,
+      note: "Usually 2 p.m. Eastern, 7 p.m. UTC. The live link is typically posted on Saturday."
+    },
+    {
+      id: "mondaeon-2026-12-14",
+      type: "online",
+      title: "Mondaeon",
+      host: "@MikeFlipthe500",
+      start: "2026-12-14T21:15:00Z",
+      end: null,
+      timezone: "America/New_York",
+      location: null,
+      url: null,
+      source: "https://x.com/MikeFlipthe500/status/2127455577076879717",
+      recurring: "weekly-monday",
+      inferred: true,
+      standing: false,
+      note: "Usually 4:15 p.m. Eastern, 9:15 p.m. UTC, with @sebstrail. The link is typically posted the same day."
+    },
+    {
       id: "sunday-spaces",
       type: "online",
       title: "SPX6900 Sunday Spaces Volleyball Practice",
