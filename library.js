@@ -311,6 +311,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-07-why-do-you-persist.jpg",
+      date: "2026-12-07",
+      width: 538,
+      height: 465,
+      alt: "A two-panel still from The Matrix Revolutions in the rain. Top: Agent Smith shouts, captioned “Why, Mr. Cryptomer, why? Why do you persist?” Bottom: Neo, soaked and calm, answers, captioned “Because I choose to.”",
+      caption: "Asked to justify the position, the holder cites neither price nor chart. Conviction, it turns out, is a choice.",
+      credit: "Post on X · @Crypt0mer",
+      href: "https://x.com/Crypt0mer/status/2129112180436197769"
+    },
+    {
       src: "wall/2026-12-04-billboard-truck.jpg",
       date: "2026-12-04",
       width: 1024,
