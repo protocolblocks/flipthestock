@@ -265,8 +265,192 @@ def sources_html(article) -> str:
     )
 
 
-def related_html(article, articles) -> str:
-    more = [item for item in articles if item.get("slug") != article.get("slug")][:4]
+RELATED_COUNT = 4
+# Relatedness points. A story counts as related at RELATED_MIN, and a past
+# event or meetup is only kept when it is strongly related (STRONG_RELATED).
+LINK_POINTS = 4          # one article links to the other in its text
+KICKER_POINTS = 2        # same kicker (topic tag), except the broad "Community"
+HEADLINE_POINTS = 3      # a shared word in title, dek or slug
+HEADLINE_NAME_POINTS = 3 # a named person or group that one side puts in its headline
+BODY_NAME_POINTS = 1     # a named person or group mentioned only in both texts
+RELATED_MIN = 3
+STRONG_RELATED = 6
+GENERIC_KICKERS = {"community"}
+
+RELATED_STOP = set("""a an the and or but of to in on at by for from with as is are was were be been being it its this that
+these those they them their there here he she his her we our us you your i my me not no nor so than then
+about into over after before up down out off more most some any all each every one two three new now still
+what which who whom whose why how when where while if because can could would should will just also only
+very own same such too do does did done has have had having said says say other another
+monday tuesday wednesday thursday friday saturday sunday january february march april may june july august
+september october november december jan feb mar apr jun jul aug sep sept oct nov dec
+spx6900 spx aeon aeons crypto community token tokens holder holders site muststopmurad later account asked
+believe day days during free group held little market markets people posted posting sell sold something spent
+week weeks year years""".split())
+RELATED_WORD_RE = re.compile(r"[a-z0-9]+")
+RELATED_NAME_RE = re.compile(r"^[\"“‘'(\[]*(@?)([A-Za-z][A-Za-z0-9_]*)")
+RELATED_SENTENCE_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+RELATED_LINK_RE = re.compile(r'href="([^"]+)"')
+RELATED_ARTICLE_PATH_RE = re.compile(r"^(?:\.\./|\./|/)*articles/([a-z0-9-]+)/?(?:[#?].*)?$")
+
+
+def _related_body(article) -> str:
+    raw = article.get("html")
+    if isinstance(raw, list):
+        return "\n".join(str(part) for part in raw)
+    return str(raw or "")
+
+
+def _related_plain(text: str) -> str:
+    return html.unescape(re.sub(r"<[^>]+>", " ", text)).replace("’", "'")
+
+
+def _related_norm(word: str) -> str:
+    w = word.lower()
+    if w.endswith("'s") and len(w) > 5:
+        w = w[:-2]
+    if w.endswith("s") and not w.endswith("ss") and len(w) >= 5:
+        w = w[:-1]
+    if len(w) < 3 or w in RELATED_STOP or w.isdigit():
+        return ""
+    return w
+
+
+def _related_words(text: str) -> set:
+    return {n for n in (_related_norm(w) for w in RELATED_WORD_RE.findall(_related_plain(text).lower())) if n}
+
+
+def _headline_terms(article) -> set:
+    return _related_words(" ".join([
+        str(article.get("title") or ""),
+        str(article.get("dek") or ""),
+        str(article.get("slug") or "").replace("-", " "),
+    ]))
+
+
+def _named_terms(article) -> set:
+    """Named people, groups and places: @handles and words capitalised mid-sentence."""
+    out = set()
+    texts = [
+        _related_plain(_related_body(article)),
+        _related_plain(str(article.get("title") or "")),
+        _related_plain(str(article.get("dek") or "")),
+    ]
+    for text in texts:
+        for sentence in RELATED_SENTENCE_RE.split(text):
+            for i, tok in enumerate(sentence.split()):
+                m = RELATED_NAME_RE.match(tok)
+                if not m:
+                    continue
+                handle, word = m.group(1), m.group(2)
+                if not word[0].isupper():
+                    continue
+                if i == 0 and not handle:
+                    continue
+                n = _related_norm(word)
+                if n:
+                    out.add(n)
+    return out
+
+
+def _article_links(article, slugs: set) -> set:
+    out = set()
+    for href in RELATED_LINK_RE.findall(_related_body(article)):
+        m = RELATED_ARTICLE_PATH_RE.match(href.strip())
+        if m and m.group(1) in slugs:
+            out.add(m.group(1))
+    return out
+
+
+class RelatedIndex:
+    """Pre-computed terms for scoring how related two articles are."""
+
+    def __init__(self, articles: list, events=None):
+        self.articles = list(articles)
+        self.slugs = {str(a.get("slug") or "") for a in self.articles}
+        self.headline = {a["slug"]: _headline_terms(a) for a in self.articles}
+        self.names = {a["slug"]: _named_terms(a) for a in self.articles}
+        self.links = {a["slug"]: _article_links(a, self.slugs) for a in self.articles}
+        self.as_of = newest_date(iso_date(a.get("date")) for a in self.articles)
+        self.past_events = self._past_event_slugs(events or [])
+
+    def _past_event_slugs(self, events) -> set:
+        linked = {}
+        for event in events:
+            if not isinstance(event, dict) or event.get("standing"):
+                continue
+            slug = str(event.get("article") or "")
+            stamp = str(event.get("end") or event.get("start") or "")
+            if not slug or not stamp:
+                continue
+            try:
+                when = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            linked.setdefault(slug, []).append(when.astimezone(TZ).date().isoformat())
+        out = set()
+        for article in self.articles:
+            slug = article["slug"]
+            if slug in linked:
+                if max(linked[slug]) < self.as_of:
+                    out.add(slug)
+            elif str(article.get("kicker") or "").strip().lower() == "event":
+                if iso_date(article.get("date")) and iso_date(article.get("date")) < self.as_of:
+                    out.add(slug)
+        return out
+
+    def score(self, current, other) -> int:
+        cs, os_ = current["slug"], other["slug"]
+        score = 0
+        if os_ in self.links[cs] or cs in self.links[os_]:
+            score += LINK_POINTS
+        ck = str(current.get("kicker") or "").strip().lower()
+        ok = str(other.get("kicker") or "").strip().lower()
+        if ck and ck == ok and ck not in GENERIC_KICKERS:
+            score += KICKER_POINTS
+        head_c, head_o = self.headline[cs], self.headline[os_]
+        score += HEADLINE_POINTS * len(head_c & head_o)
+        for term in sorted((self.names[cs] & self.names[os_]) - (head_c & head_o)):
+            score += HEADLINE_NAME_POINTS if (term in head_c or term in head_o) else BODY_NAME_POINTS
+        return score
+
+
+def related_articles(article, articles, events=None, index=None, count: int = RELATED_COUNT) -> list:
+    """Pick the stories for the "More from Flip the Stock" block.
+
+    Related stories come first (highest score, then newest, then slug). Past
+    events and meetups are left out unless strongly related. Any empty slots
+    are filled with the newest remaining stories, so there are always `count`
+    when enough articles exist. Everything is derived from library.js, so the
+    output does not change from one day to the next.
+    """
+    index = index or RelatedIndex(articles, events)
+    slug = article.get("slug")
+    scored = []
+    for position, other in enumerate(articles):
+        if other.get("slug") == slug:
+            continue
+        score = index.score(article, other)
+        if other.get("slug") in index.past_events and score < STRONG_RELATED:
+            continue
+        scored.append((score, position, str(other.get("slug") or ""), other))
+    related = sorted((row for row in scored if row[0] >= RELATED_MIN), key=lambda r: (-r[0], r[1], r[2]))
+    picks = [row[3] for row in related[:count]]
+    chosen = {item.get("slug") for item in picks}
+    for row in sorted(scored, key=lambda r: (r[1], r[2])):
+        if len(picks) >= count:
+            break
+        if row[3].get("slug") in chosen:
+            continue
+        picks.append(row[3])
+        chosen.add(row[3].get("slug"))
+    return picks
+
+
+def related_html(article, articles, events=None, index=None) -> str:
+    more = related_articles(article, articles, events, index)
     if not more:
         return ""
     teasers = []
@@ -317,7 +501,7 @@ def json_ld(article, url, description, image) -> str:
     return raw.replace("<", "\\u003c")
 
 
-def page_html(article, articles) -> str:
+def page_html(article, articles, related_index=None) -> str:
     slug = article["slug"]
     title = str(article.get("title") or "")
     dek = str(article.get("dek") or "")
@@ -498,7 +682,7 @@ def page_html(article, articles) -> str:
         body,
         sources,
         article_foot,
-        related_html(article, articles),
+        related_html(article, articles, index=related_index),
         chrome_promo,
         chrome_footer,
     )
@@ -886,9 +1070,10 @@ def main() -> int:
     if not articles:
         raise SystemExit("build_articles: no valid articles found in library.js")
     written = 0
+    related_index = RelatedIndex(articles, stacks.get("events") or [])
     for article in articles:
         dest = ROOT / "articles" / article["slug"] / "index.html"
-        if write_if_changed(dest, page_html(article, articles)):
+        if write_if_changed(dest, page_html(article, articles, related_index)):
             written += 1
             print("wrote articles/%s/index.html" % article["slug"])
         else:
