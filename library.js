@@ -19,6 +19,24 @@
 window.STACKS = {
   articles: [
     {
+      slug: "murad-doubles-down",
+      kicker: "Community",
+      title: "Murad called SPX6900 the “final evolution” of crypto as markets fell",
+      date: "2026-12-08",
+      dek: "SPX6900’s best-known backer, Murad Mahmudov, stepped up his case during a crypto sell-off, and critics asked whether he is pushing it too far.",
+      image: "articles/images/murad-doubles-down.jpg",
+      image_alt: "Seen from behind, a man in a tan 1970s suit stands on a glossy chrome rooftop under a starry blue sky of glowing rings, above a busy 1980s trading floor with drifting papers.",
+      image_width: 1280,
+      image_height: 720,
+      html: [
+        "<p>On Monday, 7 December, the best-known voice for SPX6900 made his boldest case yet. Murad Mahmudov wrote that it is the “final evolution” not just of memecoins, but of crypto itself. He said it during a deep sell-off across crypto. That timing is why both holders and critics paid attention.</p>",
+        "<p>Murad is an investor who posts as <a href=\"https://x.com/MustStopMurad\">@MustStopMurad</a> to more than 720,000 followers. He did not create SPX6900. He became its loudest backer later, as <a href=\"../../articles/murad-showed-up-later/\">this site has explained</a>. He is known for the “memecoin supercycle” idea: that memecoins, tokens built on shared belief, could grow far bigger than most expect.</p>",
+        "<p>His day began with a <a href=\"https://x.com/MustStopMurad/status/2129934214447742977\">short post</a>: “Crypto has forgotten how to dream. SPX6900 is bringing that back.” He added the community’s target: “$69 Trillion and not a cent less.” Later he <a href=\"https://x.com/MustStopMurad/status/2129972233745445201\">predicted</a> that crypto would hit bottom before stocks, and the biggest memecoins first. Then came the <a href=\"https://x.com/MustStopMurad/status/2130013607182340564\">“final evolution” post</a>. He admitted it “sounds ‘delusional’ today”. He said it would look like vision in three years. The three posts drew close to 2,900 likes.</p>",
+        "<p>Not everyone agreed. A smaller account, <a href=\"https://x.com/circle2104/status/2130014471456473531\">@circle2104</a>, asked if the idea was being “pushed too far”. It cited reported, unconfirmed figures showing Murad’s holdings far below their peak. It noted he reportedly bought in far cheaper than most. Its advice: “Never confuse an influencer’s conviction with your own risk-reward.” Another holder, <a href=\"https://x.com/Crypto_Maxi__/status/2129955395976430080\">@Crypto_Maxi__</a>, argued SPX6900 cannot reach $69 trillion alone.</p>",
+        "<p>For holders, nothing changed on the blockchain. No product, listing or deal came with the posts. What they show is that the token’s best-known voice is not softening his message as markets fall. Whether that is vision or overreach is the question his critics are asking. Only the next few years can answer it.</p>"
+      ]
+    },
+    {
       slug: "held-for-a-year",
       kicker: "The record",
       title: "More than half of SPX6900 has not moved in a year",

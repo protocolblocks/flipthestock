@@ -6,7 +6,11 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/articles/murad-doubles-down/</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/held-for-a-year/</loc>
@@ -81,6 +85,10 @@
     <lastmod>2026-11-09</lastmod>
   </url>
   <url>
+    <loc>https://www.flipthestock.com/articles/topic/community/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
     <loc>https://www.flipthestock.com/articles/topic/the-record/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -94,10 +102,6 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/topic/explained/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.flipthestock.com/articles/topic/community/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
@@ -274,6 +278,6 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/feed.xml</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>
