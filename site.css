@@ -1128,8 +1128,8 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   background: var(--wheat);
   border-bottom: 0;
 }
-/* Slightly narrower, centred 16:9 frame so the wheat block shows around it. */
-.video-lead > .frame, .video-lead > .frame-x { width: calc(100% - 48px); max-width: 680px; margin: 24px auto 0; }
+/* 16:9 frame stretches the full width of the wheat block. */
+.video-lead > .frame, .video-lead > .frame-x { width: 100%; max-width: none; margin: 0; }
 .video-lead .video-copy { padding: 0 24px 22px; }
 .video-lead .ft-tag { margin: 12px 0 4px; }
 .video-lead h2 { font-size: 30px; line-height: 1.12; margin: 0 0 6px; }
