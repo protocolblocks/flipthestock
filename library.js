@@ -328,6 +328,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-08-royal-flush.jpg",
+      date: "2026-12-08",
+      width: 959,
+      height: 638,
+      alt: "A hand lifts the corner of five playing cards on a green felt table, revealing hearts that spell out SPX, 6, 9, 0, 0, with a small picture of a blonde anime girl on the last card.",
+      caption: "A peek at the hole cards. The holder has already decided how this hand ends.",
+      credit: "Post on X · @Kinger362458",
+      href: "https://x.com/Kinger362458/status/2129914823659925743"
+    },
+    {
       src: "wall/2026-12-07-why-do-you-persist.jpg",
       date: "2026-12-07",
       width: 538,
