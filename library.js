@@ -508,6 +508,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/don_ninguno/status/2129990992640249879",
+      poster: "videos/posters/2026-12-07-spread-the-goodness-then-flip-the-stock-market.jpg",
+      date: "2026-12-08",
+      width: 1908,
+      height: 1080,
+      title: "Spread the goodness, then flip the stock market",
+      note: "don_ninguno, 7 December 2026. About a minute. A speaker on sharing one’s goodness with everyone, cut with nature footage and closing on a call to join in and flip the stock market.",
+      credit: "Post on X · @don_ninguno"
+    },
+    {
       x: "https://x.com/sebstrail/status/2129676122577334582",
       poster: "videos/posters/2026-12-06-a-public-service-announcement-for-the-aeonterminal.jpg",
       date: "2026-12-07",
