@@ -518,6 +518,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/MustStopMurad/status/2130395194805657938",
+      poster: "videos/posters/2026-12-08-an-spx6900-billboard-truck-by-day.jpg",
+      date: "2026-12-09",
+      width: 848,
+      height: 464,
+      title: "An SPX6900 billboard truck, by day",
+      note: "Murad, 8 December 2026. About twenty seconds. Street footage of a truck with LED screens parked outside a shopping centre, cycling through an SPX6900 QR code, the “flip the stock market” tagline and images of Warren Buffett, posted with the line “It will be everywhere, and the world will readjust.”",
+      credit: "Post on X · @MustStopMurad"
+    },
+    {
       x: "https://x.com/don_ninguno/status/2129990992640249879",
       poster: "videos/posters/2026-12-07-spread-the-goodness-then-flip-the-stock-market.jpg",
       date: "2026-12-08",
