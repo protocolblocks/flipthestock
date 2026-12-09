@@ -27,6 +27,7 @@ PAGES = [
     ("events/index.html", "../", "Events", "newsletter-email-events", "events"),
     ("explained/index.html", "../", "Explained", "newsletter-email-explained", "learn"),
     ("market-data/index.html", "../", "Market Data", "newsletter-email-market-data", "market-data"),
+    ("diamond-hands/index.html", "../", None, "newsletter-email-diamond-hands", "diamond-hands"),
     ("contact/index.html", "../", None, "newsletter-email-contact", "contact"),
     ("thanks/index.html", "../", None, None, None),
     ("404.html", "/", None, None, None),

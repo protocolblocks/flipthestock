@@ -2147,3 +2147,67 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 }
 .md-shows + .md-note,
 .md-shows + .md-concentration { margin-top: 20px; }
+
+/* Diamond Hands Report (preview). Reuses the Market Data table, bar and note
+   styles; these rules only add the preview badge and the placeholder tags. */
+.dh-preview, .dh-lede { margin: 0 0 20px; max-width: 72ch; }
+.dh-preview {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dh-lede {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.dh-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 6px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dh-table th.num { white-space: normal; }
+.dh-rank {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 6px;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  vertical-align: baseline;
+}
+.dh-table tbody th .md-row-name { display: inline; }
+.dh-table tbody th .md-row-desc { display: block; margin-left: calc(1.4em + 6px); }
+.dh-sym { color: var(--muted); font-weight: 500; font-size: 13px; }
+.dh-tag {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.dh-ph .dh-dash { color: var(--muted); }
+.dh-asof { margin-top: 10px; }
+.dh-chart { margin-top: 28px; }
+@media (max-width: 640px) {
+  .dh-table { font-size: 14px; }
+  .dh-table th, .dh-table td { padding-right: 8px; }
+  .dh-table tbody td.num { font-size: 18px; }
+  .dh-table thead th { font-size: 10px; }
+  .dh-chart .md-hold-bars li { grid-template-columns: 1fr 5.5rem; }
+  .dh-rank, .dh-sym { display: none; }
+  .dh-table tbody th { font-size: 14px; }
+  .dh-table tbody th .md-row-desc { margin-left: 0; font-size: 12px; }
+}
