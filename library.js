@@ -758,6 +758,22 @@ window.STACKS = {
       note: "Usually 4:15 p.m. Eastern, 9:15 p.m. UTC, with @sebstrail. The link is typically posted the same day."
     },
     {
+      id: "austin-crypto-curious-2026-12-12",
+      type: "in-person",
+      title: "Crypto Curious Austin: Bitcoin, Memecoins & What’s Next",
+      host: "Ilya",
+      start: "2026-12-12T22:00:00Z",
+      end: "2026-12-13T01:00:00Z",
+      timezone: "America/Chicago",
+      location: "Central Market, 4001 N Lamar Blvd, Austin, TX",
+      url: "https://www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/events/317752778/",
+      source: "https://x.com/ilyaeon_alt/status/2130399847446630734",
+      recurring: "weekly-saturday",
+      inferred: false,
+      standing: false,
+      note: "A beginner-friendly meetup, 4–7 p.m. Central, at Central Market. Shared by @ilyaeon_alt."
+    },
+    {
       id: "volleyball-vol-27",
       type: "online",
       title: "SPX6900 Sunday Spaces Volleyball Practice Vol. 27",
@@ -835,7 +851,7 @@ window.STACKS = {
       recurring: "weekly-saturday",
       inferred: false,
       standing: true,
-      note: "Organisers describe this as weekly on Saturdays, 4–7 p.m. local time, at Central Market. A dated meeting for Saturday, 5 December 2026 is listed under Upcoming."
+      note: "Organisers describe this as weekly on Saturdays, 4–7 p.m. local time, at Central Market. A dated meeting for Saturday, 12 December 2026 is listed under Upcoming."
     },
     {
       id: "nyc-central-park-2026-11-07",
