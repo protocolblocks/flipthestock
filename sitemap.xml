@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.flipthestock.com/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
@@ -126,7 +126,11 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/memes/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/memes/2026-12-09-growth/</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/memes/2026-12-08-royal-flush/</loc>

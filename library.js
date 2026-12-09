@@ -346,6 +346,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-09-growth.jpg",
+      date: "2026-12-09",
+      width: 1280,
+      height: 1280,
+      alt: "A four-panel meme titled “Growth” showing close-ups of one anime eye. Panel one, in dark grey with tears of blood, swears at the future and says “I need my bags now.” Panel two, a calm violet eye: “I’ll keep playing even tho I know it’s rigged.” Panel three, a single tear of blood: “The rigged game survives on participation.” Panel four, faded to white with the SPX6900 logo: “I’ll build wealth by refusing the game that exploits everyone.”",
+      caption: "Four stages of investor development. The last one involves declining to trade at all.",
+      credit: "Post on X · @Matthew_C_Beck",
+      href: "https://x.com/Matthew_C_Beck/status/2130499660452429932"
+    },
+    {
       src: "wall/2026-12-08-royal-flush.jpg",
       date: "2026-12-08",
       width: 959,
