@@ -15,7 +15,7 @@ import html
 import json
 import math
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -220,16 +220,22 @@ def fdv_is_meaningful(market_cap, fdv) -> bool:
 
 def replace_block(page: str, name: str, inner: str) -> str:
     pattern = re.compile(
-        r"<!-- generated:%s -->.*?<!-- /generated:%s -->" % (re.escape(name), re.escape(name)),
+        r"([ \t]*)<!-- generated:%s -->.*?<!-- /generated:%s -->" % (re.escape(name), re.escape(name)),
         re.S,
     )
-    block = "<!-- generated:%s -->\n%s\n        <!-- /generated:%s -->" % (
+    match = pattern.search(page)
+    if not match:
+        raise BuildError("missing generated:%s markers in %s" % (name, PAGE.relative_to(ROOT)))
+    open_indent = match.group(1)
+    close = re.search(r"([ \t]*)<!-- /generated:%s -->" % re.escape(name), match.group(0))
+    close_indent = close.group(1) if close else open_indent
+    block = "%s<!-- generated:%s -->\n%s\n%s<!-- /generated:%s -->" % (
+        open_indent,
         name,
         inner.rstrip(),
+        close_indent,
         name,
     )
-    if not pattern.search(page):
-        raise BuildError("missing generated:%s markers in %s" % (name, PAGE.relative_to(ROOT)))
     return pattern.sub(lambda _m: block, page, count=1)
 
 
@@ -574,6 +580,7 @@ def render_holding(data: dict) -> str:
         '            <p class="figure-note md-hold-source" id="holding-source">%s</p>\n'
         "          </figure>\n"
         "%s"
+        "%s\n"
         '          <div class="md-note" id="holding-method">\n'
         "            <h3>Sources and method</h3>\n"
         "            <p>%s</p>\n"
@@ -591,6 +598,7 @@ def render_holding(data: dict) -> str:
         ticks,
         credit,
         story,
+        shows_html("holding-shows", holding_shows(data), "          "),
         method,
         " ".join(notes),
     )
@@ -737,6 +745,7 @@ def render_market_snapshot(data: dict) -> str:
         "            </table>\n"
         "          </div>\n"
         "        </div>\n"
+        "%s\n"
         '        <div class="md-note" id="snapshot-method">\n'
         "          <h3>Sources and method</h3>\n"
         "          <p>%s</p>\n"
@@ -747,6 +756,7 @@ def render_market_snapshot(data: dict) -> str:
             change_html,
             line,
             "\n".join(rows),
+            shows_html("snapshot-shows", price_shows(data), "        "),
             "</p>\n          <p>".join(method),
         )
     )
@@ -1019,6 +1029,7 @@ def render_comparison(data: dict) -> str:
         "          </div>\n"
         "%s"
         "        </div>\n"
+        "%s\n"
         '        <div class="md-note" id="comparison-method">\n'
         "          <h3>Sources and method</h3>\n"
         "          <p>%s</p>\n"
@@ -1026,10 +1037,261 @@ def render_comparison(data: dict) -> str:
         % (
             "\n".join(rows),
             chart_html,
+            shows_html("comparison-shows", comparison_shows(data), "        "),
             method,
         )
     )
 
+
+
+# ---------------------------------------------------------------------------
+# "What this shows": one or two plain-English sentences under each data block,
+# written from the saved figures so they stay correct after every refresh.
+# Describe only: no advice, no predictions. market-data/market-data.js has the
+# same rules for the blocks it redraws from live figures (price, holders,
+# concentration); _tools/test_market_data.py checks the two agree.
+# ---------------------------------------------------------------------------
+
+# A 24-hour price move smaller than this (in percentage points) is "little changed".
+PRICE_FLAT_PCT = 0.5
+# Holder-count changes over the week, as a percentage of the earlier count:
+# under FLAT is "little changed", under SLIGHT is "slightly", otherwise plain rose/fell.
+HOLDERS_FLAT_PCT = 0.1
+HOLDERS_SLIGHT_PCT = 1.0
+# A period return smaller than this (in percentage points) is "little changed".
+RETURN_FLAT_PCT = 1.0
+# Holder comparisons look back about a week: the latest saved day at least this
+# many days before the newest one. Outside the range, the sentence names the date.
+HOLDERS_LOOKBACK_DAYS = 7
+HOLDERS_WEEK_MIN_DAYS = 6
+HOLDERS_WEEK_MAX_DAYS = 8
+
+
+def _num(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _pct_text(value: float) -> str:
+    return "%.1f%%" % abs(value)
+
+
+def join_names(names: list[str]) -> str:
+    names = [n for n in names if n]
+    if len(names) <= 1:
+        return "".join(names)
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def shows_html(element_id: str, sentences: list[str], indent: str = "        ") -> str:
+    text = " ".join(s.strip() for s in sentences if s and s.strip())
+    if not text:
+        return '%s<div class="md-shows" id="%s" hidden></div>' % (indent, element_id)
+    return (
+        '%s<div class="md-shows" id="%s">\n'
+        "%s  <h3>What this shows</h3>\n"
+        "%s  <p>%s</p>\n"
+        "%s</div>"
+    ) % (indent, element_id, indent, indent, esc(text), indent)
+
+
+def price_shows(market: dict) -> list[str]:
+    change = market.get("change_24h_pct") if isinstance(market, dict) else None
+    if not _num(change):
+        return []
+    rounded = round(abs(change), 1)
+    if rounded < PRICE_FLAT_PCT:
+        return ["The price was little changed over the past 24 hours."]
+    verb = "rose" if change > 0 else "fell"
+    return ["The price %s %.1f%% over the past 24 hours." % (verb, rounded)]
+
+
+def _history_points(history) -> list[tuple]:
+    points = []
+    for row in history or []:
+        if not isinstance(row, dict) or not _num(row.get("total")):
+            continue
+        day = parse_iso_date(row.get("date"))
+        if not day:
+            continue
+        chains = row.get("chains") if isinstance(row.get("chains"), dict) else {}
+        points.append((day.date(), row["total"], chains))
+    points.sort(key=lambda p: p[0])
+    return points
+
+
+def holders_baseline(history):
+    """The saved day about a week before the newest one, or None."""
+    points = _history_points(history)
+    if len(points) < 2:
+        return None
+    newest = points[-1][0]
+    cutoff = newest - timedelta(days=HOLDERS_LOOKBACK_DAYS)
+    older = [p for p in points[:-1] if p[0] <= cutoff]
+    if older:
+        return older[-1]
+    return points[0]
+
+
+def _holder_move(now, before) -> str:
+    """'flat', 'up-slight', 'down-slight', 'up' or 'down'."""
+    if not _num(now) or not _num(before) or before <= 0:
+        return "flat"
+    pct = (now - before) / before * 100
+    size = abs(pct)
+    if size < HOLDERS_FLAT_PCT or now == before:
+        return "flat"
+    direction = "up" if pct > 0 else "down"
+    return direction + ("-slight" if size < HOLDERS_SLIGHT_PCT else "")
+
+
+def _period_phrase(days: int, start) -> str:
+    if HOLDERS_WEEK_MIN_DAYS <= days <= HOLDERS_WEEK_MAX_DAYS:
+        return "over the past week"
+    return "since %s" % start.strftime("%-d %B")
+
+
+def holders_shows(data: dict) -> list[str]:
+    if not isinstance(data, dict) or not _num(data.get("total")):
+        return []
+    base = holders_baseline(data.get("history"))
+    chains = [c for c in (data.get("chains") or []) if isinstance(c, dict) and _num(c.get("holders"))]
+    if base is None:
+        if not chains:
+            return []
+        top = max(chains, key=lambda c: c["holders"])
+        return [
+            "%s has the largest share of wallets holding SPX6900, at %s."
+            % (top.get("name") or top.get("id"), format_share(top["holders"], data["total"]))
+        ]
+    base_day, base_total, base_chains = base
+    newest_day = _history_points(data.get("history"))[-1][0]
+    phrase = _period_phrase((newest_day - base_day).days, base_day)
+    move = _holder_move(data["total"], base_total)
+    if move == "flat":
+        first = "Holder numbers were little changed %s." % phrase
+    else:
+        word = {"up": "rose", "down": "fell", "up-slight": "rose slightly", "down-slight": "fell slightly"}[move]
+        first = "Holder numbers %s %s." % (word, phrase)
+
+    groups = {"up": [], "up-slight": [], "down": [], "down-slight": [], "flat": []}
+    for chain in chains:
+        before = base_chains.get(chain.get("id")) if isinstance(base_chains, dict) else None
+        if not _num(before):
+            continue
+        groups[_holder_move(chain["holders"], before)].append(chain.get("name") or chain.get("id"))
+    clauses = []
+    for key, verb in (
+        ("up", "rose"),
+        ("up-slight", "rose slightly"),
+        ("down", "fell"),
+        ("down-slight", "dipped slightly"),
+        ("flat", "were little changed"),
+    ):
+        names = groups[key]
+        if not names:
+            continue
+        if key == "flat" and len(names) == 1:
+            verb = "was little changed"
+        clauses.append("%s %s" % (join_names(names), verb))
+    if not clauses:
+        return [first]
+    if len(clauses) == 1:
+        second = clauses[0][0].upper() + clauses[0][1:] + "."
+    else:
+        second = ", ".join(clauses[:-1]) + ", while " + clauses[-1] + "."
+    return [first, second]
+
+
+def _conc_pct(conc: dict, row_id: str):
+    for row in conc.get("rows") or []:
+        if isinstance(row, dict) and row.get("id") == row_id and _num(row.get("display_pct")):
+            return row["display_pct"]
+    return None
+
+
+def concentration_shows(data: dict) -> list[str]:
+    conc = data.get("concentration") if isinstance(data, dict) else None
+    if not valid_concentration(conc):
+        return []
+    top10 = _conc_pct(conc, "top10")
+    next90 = _conc_pct(conc, "next90")
+    if top10 is None or next90 is None:
+        return []
+    chain = conc.get("chain_name") or "Ethereum"
+    combined = round(top10, 1) + round(next90, 1)
+    return [
+        "The 100 largest wallets hold %.1f%% of the SPX6900 supply on %s, not counting "
+        "exchanges, trading pools, bridges and burned tokens." % (combined, chain)
+    ]
+
+
+def holding_shows(data: dict) -> list[str]:
+    if not valid_holding(data):
+        return []
+    chain = data.get("chain") or "Ethereum"
+    total = sum(b["pct"] for b in data["bands"])
+    sentences = [
+        "About %d%% of the SPX6900 supply on %s has stayed in the same wallets for more than a year."
+        % (int(round(total)), chain)
+    ]
+    recent = data.get("recent")
+    if recent:
+        sentences.append("About %d%% moved in the past month." % int(round(recent["pct"])))
+    return sentences
+
+
+def _return_state(value) -> str | None:
+    if not _num(value):
+        return None
+    if round(abs(value), 1) < RETURN_FLAT_PCT:
+        return "flat"
+    return "up" if value > 0 else "down"
+
+
+PAST_VERBS = {"up": "rose", "down": "fell", "flat": "was little changed"}
+PERFECT_VERBS = {"up": "has risen", "down": "has fallen", "flat": "is little changed"}
+
+
+def _pair_clause(a: str, a_state: str, b: str, b_state: str, perfect: bool = False) -> str:
+    verb = PERFECT_VERBS if perfect else PAST_VERBS
+    if a_state == b_state:
+        if a_state == "flat":
+            plural = "have been little changed" if perfect else "were little changed"
+            return "both %s and %s %s" % (a, b, plural)
+        both = {"up": "have risen", "down": "have fallen"}[a_state] if perfect else verb[a_state]
+        return "both %s and %s %s" % (a, b, both)
+    return "%s %s while %s %s" % (a, verb[a_state], b, verb[b_state])
+
+
+COMPARISON_LEADS = {
+    "1w": "Over the past week",
+    "1m": "Over the past month",
+    "ytd": "So far this year",
+    "1y": "Over the past year",
+}
+
+
+def comparison_shows(data: dict) -> list[str]:
+    periods = data.get("periods") if isinstance(data, dict) else None
+    if not isinstance(periods, list):
+        return []
+    by_id = {p.get("id"): p for p in periods if isinstance(p, dict)}
+    sentences = []
+    year = by_id.get("1y")
+    if year:
+        a = _return_state(year.get("spx6900"))
+        b = _return_state(year.get("sp500"))
+        if a and b:
+            sentences.append("Over the past year, %s." % _pair_clause("SPX6900", a, "the S&P 500", b))
+    since = by_id.get("since")
+    if since:
+        a = _return_state(since.get("spx6900"))
+        b = _return_state(since.get("sp500"))
+        if a and b:
+            label = since.get("label") or "Since the start"
+            lead = label.replace("Aug", "August")
+            sentences.append("%s, %s." % (lead, _pair_clause("SPX6900", a, "the S&P 500", b, perfect=True)))
+    return sentences[:2]
 
 def build() -> None:
     if not PAGE.exists():
@@ -1062,6 +1324,10 @@ def build() -> None:
     page = replace_block(page, "holders-chains", chains)
     page = replace_block(page, "holders-concentration", concentration)
     page = replace_block(page, "holders-method", method)
+    page = replace_block(page, "holders-shows", shows_html("holders-shows", holders_shows(holders)))
+    page = replace_block(
+        page, "concentration-shows", shows_html("concentration-shows", concentration_shows(holders))
+    )
     page = replace_block(page, "market-snapshot", render_market_snapshot(market))
     page = replace_block(page, "comparison", render_comparison(comparison))
     page = replace_block(page, "holding-periods", render_holding(holding))

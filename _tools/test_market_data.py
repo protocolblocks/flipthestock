@@ -834,5 +834,188 @@ class HoldingPeriodTests(unittest.TestCase):
         self.assertIn('href="#newsletter"', page)
 
 
+class ShowsTests(unittest.TestCase):
+    """'What this shows' sentences: up, down and flat cases, and JS parity."""
+
+    HOLDERS = json.loads((build.ROOT / "data" / "holders.json").read_text())
+    MARKET = json.loads((build.ROOT / "data" / "market.json").read_text())
+    COMPARISON = json.loads((build.ROOT / "data" / "comparison.json").read_text())
+    HOLDING = json.loads((build.ROOT / "data" / "holding-periods.json").read_text())
+
+    def holders_with(self, total, chains=None, history=None):
+        data = json.loads(json.dumps(self.HOLDERS))
+        data["total"] = total
+        for chain in data["chains"]:
+            if chains and chain["id"] in chains:
+                chain["holders"] = chains[chain["id"]]
+        if history is not None:
+            data["history"] = history
+        return data
+
+    def comparison_with(self, **periods):
+        data = {"periods": []}
+        for pid, (spx, sp) in periods.items():
+            label = "Since 24 Aug 2023" if pid == "since" else pid
+            data["periods"].append({"id": pid, "label": label, "spx6900": spx, "sp500": sp})
+        return data
+
+    # Price
+    def test_price_up_down_flat(self):
+        self.assertEqual(build.price_shows({"change_24h_pct": 3.24}), ["The price rose 3.2% over the past 24 hours."])
+        self.assertEqual(build.price_shows({"change_24h_pct": -1.84}), ["The price fell 1.8% over the past 24 hours."])
+        self.assertEqual(build.price_shows({"change_24h_pct": 0.3}), ["The price was little changed over the past 24 hours."])
+        self.assertEqual(build.price_shows({"change_24h_pct": -0.44}), ["The price was little changed over the past 24 hours."])
+        self.assertEqual(build.price_shows({"change_24h_pct": 0.45}), ["The price rose 0.5% over the past 24 hours."])
+        self.assertEqual(build.price_shows({}), [])
+
+    # Holders
+    def test_holders_current_week(self):
+        self.assertEqual(
+            build.holders_shows(self.HOLDERS),
+            [
+                "Holder numbers were little changed over the past week.",
+                "Solana dipped slightly, while Ethereum and Base were little changed.",
+            ],
+        )
+
+    def test_holders_up_and_down(self):
+        up = self.holders_with(250000, {"ethereum": 52000, "base": 118000, "solana": 80000})
+        self.assertEqual(
+            build.holders_shows(up),
+            ["Holder numbers rose over the past week.", "Ethereum, Base and Solana rose."],
+        )
+        down = self.holders_with(230000, {"ethereum": 47000, "base": 110000, "solana": 73000})
+        self.assertEqual(
+            build.holders_shows(down),
+            ["Holder numbers fell over the past week.", "Ethereum, Base and Solana fell."],
+        )
+        slight = self.holders_with(243000, {"ethereum": 50100, "base": 114000, "solana": 78900})
+        self.assertEqual(
+            build.holders_shows(slight),
+            ["Holder numbers rose slightly over the past week.", "Ethereum, Base and Solana rose slightly."],
+        )
+
+    def test_holders_without_chain_history(self):
+        history = json.loads(json.dumps(self.HOLDERS["history"]))
+        for row in history:
+            row.pop("chains", None)
+        self.assertEqual(
+            build.holders_shows(self.holders_with(self.HOLDERS["total"], history=history)),
+            ["Holder numbers were little changed over the past week."],
+        )
+
+    def test_holders_lookback_wording(self):
+        history = self.HOLDERS["history"]
+        # Only a few days of history: name the start date instead of "the past week".
+        short = build.holders_shows(self.holders_with(self.HOLDERS["total"], history=history[-3:]))
+        self.assertTrue(short[0].startswith("Holder numbers were little changed since "), short)
+        self.assertNotIn("past week", short[0])
+        # A gap: the newest saved day a week or more back is used, and named if it is older than 8 days.
+        gap = build.holders_shows(self.holders_with(self.HOLDERS["total"], history=history[:2] + history[-1:]))
+        self.assertIn("since 26 November", gap[0])
+        # One saved day only: fall back to the largest chain.
+        single = build.holders_shows(self.holders_with(self.HOLDERS["total"], history=history[-1:]))
+        self.assertEqual(single, ["Base has the largest share of wallets holding SPX6900, at 47.0%."])
+
+    # Concentration and holding
+    def test_concentration_and_holding(self):
+        self.assertEqual(
+            build.concentration_shows(self.HOLDERS),
+            [
+                "The 100 largest wallets hold 40.3% of the SPX6900 supply on Ethereum, not counting "
+                "exchanges, trading pools, bridges and burned tokens."
+            ],
+        )
+        self.assertEqual(build.concentration_shows({}), [])
+        self.assertEqual(
+            build.holding_shows(self.HOLDING),
+            [
+                "About 55% of the SPX6900 supply on Ethereum has stayed in the same wallets for more than a year.",
+                "About 6% moved in the past month.",
+            ],
+        )
+
+    # Comparison
+    def test_comparison_directions(self):
+        self.assertEqual(
+            build.comparison_shows(self.comparison_with(**{"1y": (-59.6, 5.1), "since": (6853.0, 65.0)})),
+            [
+                "Over the past year, SPX6900 fell while the S&P 500 rose.",
+                "Since 24 August 2023, both SPX6900 and the S&P 500 have risen.",
+            ],
+        )
+        self.assertEqual(
+            build.comparison_shows(self.comparison_with(**{"1y": (12.0, 8.0)})),
+            ["Over the past year, both SPX6900 and the S&P 500 rose."],
+        )
+        self.assertEqual(
+            build.comparison_shows(self.comparison_with(**{"1y": (0.4, -6.0), "since": (-20.0, 0.2)})),
+            [
+                "Over the past year, SPX6900 was little changed while the S&P 500 fell.",
+                "Since 24 August 2023, SPX6900 has fallen while the S&P 500 is little changed.",
+            ],
+        )
+        self.assertEqual(
+            build.comparison_shows(self.comparison_with(**{"1y": (-0.2, 0.9)})),
+            ["Over the past year, both SPX6900 and the S&P 500 were little changed."],
+        )
+
+    def test_no_advice_or_signal_words(self):
+        text = " ".join(
+            build.price_shows(self.MARKET)
+            + build.holders_shows(self.HOLDERS)
+            + build.concentration_shows(self.HOLDERS)
+            + build.holding_shows(self.HOLDING)
+            + build.comparison_shows(self.COMPARISON)
+        ).lower()
+        for word in ("buy", "sell", "bullish", "bearish", "joke", "should", "will "):
+            self.assertNotIn(word, text)
+
+    def test_page_has_five_readings(self):
+        page = build.PAGE.read_text()
+        for element_id in ("snapshot-shows", "holders-shows", "concentration-shows", "holding-shows", "comparison-shows"):
+            self.assertIn('<div class="md-shows" id="%s">' % element_id, page)
+        self.assertEqual(page.count("<h3>What this shows</h3>"), 5)
+
+    def test_client_script_matches_python(self):
+        import subprocess
+
+        history = self.HOLDERS["history"]
+        no_chains = json.loads(json.dumps(history))
+        for row in no_chains:
+            row.pop("chains", None)
+        cases = []
+        for change in (1.8, -1.8, 0, -0.3, 0.45, -0.49, 0.5, 1.25, 2.675, -12.34, None):
+            cases.append({"fn": "priceShows", "arg": dict(self.MARKET, change_24h_pct=change)})
+        for data in (
+            self.HOLDERS,
+            self.holders_with(250000, {"ethereum": 52000, "base": 118000, "solana": 80000}),
+            self.holders_with(230000, {"ethereum": 47000, "base": 110000, "solana": 73000}),
+            self.holders_with(243000, {"ethereum": 50100, "base": 114000, "solana": 78900}),
+            self.holders_with(self.HOLDERS["total"], history=no_chains),
+            self.holders_with(self.HOLDERS["total"], history=history[-1:]),
+            self.holders_with(self.HOLDERS["total"], history=history[-3:]),
+            self.holders_with(self.HOLDERS["total"], history=history[:2] + history[-1:]),
+            {"total": None},
+        ):
+            cases.append({"fn": "holdersShows", "arg": data})
+        bad = json.loads(json.dumps(self.HOLDERS))
+        bad["concentration"]["rows"] = []
+        cases += [{"fn": "concentrationShows", "arg": self.HOLDERS}, {"fn": "concentrationShows", "arg": bad}]
+        funcs = {
+            "priceShows": build.price_shows,
+            "holdersShows": build.holders_shows,
+            "concentrationShows": build.concentration_shows,
+        }
+        expected = [funcs[c["fn"]](c["arg"]) for c in cases]
+        script = (
+            "const m=require(%s);const cs=%s;"
+            "console.log(JSON.stringify(cs.map(c=>m[c.fn](c.arg))));"
+            % (json.dumps(str(build.ROOT / "market-data" / "market-data.js")), json.dumps(cases))
+        )
+        out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(out.stdout), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

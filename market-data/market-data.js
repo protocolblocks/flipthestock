@@ -305,6 +305,183 @@
     el.innerHTML = html;
   }
 
+  // "What this shows": same rules and thresholds as _tools/build_market_data.py
+  // (price_shows, holders_shows, concentration_shows). Keep the two in step.
+  var PRICE_FLAT_PCT = 0.5;
+  var HOLDERS_FLAT_PCT = 0.1;
+  var HOLDERS_SLIGHT_PCT = 1.0;
+  var HOLDERS_LOOKBACK_DAYS = 7;
+  var HOLDERS_WEEK_MIN_DAYS = 6;
+  var HOLDERS_WEEK_MAX_DAYS = 8;
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+
+  function isNum(v) {
+    return typeof v === "number" && isFinite(v);
+  }
+
+  // Round half to even on the exact value of the double, like Python's round()
+  // and format(), so both give the same 1-decimal figure.
+  function roundHalfEven(value, digits) {
+    var d = Math.abs(value);
+    var text = d.toFixed(30);
+    var dot = text.indexOf(".");
+    var keep = text.slice(0, dot + 1 + digits).replace(".", "");
+    var next = text.charAt(dot + 1 + digits);
+    var rest = text.slice(dot + 2 + digits);
+    var n = Number(keep);
+    var up;
+    if (next < "5") up = false;
+    else if (next > "5" || /[1-9]/.test(rest)) up = true;
+    else up = n % 2 === 1;
+    if (up) n += 1;
+    return n / Math.pow(10, digits);
+  }
+
+  function joinNames(names) {
+    names = names.filter(Boolean);
+    if (names.length <= 1) return names.join("");
+    return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+  }
+
+  function priceShows(market) {
+    var change = market && market.change_24h_pct;
+    if (!isNum(change)) return [];
+    var rounded = roundHalfEven(Math.abs(change), 1);
+    if (rounded < PRICE_FLAT_PCT) return ["The price was little changed over the past 24 hours."];
+    return ["The price " + (change > 0 ? "rose" : "fell") + " " + rounded.toFixed(1) + "% over the past 24 hours."];
+  }
+
+  function dayNumber(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!m) return null;
+    var t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    var d = new Date(t);
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+    return Math.round(t / 86400000);
+  }
+
+  function historyPoints(history) {
+    var points = [];
+    (history || []).forEach(function (row) {
+      if (!row || !isNum(row.total)) return;
+      var day = dayNumber(row.date);
+      if (day === null) return;
+      var chains = row.chains && typeof row.chains === "object" ? row.chains : {};
+      points.push({ day: day, date: row.date, total: row.total, chains: chains });
+    });
+    points.sort(function (a, b) { return a.day - b.day; });
+    return points;
+  }
+
+  function holdersBaseline(history) {
+    var points = historyPoints(history);
+    if (points.length < 2) return null;
+    var cutoff = points[points.length - 1].day - HOLDERS_LOOKBACK_DAYS;
+    var older = points.slice(0, -1).filter(function (p) { return p.day <= cutoff; });
+    return older.length ? older[older.length - 1] : points[0];
+  }
+
+  function holderMove(now, before) {
+    if (!isNum(now) || !isNum(before) || before <= 0) return "flat";
+    var pct = (now - before) / before * 100;
+    var size = Math.abs(pct);
+    if (size < HOLDERS_FLAT_PCT || now === before) return "flat";
+    var direction = pct > 0 ? "up" : "down";
+    return direction + (size < HOLDERS_SLIGHT_PCT ? "-slight" : "");
+  }
+
+  function periodPhrase(days, isoDate) {
+    if (days >= HOLDERS_WEEK_MIN_DAYS && days <= HOLDERS_WEEK_MAX_DAYS) return "over the past week";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+    return "since " + (+m[3]) + " " + MONTHS[+m[2] - 1];
+  }
+
+  function capitalize(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function holdersShows(data) {
+    if (!data || !isNum(data.total)) return [];
+    var base = holdersBaseline(data.history);
+    var chains = (data.chains || []).filter(function (c) { return c && isNum(c.holders); });
+    if (!base) {
+      if (!chains.length) return [];
+      var top = chains[0];
+      chains.forEach(function (c) { if (c.holders > top.holders) top = c; });
+      return [(top.name || top.id) + " has the largest share of wallets holding SPX6900, at " + formatShare(top.holders, data.total) + "."];
+    }
+    var points = historyPoints(data.history);
+    var newestDay = points[points.length - 1].day;
+    var phrase = periodPhrase(newestDay - base.day, base.date);
+    var move = holderMove(data.total, base.total);
+    var first;
+    if (move === "flat") {
+      first = "Holder numbers were little changed " + phrase + ".";
+    } else {
+      var word = { up: "rose", down: "fell", "up-slight": "rose slightly", "down-slight": "fell slightly" }[move];
+      first = "Holder numbers " + word + " " + phrase + ".";
+    }
+    var groups = { up: [], "up-slight": [], down: [], "down-slight": [], flat: [] };
+    chains.forEach(function (chain) {
+      var before = base.chains ? base.chains[chain.id] : undefined;
+      if (!isNum(before)) return;
+      groups[holderMove(chain.holders, before)].push(chain.name || chain.id);
+    });
+    var clauses = [];
+    [["up", "rose"], ["up-slight", "rose slightly"], ["down", "fell"], ["down-slight", "dipped slightly"], ["flat", "were little changed"]].forEach(function (pair) {
+      var names = groups[pair[0]];
+      if (!names.length) return;
+      var verb = pair[1];
+      if (pair[0] === "flat" && names.length === 1) verb = "was little changed";
+      clauses.push(joinNames(names) + " " + verb);
+    });
+    if (!clauses.length) return [first];
+    var second;
+    if (clauses.length === 1) {
+      second = capitalize(clauses[0]) + ".";
+    } else {
+      second = clauses.slice(0, -1).join(", ") + ", while " + clauses[clauses.length - 1] + ".";
+    }
+    return [first, second];
+  }
+
+
+  function concPct(conc, rowId) {
+    var rows = conc.rows || [];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (row && row.id === rowId && isNum(row.display_pct)) return row.display_pct;
+    }
+    return null;
+  }
+
+  function concentrationShows(data) {
+    var conc = data && data.concentration;
+    if (!validConcentration(conc)) return [];
+    var top10 = concPct(conc, "top10");
+    var next90 = concPct(conc, "next90");
+    if (top10 === null || next90 === null) return [];
+    var chain = conc.chain_name || "Ethereum";
+    var combined = roundHalfEven(top10, 1) + roundHalfEven(next90, 1);
+    return ["The 100 largest wallets hold " + combined.toFixed(1) + "% of the SPX6900 supply on " + chain +
+      ", not counting exchanges, trading pools, bridges and burned tokens."];
+  }
+
+  function setShows(id, sentences) {
+    var el = $(id);
+    if (!el) return;
+    var text = sentences.filter(function (s) { return s && s.trim(); }).map(function (s) { return s.trim(); }).join(" ");
+    if (!text) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = "<h3>What this shows</h3><p>" + escapeHtml(text) + "</p>";
+  }
+
+
   function renderHolders(data, live) {
     if (!data || typeof data.total !== "number") return;
     var labelEl = $("holders-label");
@@ -337,6 +514,8 @@
     }
     renderHistory(data.history);
     renderConcentration(data);
+    setShows("holders-shows", holdersShows(data));
+    setShows("concentration-shows", concentrationShows(data));
     renderMethod(data);
   }
 
@@ -429,6 +608,7 @@
       }
       method.innerHTML = html;
     }
+    setShows("snapshot-shows", priceShows(data));
   }
 
   function asInt(value) {
@@ -601,6 +781,15 @@
       .catch(function () {
         refreshLiveMarket(lastMarket);
       });
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+      priceShows: priceShows,
+      holdersShows: holdersShows,
+      concentrationShows: concentrationShows,
+      roundHalfEven: roundHalfEven
+    };
   }
 
   if (typeof document !== "undefined") {

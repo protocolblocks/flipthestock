@@ -837,7 +837,20 @@ def load_existing() -> dict:
         return {}
 
 
-def history_for(today: str, total: int, existing: dict) -> list:
+def _history_chains(value) -> dict | None:
+    """Per-chain counts stored on a history row, if they are whole numbers."""
+    if not isinstance(value, dict) or not value:
+        return None
+    out = {}
+    for key, count in value.items():
+        if not isinstance(key, str) or not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            return None
+        out[key] = count
+    return out
+
+
+def history_for(today: str, total: int, existing: dict, chains: dict | None = None) -> list:
+    """Daily totals, plus each chain's count so weekly chain changes can be read."""
     history = []
     prev = existing.get("history") if isinstance(existing, dict) else None
     if isinstance(prev, list):
@@ -848,8 +861,16 @@ def history_for(today: str, total: int, existing: dict) -> list:
             value = row.get("total")
             if date == today or not isinstance(date, str) or not isinstance(value, int):
                 continue
-            history.append({"date": date, "total": value})
-    history.append({"date": today, "total": total})
+            entry = {"date": date, "total": value}
+            kept = _history_chains(row.get("chains"))
+            if kept:
+                entry["chains"] = kept
+            history.append(entry)
+    entry = {"date": today, "total": total}
+    today_chains = _history_chains(chains)
+    if today_chains:
+        entry["chains"] = today_chains
+    history.append(entry)
     return history[-365:]
 
 
@@ -930,7 +951,12 @@ def main() -> int:
             },
         ],
         "omitted": OMITTED,
-        "history": history_for(now.date().isoformat(), total, existing),
+        "history": history_for(
+            now.date().isoformat(),
+            total,
+            existing,
+            {"ethereum": eth_n, "base": base_n, "solana": sol_n},
+        ),
     }
     try:
         payload["concentration"] = fetch_concentration(payload["updated_at"])

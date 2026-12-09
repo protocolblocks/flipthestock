@@ -46,55 +46,120 @@
   "history": [
     {
       "date": "2026-11-25",
-      "total": 242667
+      "total": 242667,
+      "chains": {
+        "ethereum": 49751,
+        "base": 113831,
+        "solana": 79085
+      }
     },
     {
       "date": "2026-11-26",
-      "total": 242635
+      "total": 242635,
+      "chains": {
+        "ethereum": 49756,
+        "base": 113824,
+        "solana": 79055
+      }
     },
     {
       "date": "2026-11-27",
-      "total": 242635
+      "total": 242635,
+      "chains": {
+        "ethereum": 49774,
+        "base": 113825,
+        "solana": 79036
+      }
     },
     {
       "date": "2026-11-28",
-      "total": 242663
+      "total": 242663,
+      "chains": {
+        "ethereum": 49797,
+        "base": 113825,
+        "solana": 79041
+      }
     },
     {
       "date": "2026-11-29",
-      "total": 242629
+      "total": 242629,
+      "chains": {
+        "ethereum": 49802,
+        "base": 113815,
+        "solana": 79012
+      }
     },
     {
       "date": "2026-11-30",
-      "total": 242653
+      "total": 242653,
+      "chains": {
+        "ethereum": 49824,
+        "base": 113817,
+        "solana": 79012
+      }
     },
     {
       "date": "2026-12-01",
-      "total": 242041
+      "total": 242041,
+      "chains": {
+        "ethereum": 49827,
+        "base": 113807,
+        "solana": 78407
+      }
     },
     {
       "date": "2026-12-02",
-      "total": 241993
+      "total": 241993,
+      "chains": {
+        "ethereum": 49816,
+        "base": 113804,
+        "solana": 78373
+      }
     },
     {
       "date": "2026-12-03",
-      "total": 241985
+      "total": 241985,
+      "chains": {
+        "ethereum": 49826,
+        "base": 113800,
+        "solana": 78359
+      }
     },
     {
       "date": "2026-12-04",
-      "total": 241964
+      "total": 241964,
+      "chains": {
+        "ethereum": 49832,
+        "base": 113803,
+        "solana": 78329
+      }
     },
     {
       "date": "2026-12-07",
-      "total": 241876
+      "total": 241876,
+      "chains": {
+        "ethereum": 49835,
+        "base": 113784,
+        "solana": 78257
+      }
     },
     {
       "date": "2026-12-08",
-      "total": 241879
+      "total": 241879,
+      "chains": {
+        "ethereum": 49827,
+        "base": 113778,
+        "solana": 78274
+      }
     },
     {
       "date": "2026-12-09",
-      "total": 241834
+      "total": 241834,
+      "chains": {
+        "ethereum": 49838,
+        "base": 113770,
+        "solana": 78226
+      }
     }
   ],
   "concentration": {
@@ -126,7 +191,7 @@
       },
       {
         "id": "next90",
-        "label": "Wallets 11\u2013100",
+        "label": "Wallets 11–100",
         "description": "The next 90 largest wallets, not counting the groups below.",
         "pct": 27.434,
         "display_pct": 27.4,

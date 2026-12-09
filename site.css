@@ -2118,3 +2118,30 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .meme-title a { color: inherit; text-decoration: none; }
 .video h2 a:hover,
 .meme-title a:hover { color: var(--claret); }
+
+/* Market Data: "What this shows" readings. The label matches the
+   "Sources and method" notes; the sentence itself is set in ink so it
+   reads as part of the block rather than a footnote. */
+.md-shows {
+  margin-top: 24px;
+  max-width: 72ch;
+}
+.md-shows[hidden] { display: none; }
+.md-shows h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.md-shows p {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.md-shows + .md-note,
+.md-shows + .md-concentration { margin-top: 20px; }
