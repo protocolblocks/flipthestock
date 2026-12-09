@@ -19,6 +19,24 @@
 window.STACKS = {
   articles: [
     {
+      slug: "crypto-needs-an-enemy",
+      kicker: "Community",
+      title: "A crypto investor said crypto needs a rival. Aeons pointed to the stock market",
+      date: "2026-12-09",
+      dek: "Jesse Walden, whose firm Variant funds crypto start-ups, argued that crypto grows by pushing back against powerful institutions, and SPX6900’s backers answered that this is exactly what their token stands for.",
+      image: "articles/images/crypto-needs-an-enemy.jpg",
+      image_alt: "Seen from behind, a crowd of 1970s-style families and office workers stands on a glossy chrome plaza facing a large columned stone building under a blue sky of glowing light rings and stars.",
+      image_width: 1280,
+      image_height: 720,
+      html: [
+        "<p>On Wednesday, 9 December, Murad Mahmudov sent a short reply to one of crypto’s best-known investors: “<a href=\"https://x.com/MustStopMurad/status/2130596809349406856\">look into SPX6900</a>.” It ended a few days of posts about why crypto exists at all. For holders, it put their token’s purpose in front of a new and influential audience.</p>",
+        "<p>The investor is Jesse Walden, founder of Variant, a firm that funds crypto start-ups. He posts as <a href=\"https://x.com/jessewldn\">@jessewldn</a> to about 107,000 followers. On Saturday, he <a href=\"https://x.com/jessewldn/status/2129330740311855127\">wrote</a> that ideas spread more easily when they have “an adversary that nobody likes”. On Sunday, he <a href=\"https://x.com/jessewldn/status/2129656847795732852\">added</a> that “crypto thrives with a populist adversary”: it grows when ordinary people push back against a powerful rival. He named three: governments and big banks, big tech, and next the big artificial intelligence companies.</p>",
+        "<p>On Monday, he went further. Cryptocurrencies, he <a href=\"https://x.com/jessewldn/status/2130080385908281731\">wrote</a>, “were born as an expression of populist frustrations with income inequality and the lack of a say” in how those institutions are run.</p>",
+        "<p>Aeons, as SPX6900 holders call themselves, saw their own story in this. Their rallying cry is to “flip the stock market”: to grow larger than the world’s share markets. On Tuesday, Matt Beck, a fund founder who once worked at the crypto fund manager Grayscale, <a href=\"https://x.com/Matthew_C_Beck/status/2130416762021703895\">quoted</a> Walden’s post: “Still are. Primary use case.” He attached an SPX6900 image. Other holders replied with the slogan. Then Murad, the token’s loudest backer, <a href=\"https://x.com/MustStopMurad/status/2130595359504417124\">replied twice</a>. This site has covered <a href=\"../../articles/murad-doubles-down/\">his recent posts</a>.</p>",
+        "<p>Walden has not answered in public. There is no sign that Variant holds SPX6900 or plans to. Nothing changed on the blockchain. Still, the exchange shows how holders see their token: as a cause with a clear rival, not just a trade. A respected investor had described that idea in his own words. Whether he looks closer is up to him.</p>"
+      ]
+    },
+    {
       slug: "murad-doubles-down",
       kicker: "Community",
       title: "Murad called SPX6900 the “final evolution” of crypto as markets fell",
