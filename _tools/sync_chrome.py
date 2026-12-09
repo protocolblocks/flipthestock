@@ -27,14 +27,15 @@ PAGES = [
     ("events/index.html", "../", "Events", "newsletter-email-events", "events"),
     ("explained/index.html", "../", "Explained", "newsletter-email-explained", "learn"),
     ("market-data/index.html", "../", "Market Data", "newsletter-email-market-data", "market-data"),
-    ("diamond-hands/index.html", "../", None, "newsletter-email-diamond-hands", "diamond-hands"),
+    ("diamond-hands/index.html", "../", "Diamond Hands", "newsletter-email-diamond-hands", "diamond-hands"),
+    ("sources/index.html", "../", None, "newsletter-email-sources", "sources"),
     ("contact/index.html", "../", None, "newsletter-email-contact", "contact"),
     ("thanks/index.html", "../", None, None, None),
     ("404.html", "/", None, None, None),
 ]
 
 NAV = [("Home", ""), ("Articles", "articles/"), ("Market Data", "market-data/"),
-       ("Events", "events/"), ("Videos", "videos/"), ("Memes", "memes/"), ("Explained", "explained/")]
+       ("Diamond Hands", "diamond-hands/"), ("Events", "events/"), ("Videos", "videos/"), ("Memes", "memes/"), ("Explained", "explained/")]
 
 
 def header(p, current, has_form, is_home=False):
@@ -115,9 +116,9 @@ def footer(p, has_form):
     ext = lambda href, text: '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (href, text)
     cols = "\n".join([
         col("Sections", [a(r, "Home"), a(p + "articles/", "Articles"), a(p + "market-data/", "Market Data"),
-                         a(p + "events/", "Events"), a(p + "videos/", "Videos"), a(p + "memes/", "Memes"),
+                         a(p + "diamond-hands/", "Diamond Hands"), a(p + "events/", "Events"), a(p + "videos/", "Videos"), a(p + "memes/", "Memes"),
                          a(p + "explained/", "Explained")]),
-        col("Community", [a(p + "contact/", "Contact"),
+        col("Community", [a(p + "contact/", "Contact"), a(p + "sources/", "Sources and method"),
                            a(nl, "Newsletter"), a(p + "events/", "Gatherings calendar"),
                            a(p + "feed.xml", "RSS")]),
         col("SPX6900", [ext("https://spx6900.com", "Official site: spx6900.com"),

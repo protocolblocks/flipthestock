@@ -171,9 +171,11 @@ class BakeTests(unittest.TestCase):
         self.assertNotIn("Fully diluted value", snap)
         self.assertIn("CoinGecko", snap)
         self.assertIn("As of 26 November 2026 7:50 am MT", snap)
-        self.assertIn("matches the market cap", snap)
+        self.assertNotIn("md-note", snap)
+        self.assertNotIn("Sources and method", snap)
+        self.assertNotIn("matches the market cap", snap)
+        self.assertIn("matches the market cap", " ".join(build.snapshot_method_paragraphs(market_data)))
         self.assertLess(snap.find("snap-price"), snap.find("snap-cap"))
-        self.assertLess(snap.find("md-snapshot-lead"), snap.find("snapshot-method"))
 
     def test_return(self):
         self.assertEqual(build.format_return(8.67325), "▲ 8.7%")
@@ -384,11 +386,11 @@ class ConcentrationTests(unittest.TestCase):
         self.assertNotIn("Top 100 wallets", html)
         self.assertNotIn("Excluded addresses", html)
 
-        method = build.render_holders_method({
+        method = "\n".join(build.holders_method_paragraphs({
             "note": "A short method note.",
             "chains": [{"name": "Ethereum", "source": "Ethplorer", "source_url": "https://ethplorer.io/example"}],
             "concentration": conc,
-        })
+        }))
         self.assertIn("A short method note.", method)
         self.assertIn("Ethereum: ", method)
         self.assertIn("Ethereum concentration:", method)
@@ -549,10 +551,15 @@ class ComparisonBakeTests(unittest.TestCase):
         self.assertIn("num md-change is-down", html)
         self.assertIn("num md-change is-up", html)
         self.assertIn("S&amp;P 500", html)
-        self.assertIn("CoinGecko", html)
-        self.assertIn("DefiLlama", html)
-        self.assertIn("FRED", html)
-        self.assertIn("do not include dividends", html)
+        self.assertNotIn("md-note", html)
+        self.assertNotIn("Sources and method", html)
+        self.assertNotIn("do not include dividends", html)
+        method = " ".join(build.comparison_method_paragraphs(data))
+        self.assertIn("CoinGecko", method)
+        self.assertIn("DefiLlama", method)
+        self.assertIn("FRED", method)
+        self.assertIn("do not include dividends", method)
+        self.assertIn("rebased to 100", method)
         self.assertIn("rebased to 100", html)
         self.assertIn("md-compare-svg", html)
         self.assertIn("md-compare-line is-sp500", html)

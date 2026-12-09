@@ -167,43 +167,57 @@ def render_shows(coins: list[dict]) -> str:
             '          <p>%s %s</p>\n        </div>' % (esc(s1), esc(s2)))
 
 
-def render_note(coins: list[dict]) -> str:
+def method_sections(coins: list[dict] | None = None) -> list[tuple[str, list[str]]]:
+    """Sources-and-method wording for the report: (subheading, paragraphs).
+
+    It is shown on /sources/ (built by build_sources.py), not on the report.
+    """
+    coins = coins or load_coins()
     by = {c["id"]: c for c in coins}
     btc, eth, spx = by["btc"], by["eth"], by["spx"]
     bs, es_, ss = btc["source"], eth["source"], spx["source"]
     chk = "; ".join("%s showed %s on %s" % (link(k["url"], k["name"]), pct1(k["pct"]), short_date(k["date"]))
                     for k in bs.get("checks", []))
-    paras = [
-        "<strong>What is measured.</strong> The share of a coin's supply that has not moved for at least one year. "
-        "Coins that sit still count; coins sent anywhere, even to another wallet owned by the same person, restart the clock. "
-        "A coin that moved is therefore not always a coin that was sold.",
-        "<strong>Bitcoin.</strong> Figure: %s on %s, "
-        "from %s (reuse licensed %s). It counts each unspent bitcoin by its own age on a Bitcoin node. "
-        "A year earlier, on %s, it was %s. Cross-checks: %s. "
-        "The “moved in past month” figure (%s) is the sum of the under-one-day, one-day-to-one-week and one-week-to-one-month age bands from %s."
-        % (pct1(btc["pct"]), short_date(btc["as_of"]), link(bs["url"], bs["name"] + ", Bitcoin"), esc(bs["license"]),
-           short_date(btc["year_ago_date"]), pct1(btc["pct"] - btc["change"]), chk,
-           pct1(btc["moved"]), link(btc["moved_source"]["url"], btc["moved_source"]["name"])),
-        "<strong>Ethereum.</strong> Figure: %s on %s, from %s (reuse licensed %s). A year earlier, on %s, it was %s. "
-        "It follows each address's coins first in, first out, and counts ETH held in ordinary accounts and contracts. "
-        "ETH locked in staking (the deposits that help secure the network) is left out, and so is the staking deposit contract. "
-        "Coins moved between one owner's addresses count as moved, and a large exchange wallet counts as one holder, so this figure can understate how long individual people have held. "
-        "No free, consistent source was found for the share of ETH that moved in the past month, so that cell is a placeholder."
-        % (pct1(eth["pct"]), short_date(eth["as_of"]), link(es_["url"], es_["name"] + ", Ethereum"), esc(es_["license"]),
-           short_date(eth["year_ago_date"]), pct1(eth["pct"] - eth["change"])),
-        "<strong>SPX6900</strong> on Ethereum: about %.0f%% unmoved for a year or more (the 1–2, 2–3 and 3-year-plus bands added up) and about %.0f%% moved in the past month, "
-        "both as of %s. They are read from a Glassnode chart posted on X and are approximate. This is the same snapshot used on %s. "
-        "Glassnode counts each wallet by the average age of its coins, which is a different method from the two above."
-        % (spx["pct"], spx["moved"], short_date(spx["as_of"]), '<a href="../market-data/">Market Data</a>'),
-        "<strong>Placeholders.</strong> Cells marked “Data to come” have no sourced figure yet and show no number. "
-        "SPX6900's change over 12 months needs a dated one-year-ago reading; none is on file. "
-        "Real figures: Bitcoin and Ethereum unmoved share and 12-month change, Bitcoin moved in the past month, and the SPX6900 figures marked approximate.",
-        "<strong>Same-day check.</strong> The SPX6900 reading is dated 3 December. On that day Bitcoin was %s and Ethereum %s on the same sources, so the order is the same."
-        % (pct1(btc["same_day"]), pct1(eth["same_day"])),
-        "This page describes holder behaviour only. It is not a forecast or financial advice. Back to <a href=\"../market-data/\">Market Data</a>.",
+    return [
+        ("What is measured", [
+            "The share of a coin's supply that has not moved for at least one year. "
+            "Coins that sit still count; coins sent anywhere, even to another wallet owned by the same person, restart the clock. "
+            "A coin that moved is therefore not always a coin that was sold.",
+        ]),
+        ("Bitcoin", [
+            "Figure: %s on %s, from %s (reuse licensed %s). It counts each unspent bitcoin by its own age on a Bitcoin node. "
+            "A year earlier, on %s, it was %s. Cross-checks: %s."
+            % (pct1(btc["pct"]), short_date(btc["as_of"]), link(bs["url"], bs["name"] + ", Bitcoin"), esc(bs["license"]),
+               short_date(btc["year_ago_date"]), pct1(btc["pct"] - btc["change"]), chk),
+            "The “moved in past month” figure (%s) is the sum of the under-one-day, one-day-to-one-week and one-week-to-one-month age bands from %s."
+            % (pct1(btc["moved"]), link(btc["moved_source"]["url"], btc["moved_source"]["name"])),
+        ]),
+        ("Ethereum", [
+            "Figure: %s on %s, from %s (reuse licensed %s). A year earlier, on %s, it was %s."
+            % (pct1(eth["pct"]), short_date(eth["as_of"]), link(es_["url"], es_["name"] + ", Ethereum"), esc(es_["license"]),
+               short_date(eth["year_ago_date"]), pct1(eth["pct"] - eth["change"])),
+            "It follows each address's coins first in, first out, and counts ETH held in ordinary accounts and contracts. "
+            "ETH locked in staking (the deposits that help secure the network) is left out, and so is the staking deposit contract. "
+            "Coins moved between one owner's addresses count as moved, and a large exchange wallet counts as one holder, so this figure can understate how long individual people have held.",
+            "No free, consistent source was found for the share of ETH that moved in the past month, so that cell is a placeholder.",
+        ]),
+        ("SPX6900", [
+            "On Ethereum: about %.0f%% unmoved for a year or more (the 1–2, 2–3 and 3-year-plus bands added up) and about %.0f%% moved in the past month, "
+            "both as of %s. They are read from a Glassnode chart posted on X and are approximate. This is the same snapshot used on %s. "
+            "Glassnode counts each wallet by the average age of its coins, which is a different method from the two above."
+            % (spx["pct"], spx["moved"], short_date(spx["as_of"]), '<a href="../market-data/">Market Data</a>'),
+        ]),
+        ("Placeholders", [
+            "Cells marked “Data to come” have no sourced figure yet and show no number. "
+            "SPX6900's change over 12 months needs a dated one-year-ago reading; none is on file. "
+            "Real figures: Bitcoin and Ethereum unmoved share and 12-month change, Bitcoin moved in the past month, and the SPX6900 figures marked approximate.",
+        ]),
+        ("Same-day check", [
+            "The SPX6900 reading is dated %s. On %s Bitcoin was %s and Ethereum %s on the same sources, so the order is the same."
+            % (long_date(spx["as_of"]), short_date(spx["as_of"]), pct1(btc["same_day"]), pct1(eth["same_day"])),
+            "The report describes holder behaviour only. It is not a forecast or financial advice.",
+        ]),
     ]
-    return ('        <div class="md-note" id="dh-method">\n          <h3>Sources and method</h3>\n'
-            + "\n".join("          <p>%s</p>" % p for p in paras) + '\n        </div>')
 
 
 def render_block() -> str:
@@ -215,16 +229,16 @@ def render_block() -> str:
         '      <h1>Diamond Hands Report</h1>\n'
         '      <p class="dek">How much of Bitcoin, Ethereum and SPX6900 has stayed put for a year or more: a monthly look at which holders hold tightest.</p>\n'
         '      </header>\n\n'
-        '      <p class="dh-preview"><span class="dh-badge">Preview</span> A mock-up for review. It is not listed anywhere on the site yet. Cells marked “Data to come” are placeholders, not figures.</p>\n\n'
+        '      <p class="dh-preview">Cells marked “Data to come” have no sourced figure yet.</p>\n\n'
         '      <p class="dh-lede">Bitcoin (BTC), launched in 2009, is the oldest and largest cryptocurrency. Ethereum (ETH) is the second largest, and the network that many other tokens run on. Each is compared here with SPX6900 on one simple measure: how much of the supply has sat untouched for at least a year.</p>\n\n'
         '      <section class="data-block" id="ranking" aria-labelledby="ranking-heading">\n'
         '        <div class="section-head"><h2 id="ranking-heading">Ranked by share unmoved for a year or more</h2></div>\n'
         + render_table(coins) + '\n'
-        + '        <p class="figure-note dh-asof">Figures are dated per row, from %s to %s.</p>\n'
+        + '        <p class="figure-note dh-asof">Figures are dated per row, from %s to %s. SPX6900’s daily figures are on <a href="../market-data/">Market Data</a>.</p>\n'
         % (esc(short_date(dates[0])), esc(short_date(dates[-1])))
         + render_chart(coins) + '\n'
         + render_shows(coins) + '\n'
-        + render_note(coins) + '\n'
+        '      <p class="md-sources-link"><a href="../sources/#diamond-hands">Sources and method</a></p>\n'
         '      </section>')
 
 
@@ -250,6 +264,10 @@ def main(argv: list[str]) -> int:
         print("rewrote", PAGE)
     else:
         print("no change")
+    import build_diamond_hands_card
+    import build_sources
+    build_diamond_hands_card.build()
+    build_sources.build()
     return 0
 
 

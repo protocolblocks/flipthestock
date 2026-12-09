@@ -26,7 +26,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="../site.css?v=48e6659d">
+  <link rel="stylesheet" href="../site.css?v=7df577ce">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -70,6 +70,7 @@
           <a href="../">Home</a>
           <a href="../articles/">Articles</a>
           <a href="../market-data/" aria-current="page">Market Data</a>
+          <a href="../diamond-hands/">Diamond Hands</a>
           <a href="../events/">Events</a>
           <a href="../videos/">Videos</a>
           <a href="../memes/">Memes</a>
@@ -123,11 +124,6 @@
         <div class="md-shows" id="snapshot-shows">
           <h3>What this shows</h3>
           <p>The price fell 1.8% over the past 24 hours.</p>
-        </div>
-        <div class="md-note" id="snapshot-method">
-          <h3>Sources and method</h3>
-          <p>Figures are taken from <a href="https://www.coingecko.com/en/coins/spx6900" target="_blank" rel="noopener noreferrer">CoinGecko</a> and are not live. They are refreshed once a day, and the time above is when the source last updated them.</p>
-          <p>CoinGecko also publishes a fully diluted valuation; it is not shown separately because it matches the market cap, as circulating supply equals total supply.</p>
         </div>
         <!-- /generated:market-snapshot -->
       </section>
@@ -277,15 +273,6 @@
           <p>The 100 largest wallets hold 40.3% of the SPX6900 supply on Ethereum, not counting exchanges, trading pools, bridges and burned tokens.</p>
         </div>
         <!-- /generated:concentration-shows -->
-
-        <div class="md-note" id="holders-method">
-        <!-- generated:holders-method -->
-          <h3>Sources and method</h3>
-          <p>This counts wallets with a non-zero balance, including exchange and contract wallets. Wallets are counted per chain, so someone holding on more than one chain is counted more than once. The total adds the Ethereum token to the bridged copies on Base and Solana. Bridged copies on BNB Chain and Sui are omitted because no reliable free source returned a current figure.</p>
-          <p>Ethereum: <a href="https://ethplorer.io/address/0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c" target="_blank" rel="noopener noreferrer">Ethplorer</a>. Base: <a href="https://www.geckoterminal.com/base/tokens/0x50da645f148798f68ef2d7db7c1cb22a6819bb2c" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>. Solana: <a href="https://www.geckoterminal.com/solana/tokens/J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>. Ethereum concentration: <a href="https://eth.blockscout.com/token/0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C" target="_blank" rel="noopener noreferrer">Blockscout</a>.</p>
-          <p>Shares are of the 1 billion total supply on Ethereum and add up to 100%. Exchanges, trading pools, bridges and burned tokens are shown separately. Labels come from Blockscout; pool addresses are also taken from DexScreener. Solana is omitted because no reliable free source returned a labelled list of top holders.</p>
-        <!-- /generated:holders-method -->
-        </div>
       </section>
 
       <section class="data-block" id="holding" aria-labelledby="holding-heading">
@@ -327,11 +314,6 @@
           <div class="md-shows" id="holding-shows">
             <h3>What this shows</h3>
             <p>About 55% of the SPX6900 supply on Ethereum has stayed in the same wallets for more than a year. About 6% moved in the past month.</p>
-          </div>
-          <div class="md-note" id="holding-method">
-            <h3>Sources and method</h3>
-            <p>Share of the SPX6900 supply on Ethereum, by how long it has stayed unmoved in the same wallets.</p>
-            <p>Snapshot of a Glassnode HODL-waves chart (a chart that groups supply by how long it has gone untouched), read from a post on X. Figures are read from the chart, so they are approximate. Glassnode&#x27;s data API needs a paid key, so this snapshot is updated by hand when a newer chart is published. Supply that last moved between one month and one year ago is not broken down in the figures available, so it is not shown.</p>
           </div>
         </div>
         <!-- /generated:holding-periods -->
@@ -408,13 +390,12 @@
           <h3>What this shows</h3>
           <p>Over the past year, SPX6900 fell while the S&amp;P 500 rose. Since 24 August 2023, both SPX6900 and the S&amp;P 500 have risen.</p>
         </div>
-        <div class="md-note" id="comparison-method">
-          <h3>Sources and method</h3>
-          <p>Price returns are calculated over the same dates for both series, using the last available close on or before the start of each period and the latest shared close. The S&amp;P 500 figures are the price index and do not include dividends. SPX6900 daily prices for the past year come from <a href="https://www.coingecko.com/en/coins/spx6900" target="_blank" rel="noopener noreferrer">CoinGecko</a>; earlier prices, used for the comparison since 24 Aug 2023, come from <a href="https://defillama.com" target="_blank" rel="noopener noreferrer">DefiLlama</a>. S&amp;P 500 daily closes come from the Federal Reserve Bank of St. Louis (<a href="https://fred.stlouisfed.org/series/SP500" target="_blank" rel="noopener noreferrer">FRED</a>). The chart shows the past 12 months with both series rebased to 100 at the start of that window. Figures are not live and are refreshed once a day.</p>
-        </div>
         <!-- /generated:comparison -->
       </section>
 
+      <p class="md-more">Who holds tightest? See the <a href="../diamond-hands/">Diamond Hands Report</a>, which compares how long Bitcoin, Ethereum and SPX6900 holders keep their coins.</p>
+
+      <p class="md-sources-link"><a href="../sources/#market-data">Sources and method</a></p>
     </div>
   </main>
   <!-- chrome:newsletter -->
@@ -449,6 +430,7 @@
             <li><a href="../">Home</a></li>
             <li><a href="../articles/">Articles</a></li>
             <li><a href="../market-data/">Market Data</a></li>
+            <li><a href="../diamond-hands/">Diamond Hands</a></li>
             <li><a href="../events/">Events</a></li>
             <li><a href="../videos/">Videos</a></li>
             <li><a href="../memes/">Memes</a></li>
@@ -459,6 +441,7 @@
           <h2>Community</h2>
           <ul>
             <li><a href="../contact/">Contact</a></li>
+            <li><a href="../sources/">Sources and method</a></li>
             <li><a href="#newsletter">Newsletter</a></li>
             <li><a href="../events/">Gatherings calendar</a></li>
             <li><a href="../feed.xml">RSS</a></li>
@@ -487,7 +470,7 @@
   <!-- /chrome:footer -->
   <script src="../edition.js?v=d1af8f9d"></script>
   <script src="../ticker.js?v=179352f9"></script>
-  <script src="market-data.js?v=59d70f2e"></script>
+  <script src="market-data.js?v=bb5b75f9"></script>
   <script data-goatcounter="https://flipthestock.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>

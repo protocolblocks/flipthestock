@@ -556,15 +556,6 @@ def render_holding(data: dict) -> str:
             '          <p class="figure-note md-hold-story">Context: <a href="%s">%s</a>.</p>\n'
             % (esc(article["href"]), esc(article["title"]))
         )
-    notes = []
-    if source.get("kind"):
-        notes.append(esc(source["kind"]) + ".")
-    if source.get("note"):
-        notes.append(esc(source["note"]))
-    notes.append(
-        "Supply that last moved between one month and one year ago is not broken down in the figures available, so it is not shown."
-    )
-    method = esc(data.get("measure") or "")
     return (
         '        <div class="md-hold" id="holding-periods">\n'
         '          <p class="figure-label" id="holding-label">%s</p>\n'
@@ -581,11 +572,6 @@ def render_holding(data: dict) -> str:
         "          </figure>\n"
         "%s"
         "%s\n"
-        '          <div class="md-note" id="holding-method">\n'
-        "            <h3>Sources and method</h3>\n"
-        "            <p>%s</p>\n"
-        "            <p>%s</p>\n"
-        "          </div>\n"
         "        </div>"
     ) % (
         esc(data.get("title") or "How long SPX6900 has been held"),
@@ -599,16 +585,35 @@ def render_holding(data: dict) -> str:
         credit,
         story,
         shows_html("holding-shows", holding_shows(data), "          "),
-        method,
-        " ".join(notes),
     )
 
 
-def render_holders_method(data: dict) -> str:
-    parts = ['          <h3>Sources and method</h3>']
+def holding_method_paragraphs(data: dict) -> list:
+    """Sources-and-method wording for the holding-periods block (shown on /sources/)."""
+    if not valid_holding(data):
+        return []
+    source = data["source"]
+    notes = []
+    if source.get("kind"):
+        notes.append(esc(source["kind"]) + ".")
+    if source.get("note"):
+        notes.append(esc(source["note"]))
+    notes.append(
+        "Supply that last moved between one month and one year ago is not broken down in the figures available, so it is not shown."
+    )
+    out = []
+    if data.get("measure"):
+        out.append(esc(data["measure"]))
+    out.append(" ".join(notes))
+    return out
+
+
+def holders_method_paragraphs(data: dict) -> list:
+    """Sources-and-method wording for the holders blocks (shown on /sources/)."""
+    parts = []
     note = data.get("note")
     if note:
-        parts.append("          <p>%s</p>" % esc(note))
+        parts.append(esc(note))
     sources = []
     for chain in data.get("chains") or []:
         if not isinstance(chain, dict) or not chain.get("source"):
@@ -622,10 +627,10 @@ def render_holders_method(data: dict) -> str:
             % source_link(conc.get("source"), conc.get("source_url"))
         )
     if sources:
-        parts.append("          <p>%s.</p>" % ". ".join(sources))
+        parts.append("%s." % ". ".join(sources))
     if valid_concentration(conc) and conc.get("note"):
-        parts.append("          <p>%s</p>" % esc(conc.get("note")))
-    return "\n".join(parts)
+        parts.append(esc(conc.get("note")))
+    return parts
 
 
 def fact_row(label: str, value: str, *, css: str = "num", title: str = "", row_id: str = "") -> str:
@@ -712,23 +717,6 @@ def render_market_snapshot(data: dict) -> str:
             )
         )
 
-    method = []
-    method.append(
-        "Figures are taken from %s and are not live. They are refreshed once a day, and the time above is when the source last updated them."
-        % (source or "the source named above")
-    )
-    cap = data.get("market_cap_usd")
-    fdv = data.get("fdv_usd")
-    if (
-        data.get("source") == "CoinGecko"
-        and cap is not None
-        and fdv is not None
-        and not fdv_is_meaningful(cap, fdv)
-    ):
-        method.append(
-            "CoinGecko also publishes a fully diluted valuation; it is not shown separately because it matches the market cap, as circulating supply equals total supply."
-        )
-
     return (
         '        <div class="md-lead md-snapshot-lead">\n'
         '          <div class="md-lead-figure">\n'
@@ -745,21 +733,38 @@ def render_market_snapshot(data: dict) -> str:
         "            </table>\n"
         "          </div>\n"
         "        </div>\n"
-        "%s\n"
-        '        <div class="md-note" id="snapshot-method">\n'
-        "          <h3>Sources and method</h3>\n"
-        "          <p>%s</p>\n"
-        "        </div>"
+        "%s"
         % (
             price_title_attr,
             esc(format_price(data.get("price_usd"))),
             change_html,
             line,
             "\n".join(rows),
-            shows_html("snapshot-shows", price_shows(data), "        "),
-            "</p>\n          <p>".join(method),
+            shows_html("snapshot-shows", price_shows(data), "        ").rstrip("\n"),
         )
     )
+
+
+def snapshot_method_paragraphs(data: dict) -> list:
+    """Sources-and-method wording for the price block (shown on /sources/)."""
+    source = source_link(data.get("source"), data.get("source_url"))
+    method = [
+        "Figures are taken from %s. The page asks the source for a live update when it opens; if that fails, "
+        "it shows the last daily snapshot. The time shown beside the price is when the figures were taken."
+        % (source or "the source named beside the figures")
+    ]
+    cap = data.get("market_cap_usd")
+    fdv = data.get("fdv_usd")
+    if (
+        data.get("source") == "CoinGecko"
+        and cap is not None
+        and fdv is not None
+        and not fdv_is_meaningful(cap, fdv)
+    ):
+        method.append(
+            "CoinGecko also publishes a fully diluted valuation; it is not shown separately because it matches the market cap, as circulating supply equals total supply."
+        )
+    return method
 
 
 
@@ -994,17 +999,6 @@ def render_comparison(data: dict) -> str:
     else:
         chart_html = ""
 
-    method = (
-        "Price returns are calculated over the same dates for both series, using the last available close on or before the start of each period and the latest shared close. "
-        "The S&amp;P 500 figures are the price index and do not include dividends. "
-        "%s "
-        "The chart shows the past 12 months with both series rebased to 100 at the start of that window. "
-        "Figures are not live and are refreshed once a day."
-        % comparison_sources_sentence(data)
-    )
-    # Collapse any doubled spaces if a source sentence is empty-ish.
-    method = " ".join(method.split())
-
     lead_note = as_of
     if data.get("as_of_sp500") and data.get("as_of") and data.get("as_of_sp500") != data.get("as_of"):
         # Should not happen when as_of is the shared close, but keep a fallback.
@@ -1029,18 +1023,26 @@ def render_comparison(data: dict) -> str:
         "          </div>\n"
         "%s"
         "        </div>\n"
-        "%s\n"
-        '        <div class="md-note" id="comparison-method">\n'
-        "          <h3>Sources and method</h3>\n"
-        "          <p>%s</p>\n"
-        "        </div>"
+        "%s"
         % (
             "\n".join(rows),
             chart_html,
-            shows_html("comparison-shows", comparison_shows(data), "        "),
-            method,
+            shows_html("comparison-shows", comparison_shows(data), "        ").rstrip("\n"),
         )
     )
+
+
+def comparison_method_paragraphs(data: dict) -> list:
+    """Sources-and-method wording for the S&P 500 comparison (shown on /sources/)."""
+    method = (
+        "Price returns are calculated over the same dates for both series, using the last available close on or before the start of each period and the latest shared close. "
+        "The S&amp;P 500 figures are the price index and do not include dividends. "
+        "%s "
+        "The chart shows the past 12 months with both series rebased to 100 at the start of that window. "
+        "Figures are not live and are refreshed once a day."
+        % comparison_sources_sentence(data)
+    )
+    return [" ".join(method.split())]
 
 
 
@@ -1311,19 +1313,16 @@ def build() -> None:
         history = render_history([])
         chains = render_holders_chains({})
         concentration = render_holders_concentration({})
-        method = '          <h3>Sources and method</h3>\n          <p>The latest saved counts will appear here once they are recorded.</p>'
     else:
         lead = render_holders_lead(holders)
         history = render_history(holders.get("history"))
         chains = render_holders_chains(holders)
         concentration = render_holders_concentration(holders)
-        method = render_holders_method(holders)
 
     page = replace_block(page, "holders-lead", lead)
     page = replace_block(page, "holders-history", history)
     page = replace_block(page, "holders-chains", chains)
     page = replace_block(page, "holders-concentration", concentration)
-    page = replace_block(page, "holders-method", method)
     page = replace_block(page, "holders-shows", shows_html("holders-shows", holders_shows(holders)))
     page = replace_block(
         page, "concentration-shows", shows_html("concentration-shows", concentration_shows(holders))
@@ -1333,6 +1332,9 @@ def build() -> None:
     page = replace_block(page, "holding-periods", render_holding(holding))
     PAGE.write_text(page)
     print("baked figures into %s" % PAGE.relative_to(ROOT))
+    # The sources and method wording lives on /sources/, built from the same data.
+    import build_sources
+    build_sources.build()
 
 
 def main() -> int:

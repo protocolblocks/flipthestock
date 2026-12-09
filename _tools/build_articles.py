@@ -896,6 +896,8 @@ DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 STATIC_SITEMAP = [
     ("/explained/", "2026-11-25"),
     ("/market-data/", "2026-11-26"),
+    ("/diamond-hands/", "2026-12-09"),
+    ("/sources/", "2026-12-09"),
     ("/contact/", "2026-11-24"),
 ]
 

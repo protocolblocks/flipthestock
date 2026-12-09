@@ -2148,8 +2148,9 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .md-shows + .md-note,
 .md-shows + .md-concentration { margin-top: 20px; }
 
-/* Diamond Hands Report (preview). Reuses the Market Data table, bar and note
-   styles; these rules only add the preview badge and the placeholder tags. */
+/* Diamond Hands Report. Reuses the Market Data table, bar and note styles;
+   these rules add the placeholder tags and the single "Sources and method"
+   link that closes the Market Data and Diamond Hands pages. */
 .dh-preview, .dh-lede { margin: 0 0 20px; max-width: 72ch; }
 .dh-preview {
   color: var(--muted);
@@ -2161,17 +2162,6 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   font-family: var(--serif);
   font-size: 18px;
   line-height: 1.45;
-}
-.dh-badge {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 2px 6px;
-  border: 1px solid var(--ink);
-  color: var(--ink);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .dh-table th.num { white-space: normal; }
 .dh-rank {
@@ -2200,6 +2190,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 }
 .dh-ph .dh-dash { color: var(--muted); }
 .dh-asof { margin-top: 10px; }
+.dh-asof a { color: inherit; text-decoration: underline; }
 .dh-chart { margin-top: 28px; }
 @media (max-width: 640px) {
   .dh-table { font-size: 14px; }
@@ -2211,3 +2202,50 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .dh-table tbody th { font-size: 14px; }
   .dh-table tbody th .md-row-desc { margin-left: 0; font-size: 12px; }
 }
+
+/* A line pointing from Market Data to the Diamond Hands Report, and the one
+   link at the foot of each data page that leads to /sources/. */
+.md-more {
+  margin: 28px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.md-more a, .md-sources-link a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.md-more a:hover, .md-sources-link a:hover { color: var(--claret); }
+.md-sources-link {
+  margin: 24px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* /sources/: every source and method note, by page and block. */
+.src-toc { margin: 0 0 28px; font-family: var(--sans); font-size: 15px; }
+.src-toc ul { margin: 0; padding: 0; list-style: none; }
+.src-toc > ul > li { margin: 0 0 10px; font-weight: 600; }
+.src-toc ul ul { margin-top: 4px; padding-left: 16px; }
+.src-toc ul ul li { margin: 2px 0; font-weight: 400; }
+.src-toc a { color: var(--teal); text-decoration: none; }
+.src-toc a:hover { color: var(--claret); text-decoration: underline; }
+.src-section { scroll-margin-top: 16px; }
+.src-intro { margin: 0 0 16px; }
+.src-block { margin: 0 0 22px; padding-top: 14px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.src-block h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.src-block p { margin: 0 0 10px; max-width: 78ch; font-size: 16px; line-height: 1.5; }
+.src-block a, .src-intro a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.src-block a:hover, .src-intro a:hover { color: var(--claret); }
+.src-block .src-back { margin: 0; font-size: 13px; }
+.src-foot { margin-top: 8px; }

@@ -20,11 +20,27 @@ class PageTests(unittest.TestCase):
     def test_baked_page_is_current(self):
         self.assertEqual(build.bake(self.page), self.page)
 
-    def test_preview_is_unlisted_and_noindex(self):
-        self.assertIn('<meta name="robots" content="noindex">', self.page)
-        self.assertNotIn("diamond-hands", (ROOT / "sitemap.xml").read_text())
-        for other in ("index.html", "market-data/index.html", "articles/index.html", "404.html"):
-            self.assertNotIn("diamond-hands", (ROOT / other).read_text(), other)
+    def test_published_and_linked(self):
+        self.assertNotIn("noindex", self.page)
+        self.assertNotIn("Preview", self.page)
+        self.assertIn("https://www.flipthestock.com/diamond-hands/", (ROOT / "sitemap.xml").read_text())
+        self.assertIn('<link rel="canonical" href="https://www.flipthestock.com/diamond-hands/">', self.page)
+        for other in ("index.html", "market-data/index.html", "articles/index.html", "404.html", "sources/index.html"):
+            text = (ROOT / other).read_text()
+            self.assertRegex(text, r'href="(\.\./|/)?(\.\./)?diamond-hands/"', other)
+        self.assertRegex(self.page, r'<meta property="og:image" content="https://www.flipthestock.com/assets/diamond-hands-card.jpg\?v=[0-9a-f]{8}">')
+        self.assertTrue((ROOT / "assets" / "diamond-hands-card.jpg").is_file())
+
+    def test_carries_one_sources_link_and_no_notes(self):
+        self.assertNotIn("md-note", self.page)
+        self.assertNotIn("Sources and method</h3>", self.page)
+        self.assertEqual(self.page.count('<p class="md-sources-link">'), 1)
+        self.assertIn('href="../sources/#diamond-hands"', self.page)
+
+    def test_method_wording_lives_in_sources(self):
+        sources = (ROOT / "sources" / "index.html").read_text()
+        for title, _ in build.method_sections():
+            self.assertIn(">%s</h3>" % title, sources)
 
     def test_ranked_by_headline_measure(self):
         coins = build.load_coins()

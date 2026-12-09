@@ -182,11 +182,6 @@
     return label;
   }
 
-  function chainSourceLink(chain) {
-    if (!chain || !chain.source) return "";
-    return sourceLink(chain.source, chain.source_url);
-  }
-
   function renderHistory(history) {
     var el = $("holders-history");
     if (!el) return;
@@ -285,24 +280,6 @@
         "</table>" +
       "</div>" +
       '<p class="figure-note">Of the 1 billion total supply on Ethereum.</p>';
-  }
-
-  function renderMethod(data) {
-    var el = $("holders-method");
-    if (!el) return;
-    var sources = (data.chains || []).map(function (chain) {
-      if (!chain.source) return "";
-      return escapeHtml(chain.name || chain.id) + ": " + chainSourceLink(chain);
-    }).filter(Boolean);
-    var conc = data && data.concentration;
-    if (validConcentration(conc) && conc.source) {
-      sources.push("Ethereum concentration: " + sourceLink(conc.source, conc.source_url));
-    }
-    var html = "<h3>Sources and method</h3>";
-    if (data.note) html += "<p>" + escapeHtml(data.note) + "</p>";
-    if (sources.length) html += "<p>" + sources.join(". ") + ".</p>";
-    if (validConcentration(conc) && conc.note) html += "<p>" + escapeHtml(conc.note) + "</p>";
-    el.innerHTML = html;
   }
 
   // "What this shows": same rules and thresholds as _tools/build_market_data.py
@@ -516,7 +493,6 @@
     renderConcentration(data);
     setShows("holders-shows", holdersShows(data));
     setShows("concentration-shows", concentrationShows(data));
-    renderMethod(data);
   }
 
   function factRow(label, value, css, id, title) {
@@ -587,27 +563,6 @@
     var body = $("snapshot-rows");
     if (body) body.innerHTML = rows.join("");
 
-    var method = $("snapshot-method");
-    if (method) {
-      var sourceHtml = source || "the source named above";
-      var html = "<h3>Sources and method</h3>";
-      if (status === "live") {
-        html += "<p>Figures are taken live from " + sourceHtml + ". The time above is when this page last fetched them.</p>";
-      } else if (status === "delayed") {
-        html += "<p>A live update could not be fetched, so the last good figures from " + sourceHtml + " are shown. The time above is when those figures were taken.</p>";
-      } else {
-        html += "<p>Figures are taken from " + sourceHtml + " and are not live. They are refreshed once a day, and the time above is when the source last updated them.</p>";
-      }
-      if (
-        data.source === "CoinGecko" &&
-        typeof data.market_cap_usd === "number" &&
-        typeof data.fdv_usd === "number" &&
-        !fdvMeaningful(data.market_cap_usd, data.fdv_usd)
-      ) {
-        html += "<p>CoinGecko also publishes a fully diluted valuation; it is not shown separately because it matches the market cap, as circulating supply equals total supply.</p>";
-      }
-      method.innerHTML = html;
-    }
     setShows("snapshot-shows", priceShows(data));
   }
 
