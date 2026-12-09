@@ -37,6 +37,15 @@
     return handle;
   }
 
+  // Optional library.js field "nominator": the X handle of the reader who
+  // nominated a picked meme or video. Renders "Reader’s pick · nominated by @handle".
+  function nominatorHtml(item) {
+    var handle = xHandle(item && item.nominator);
+    if (!handle) return "";
+    return '<span class="nominator">Reader’s pick · nominated by ' +
+      '<a href="https://x.com/' + handle + '" target="_blank" rel="noopener noreferrer">@' + esc(handle) + '</a></span>';
+  }
+
   function safeHttpUrl(value) {
     var url = String(value || "");
     var match = url.match(/^https:\/\/([A-Za-z0-9.-]+)(\/[^\s]*)$/);
@@ -1159,6 +1168,7 @@
         var credit = href
           ? '<a class="credit" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(meme.credit || "Source on X") + '</a>'
           : "";
+        credit += nominatorHtml(meme);
         var id = memeAnchor(src);
         var number = (page - 1) * MEME_PAGE_SIZE + index + 1;
         var lead = page === 1 && index === 0;
@@ -1233,6 +1243,7 @@
           var credit = video.credit
             ? '<a class="credit" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer">' + esc(video.credit) + '</a>'
             : "";
+          credit += nominatorHtml(video);
           return '<article class="video' + (lead ? ' video-lead' : '') + '" id="v-' + x.id + '">' +
             videoCopy(video, lead, credit) +
             '<div class="frame frame-x">' + fallback +
@@ -1243,7 +1254,7 @@
         var id = youtubeId(video);
         if (!id) return "";
         return '<article class="video' + (lead ? ' video-lead' : '') + '" id="v-' + id + '">' +
-          videoCopy(video, lead, "") +
+          videoCopy(video, lead, nominatorHtml(video)) +
           youtubePosterHtml(video, lead) +
           '</article>';
       }).join("");

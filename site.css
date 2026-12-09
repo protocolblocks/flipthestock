@@ -528,6 +528,8 @@ a.kicker:hover, .kicker:hover { color: var(--claret); }
 .credit { display: inline-block; margin-top: 6px; }
 a.credit { color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 a.credit:hover { color: var(--teal); }
+.nominator { display: inline-block; margin-top: 6px; margin-left: 12px; font-size: 13px; color: var(--muted); }
+.nominator a { color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 .reel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 20px; margin-top: 28px; }
 .video { padding-top: 16px; border-top: 1px solid var(--ink); scroll-margin-top: 108px; }
@@ -907,6 +909,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .sec-head { padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
 .sec-head .ft-tag { margin-bottom: 4px; }
 .sec-head .dek { color: #5d5753; font-size: 16px; max-width: 72ch; }
+.sec-head .nominate { margin: 8px 0 0; color: #5d5753; font-size: 15px; line-height: 1.4; max-width: 72ch; }
 .kicker { color: var(--claret); font-size: 14px; font-weight: 500; }
 
 .sec-layout {

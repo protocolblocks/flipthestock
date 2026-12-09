@@ -489,6 +489,18 @@ def meme_embed_html(meme: dict) -> str:
     )
 
 
+def nominator_html(item: dict) -> str:
+    """Optional library.js "nominator" field: the X handle of the reader who nominated a pick."""
+    handle = str(item.get("nominator") or "").strip().lstrip("@")
+    if not re.match(r"^[A-Za-z0-9_]{1,15}$", handle) or handle.lower() == "flipthestock":
+        return ""
+    return (
+        '<span class="nominator">Reader’s pick · nominated by '
+        '<a href="https://x.com/%s" target="_blank" rel="noopener noreferrer">@%s</a></span>'
+        % (esc(handle), esc(handle))
+    )
+
+
 def credit_html(kind: str, item: dict) -> str:
     if kind == "video":
         x = x_post(item)
@@ -615,6 +627,11 @@ def page_html(
     chrome_promo = sync_chrome.promo(input_id, promo_tag)
     chrome_footer = sync_chrome.footer(prefix, True)
     credit = credit_html(kind, item)
+    nominator = nominator_html(item)
+    if nominator and credit.startswith('<p class="credit">') and credit.endswith("</p>"):
+        credit = credit[: -len("</p>")] + " " + nominator + "</p>"
+    elif nominator:
+        credit = '<p class="credit">%s</p>' % nominator
     related = related_html(kind, slug, items, slugs, key_fn)
     dek_html = ('          <p class="article-dek">%s</p>\n' % esc(dek)) if dek else ""
 
