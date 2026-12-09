@@ -62,9 +62,9 @@ def load_coins() -> list[dict]:
             rec = {
                 "id": c["id"], "name": c["name"], "symbol": c["symbol"],
                 "as_of": holding["as_of"], "pct": total, "approx": True,
-                "change": None,
+                "change": (None if c.get("year_ago_pct") is None else round(total - c["year_ago_pct"], 1)),
+                "year_ago_date": c.get("year_ago_date"),
                 "moved": holding["recent"]["pct"], "moved_approx": bool(holding["recent"].get("approx")),
-                "same_day": c.get("same_day_dec3_pct"),
                 "source": holding["source"],
             }
         else:
@@ -77,7 +77,7 @@ def load_coins() -> list[dict]:
                 "year_ago_date": c.get("year_ago_date"),
                 "moved": c.get("moved_1m_pct"), "moved_approx": False,
                 "moved_source": c.get("moved_1m_source"),
-                "same_day": c.get("same_day_dec3_pct"),
+                "same_day": c.get("on_spx_date_pct"),
                 "source": c["source"],
             }
         coins.append(rec)
@@ -167,6 +167,32 @@ def render_shows(coins: list[dict]) -> str:
             '          <p>%s %s</p>\n        </div>' % (esc(s1), esc(s2)))
 
 
+def placeholder_paragraphs(coins: list[dict]) -> list[str]:
+    no_change = [c["name"] for c in coins if c["change"] is None]
+    no_moved = [c["name"] for c in coins if c["moved"] is None]
+    if not no_change and not no_moved:
+        return ["Every cell has a sourced figure."]
+    out = ["Cells marked “Data to come” have no sourced figure yet and show no number."]
+    if no_change:
+        out.append("No dated reading from a year earlier is on file for the 12-month change of %s." % ", ".join(no_change))
+    if no_moved:
+        out.append("No free, consistent source was found for the share that moved in the past month for %s." % ", ".join(no_moved))
+    out.append("Figures marked approximate are read from a chart and are not exact.")
+    return [" ".join(out)]
+
+
+def same_day_paragraphs(btc: dict, eth: dict, spx: dict) -> list[str]:
+    out = []
+    if btc.get("same_day") is not None and eth.get("same_day") is not None:
+        same = btc["same_day"] > eth["same_day"] > spx["pct"]
+        out.append(
+            "The SPX6900 reading is dated %s. On that day Bitcoin was %s and Ethereum %s on the same sources, so the %s."
+            % (long_date(spx["as_of"]), pct1(btc["same_day"]), pct1(eth["same_day"]),
+               "order is the same" if same else "order differs from the latest figures"))
+    out.append("The report describes holder behaviour only. It is not a forecast or financial advice.")
+    return out
+
+
 def method_sections(coins: list[dict] | None = None) -> list[tuple[str, list[str]]]:
     """Sources-and-method wording for the report: (subheading, paragraphs).
 
@@ -186,9 +212,10 @@ def method_sections(coins: list[dict] | None = None) -> list[tuple[str, list[str
         ]),
         ("Bitcoin", [
             "Figure: %s on %s, from %s (reuse licensed %s). It counts each unspent bitcoin by its own age on a Bitcoin node. "
-            "A year earlier, on %s, it was %s. Cross-checks: %s."
+            "A year earlier, on %s, it was %s.%s"
             % (pct1(btc["pct"]), short_date(btc["as_of"]), link(bs["url"], bs["name"] + ", Bitcoin"), esc(bs["license"]),
-               short_date(btc["year_ago_date"]), pct1(btc["pct"] - btc["change"]), chk),
+               short_date(btc["year_ago_date"]), pct1(btc["pct"] - btc["change"]),
+               (" Cross-check: %s." % chk) if chk else ""),
             "The “moved in past month” figure (%s) is the sum of the under-one-day, one-day-to-one-week and one-week-to-one-month age bands from %s."
             % (pct1(btc["moved"]), link(btc["moved_source"]["url"], btc["moved_source"]["name"])),
         ]),
@@ -199,24 +226,16 @@ def method_sections(coins: list[dict] | None = None) -> list[tuple[str, list[str
             "It follows each address's coins first in, first out, and counts ETH held in ordinary accounts and contracts. "
             "ETH locked in staking (the deposits that help secure the network) is left out, and so is the staking deposit contract. "
             "Coins moved between one owner's addresses count as moved, and a large exchange wallet counts as one holder, so this figure can understate how long individual people have held.",
-            "No free, consistent source was found for the share of ETH that moved in the past month, so that cell is a placeholder.",
-        ]),
+        ] + (["No free, consistent source was found for the share of ETH that moved in the past month, so that cell is a placeholder."]
+             if eth["moved"] is None else [])),
         ("SPX6900", [
             "On Ethereum: about %.0f%% unmoved for a year or more (the 1–2, 2–3 and 3-year-plus bands added up) and about %.0f%% moved in the past month, "
             "both as of %s. They are read from a Glassnode chart posted on X and are approximate. This is the same snapshot used on %s. "
             "Glassnode counts each wallet by the average age of its coins, which is a different method from the two above."
             % (spx["pct"], spx["moved"], short_date(spx["as_of"]), '<a href="../market-data/">Market Data</a>'),
         ]),
-        ("Placeholders", [
-            "Cells marked “Data to come” have no sourced figure yet and show no number. "
-            "SPX6900's change over 12 months needs a dated one-year-ago reading; none is on file. "
-            "Real figures: Bitcoin and Ethereum unmoved share and 12-month change, Bitcoin moved in the past month, and the SPX6900 figures marked approximate.",
-        ]),
-        ("Same-day check", [
-            "The SPX6900 reading is dated %s. On %s Bitcoin was %s and Ethereum %s on the same sources, so the order is the same."
-            % (long_date(spx["as_of"]), short_date(spx["as_of"]), pct1(btc["same_day"]), pct1(eth["same_day"])),
-            "The report describes holder behaviour only. It is not a forecast or financial advice.",
-        ]),
+        ("Placeholders", placeholder_paragraphs(coins)),
+        ("Same-day check", same_day_paragraphs(btc, eth, spx)),
     ]
 
 

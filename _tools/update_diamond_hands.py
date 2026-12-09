@@ -10,6 +10,10 @@ Both series come from CryptoKeyhole's free, keyless API (CC BY 4.0, credit
 and link required). Each day's value is final; the newest day can be
 "partial", so we use the latest day marked final. SPX6900 is not fetched here:
 its figure lives in data/holding-periods.json and is updated by hand.
+After a new SPX6900 reading, run this script again so the BTC and ETH
+"on the SPX6900 date" check matches the new date. Optional manual fields on the
+spx coin in data/diamond-hands.json: year_ago_date and year_ago_pct (a dated
+reading from a year earlier) turn its "change in 12 months" cell into a figure.
 """
 from __future__ import annotations
 
@@ -21,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "diamond-hands.json"
+HOLDING = ROOT / "data" / "holding-periods.json"
 API = "https://cryptokeyhole.com/api/v1/series?metric=%s&interval=24h&start=%d&limit=20000"
 UA = "FlipTheStock/1.0 (+https://www.flipthestock.com/; diamond hands report)"
 EXPLORE21 = "https://data.explore21.com/v1/metrics/bitcoin-hodl-waves"  # CC BY 4.0
@@ -42,13 +47,28 @@ def fetch_series(metric: str, days: int = 400) -> dict[str, float]:
     return out
 
 
-def bitcoin_moved_past_month() -> tuple[str, float]:
-    """Share of bitcoin that moved in the past month, from Explore21's age bands."""
+YEAR_BANDS = ("age_1y_2y_pct", "age_2y_3y_pct", "age_3y_5y_pct", "age_5y_7y_pct", "age_7y_10y_pct", "age_gt_10y_pct")
+
+
+def explore21_rows() -> list[dict]:
     req = urllib.request.Request(EXPLORE21, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as resp:
-        rows = json.load(resp)["data"]
+        return json.load(resp)["data"]
+
+
+def bitcoin_moved_past_month(rows: list[dict]) -> tuple[str, float]:
+    """Share of bitcoin that moved in the past month, from Explore21's age bands."""
     last = rows[-1]
     return last["date"], round(sum(last[b] for b in MONTH_BANDS), 1)
+
+
+def bitcoin_cross_check(rows: list[dict], day: str) -> list[dict]:
+    """Explore21's own 1-year-plus figure for the same date, as an independent check."""
+    for row in rows:
+        if row["date"] == day:
+            return [{"name": "Explore21", "url": "https://charts.explore21.com/bitcoin-hodl-waves",
+                     "pct": round(sum(row[b] for b in YEAR_BANDS), 1), "date": day}]
+    return []
 
 
 def year_before(day: str) -> str:
@@ -75,8 +95,15 @@ def refresh(data: dict) -> dict:
         coin["unmoved_1y_pct"] = round(series[latest], 3)
         coin["year_ago_date"] = ago
         coin["year_ago_pct"] = round(series[ago], 3)
+        # The same measure on the date of the SPX6900 reading, so the report can
+        # check that the ranking holds on a like-for-like day.
+        spx_date = json.loads(HOLDING.read_text())["as_of"]
+        data["on_spx_date"] = spx_date
+        coin["on_spx_date_pct"] = round(series[spx_date], 3) if spx_date in series else None
         if coin["id"] == "btc":
-            day, moved = bitcoin_moved_past_month()
+            rows = explore21_rows()
+            coin["source"]["checks"] = bitcoin_cross_check(rows, latest)
+            day, moved = bitcoin_moved_past_month(rows)
             coin["moved_1m_pct"] = moved
             coin["moved_1m_date"] = day
             coin["moved_1m_source"] = {"name": "Explore21", "url": "https://charts.explore21.com/bitcoin-hodl-waves"}

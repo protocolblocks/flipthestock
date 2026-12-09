@@ -12,18 +12,25 @@
       "year_ago_pct": 58.586,
       "moved_1m_pct": 13.0,
       "moved_1m_date": "2026-12-08",
-      "moved_1m_source": {"name": "Explore21", "url": "https://charts.explore21.com/bitcoin-hodl-waves"},
-      "same_day_dec3_pct": 67.970,
+      "moved_1m_source": {
+        "name": "Explore21",
+        "url": "https://charts.explore21.com/bitcoin-hodl-waves"
+      },
       "source": {
         "name": "CryptoKeyhole",
         "license": "CC BY 4.0",
         "url": "https://cryptokeyhole.com/charts/btc/?metric=ckh.UtxoAgeOver1Y",
         "api": "https://cryptokeyhole.com/api/v1/series?metric=ckh.UtxoAgeOver1Y&interval=24h",
         "checks": [
-          {"name": "Explore21", "url": "https://charts.explore21.com/bitcoin-hodl-waves", "pct": 65.7, "date": "2026-12-08"},
-          {"name": "CoinGlass (Glassnode data)", "url": "https://www.coinglass.com/pro/onchain/bitcoin-coins-unmoved-1-year-plus", "pct": 65.71, "date": "2026-12-08"}
+          {
+            "name": "Explore21",
+            "url": "https://charts.explore21.com/bitcoin-hodl-waves",
+            "pct": 65.7,
+            "date": "2026-12-08"
+          }
         ]
-      }
+      },
+      "on_spx_date_pct": 67.97
     },
     {
       "id": "eth",
@@ -34,14 +41,14 @@
       "year_ago_date": "2025-12-08",
       "year_ago_pct": 49.154,
       "moved_1m_pct": null,
-      "same_day_dec3_pct": 61.510,
       "source": {
         "name": "CryptoKeyhole",
         "license": "CC BY 4.0",
         "url": "https://cryptokeyhole.com/charts/eth/?metric=eth.SupplyLastActiveOver1YPercent",
         "api": "https://cryptokeyhole.com/api/v1/series?metric=eth.SupplyLastActiveOver1YPercent&interval=24h",
         "checks": []
-      }
+      },
+      "on_spx_date_pct": 61.51
     },
     {
       "id": "spx",
@@ -49,7 +56,8 @@
       "symbol": "SPX",
       "from_holding_periods": true,
       "year_ago_pct": null,
-      "same_day_dec3_pct": null
+      "year_ago_date": null
     }
-  ]
+  ],
+  "on_spx_date": "2026-12-03"
 }

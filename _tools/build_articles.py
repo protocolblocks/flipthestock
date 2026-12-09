@@ -940,6 +940,20 @@ def sitemap_url(path: str, lastmod: str) -> str:
     )
 
 
+def data_pages_date() -> str:
+    """Newest figure date behind the Diamond Hands Report, for its sitemap lastmod."""
+    dates = []
+    for name in ("diamond-hands.json", "holding-periods.json"):
+        try:
+            data = json.loads((ROOT / "data" / name).read_text())
+        except (OSError, ValueError):
+            continue
+        dates.append(iso_date(data.get("as_of")))
+        for coin in data.get("coins", []) if isinstance(data.get("coins"), list) else []:
+            dates.append(iso_date(coin.get("as_of")))
+    return newest_date(dates)
+
+
 def update_sitemap(articles: list, stacks: dict) -> bool:
     previous = existing_lastmods()
     memes = stacks.get("memes") or []
@@ -982,8 +996,10 @@ def update_sitemap(articles: list, stacks: dict) -> bool:
     # Event dates are occurrence times, not page-edit dates, so keep the
     # existing lastmod unless the sitemap was missing this URL.
     lines.append(sitemap_url("/events/", lastmod_for("/events/", "", previous, "2026-11-24")))
+    data_date = data_pages_date()
     for path, fallback in STATIC_SITEMAP:
-        lines.append(sitemap_url(path, lastmod_for(path, "", previous, fallback)))
+        derived = data_date if path in ("/diamond-hands/", "/sources/") else ""
+        lines.append(sitemap_url(path, lastmod_for(path, derived, previous, fallback)))
     lines.append(sitemap_url("/feed.xml", lastmod_for("/feed.xml", newest_article, previous, newest_article)))
     lines.append("</urlset>\n")
     return write_if_changed(ROOT / "sitemap.xml", "".join(lines))
