@@ -2009,7 +2009,37 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .logo { font-size: 36px; letter-spacing: 0; white-space: nowrap; flex-shrink: 0; }
   .brand-cta { position: static; transform: none; }
   .nav-links { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 8px; scrollbar-width: none; }
-  .nav-links a { padding: 11px 0 9px; white-space: nowrap; font-size: 10px; letter-spacing: 0; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    white-space: nowrap;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  /* Phones: the section nav is one row that scrolls sideways. Soft fades on
+     the edges show there is more to swipe to; edition.js adds the classes
+     only on the side that still hides links, and scrolls the current section
+     into view on load. */
+  .nav-bar { position: relative; }
+  .nav-bar::before,
+  .nav-bar::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    bottom: 0;
+    width: 44px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 1;
+  }
+  .nav-bar::before { left: 0; background: linear-gradient(to right, var(--paper) 20%, rgba(255, 241, 229, 0)); }
+  .nav-bar::after { right: 0; background: linear-gradient(to left, var(--paper) 20%, rgba(255, 241, 229, 0)); }
+  .nav-bar.nav-more-left::before { opacity: 1; }
+  .nav-bar.nav-more-right::after { opacity: 1; }
   .page h1, .sec-head h1, .learn-lead h1 { font-size: 24px; }
   .rail { display: block; }
   .sec-lead { padding: 18px 16px; margin-left: -14px; margin-right: -14px; }
@@ -2106,6 +2136,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 @media (prefers-reduced-motion: reduce) {
 
   html { scroll-behavior: auto; }
+  .nav-bar::before, .nav-bar::after { transition: none; }
 }
 
 
