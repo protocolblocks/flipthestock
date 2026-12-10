@@ -213,6 +213,7 @@
   function eventWhenHtml(event) {
     var start = parseStamp(event && event.start);
     if (isNaN(start)) return "";
+    if (event.when_label) return '<p class="when">' + esc(event.when_label) + '</p>';
     var date = new Date(start);
     var local = formatLocalWhen(date);
     var hints = zoneHints(date);

@@ -19,6 +19,24 @@
 window.STACKS = {
   articles: [
     {
+      "slug": "barcelona-in-may",
+      "kicker": "Event",
+      "title": "Aeons are planning a second European conference, in Barcelona next May",
+      "date": "2026-12-10",
+      "dek": "SPX6900 holders plan to meet in Barcelona on 8 May 2027, a year after their first European conference in Amsterdam, but the venue and tickets are not yet set.",
+      "image": "articles/images/barcelona-in-may.jpg",
+      "image_alt": "Travellers with suitcases, seen from behind, walk along a sunny seaside promenade lined with palm trees toward a chrome conference hall, under a blue sky with light rings and a passing airplane.",
+      "image_width": 1280,
+      "image_height": 720,
+      "html": [
+        "<p>On Thursday, 10 December, a holder asked Aeons, as SPX6900 holders call themselves, to start building excitement for their next big gathering. It is a second European SPX6900 conference, planned for Barcelona on Saturday, 8 May 2027. For holders in Europe, it is the clearest date yet to meet in person next year.</p>",
+        "<p>The call came from <a href=\"https://x.com/MogSupporter/status/2130970658020466798\">@MogSupporter</a>, who posted a short video and wrote: “Time to build the hype!” The plan itself is a few weeks old. On 27 November, <a href=\"https://x.com/aeon1414/status/2126318661891682628\">@aeon1414</a>, whose X profile carries the name of the Amsterdam conference, wrote that work on the next European conference had begun. “Not everything is sorted yet,” the post said. It asked who would come, to help choose the size of the venue.</p>",
+        "<p>The first European conference took place in Amsterdam on 9 May 2026. It was held in the city’s former stock exchange building. Since then, holders have been posting “See you in Barcelona 2027” under their memories of that day. Details are on this site’s <a href=\"../../events/\">Gatherings page</a>.</p>",
+        "<p>Early interest is real but mixed. In a <a href=\"https://x.com/aeon1414/status/2126318926875258970\">poll</a> that came with the plan, 29 people said they were in, 31 said maybe and 64 said they could not come. Some are already planning trips. <a href=\"https://x.com/xOllywood35/status/2126430239031017779\">@xOllywood35</a> said he will fly in from Prague and bring a friend. @aeon1414 <a href=\"https://x.com/aeon1414/status/2128251394557878670\">replied</a> that they “should hit at least 333 aeons this time”.</p>",
+        "<p>The timing fits a message from Murad Mahmudov, an investor and SPX6900’s best-known backer. On Wednesday, he <a href=\"https://x.com/MustStopMurad/status/2130718923242844559\">wrote</a> that “Community is KING.” Much is still unknown. No venue, ticket price or schedule has been announced. @aeon1414 promised more details “in the coming weeks”. Until then, Barcelona is a date on the calendar, and a reason for Aeons across Europe to meet.</p>"
+      ]
+    },
+    {
       slug: "crypto-needs-an-enemy",
       kicker: "Community",
       title: "A crypto investor said crypto needs a rival. Aeons pointed to the stock market",
@@ -910,6 +928,24 @@ window.STACKS = {
       inferred: false,
       standing: false,
       note: "The first European conference, 9:30 a.m. to 6 p.m. local time, at the former Amsterdam Stock Exchange."
+    },
+    {
+      "id": "barcelona-2027-05-08",
+      "type": "in-person",
+      "title": "SPX6900 European Conference, Barcelona",
+      "host": "Community",
+      "start": "2027-05-08T10:00:00Z",
+      "end": null,
+      "timezone": "Europe/Madrid",
+      "location": "Barcelona, Spain (venue to be announced)",
+      "url": null,
+      "source": "https://x.com/aeon1414/status/2126318661891682628",
+      "recurring": null,
+      "inferred": false,
+      "standing": false,
+      "article": "barcelona-in-may",
+      "when_label": "Saturday, 8 May 2027 · Times to be announced",
+      "note": "The second European conference, announced by @aeon1414. Venue, times and tickets not yet announced."
     }
   ]
 };

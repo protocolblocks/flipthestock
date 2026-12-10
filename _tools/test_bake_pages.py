@@ -401,7 +401,7 @@ class TopicPagesAndArticleFoot(unittest.TestCase):
 class EventExpiry(unittest.TestCase):
 
     def test_past_events_leave_upcoming(self):
-        later = render("2027-01-01T00:00:00Z")["events/index.html"]["stack"]
+        later = render("2030-01-01T00:00:00Z")["events/index.html"]["stack"]
         self.assertIn("Nothing dated is on the calendar just now", later)
         now = render("2026-11-26T12:00:00Z")["events/index.html"]["stack"]
         self.assertIn("Art Basel Miami", now)
