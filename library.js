@@ -364,6 +364,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-10-look-into-spx6900.jpg",
+      date: "2026-12-10",
+      width: 1280,
+      height: 427,
+      alt: "A red and black banner headlined “Flip the Stock Market” over a close-up of an eye. Below it: a red-tinted portrait of a woman framed by the words “Persist” and “Forever”, a square target marked “69T”, the lines “Open your eyes”, “The system is broken” and “Join the movement”, the words “Look into SPX6900”, and the SPX6900 logo.",
+      caption: "A recruitment poster in three steps, with a 69 trillion target in the middle.",
+      credit: "Post on X · @MustStopMurad",
+      href: "https://x.com/MustStopMurad/status/2130758279760658648"
+    },
+    {
       src: "wall/2026-12-09-growth.jpg",
       date: "2026-12-09",
       width: 1280,
