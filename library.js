@@ -564,6 +564,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/_czarcan_/status/2130825557885784559",
+      poster: "videos/posters/2026-12-09-quantum-fears-and-a-megaphone.jpg",
+      date: "2026-12-10",
+      width: 1200,
+      height: 720,
+      title: "Quantum fears, then a megaphone",
+      note: "_czarcan_, 9 December 2026. About a minute. A glitch-styled edit that sets news clips on Bitcoin and quantum-computing fears against dancing Aeons, Warren Buffett and the SPX6900 coin, and ends with Murad shouting “It’s going to 69 trillion” through a megaphone.",
+      credit: "Post on X · @_czarcan_"
+    },
+    {
       x: "https://x.com/MustStopMurad/status/2130395194805657938",
       poster: "videos/posters/2026-12-08-an-spx6900-billboard-truck-by-day.jpg",
       date: "2026-12-09",
