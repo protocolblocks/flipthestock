@@ -25,7 +25,7 @@ window.STACKS = {
       "date": "2026-12-10",
       "dek": "SPX6900 holders plan to meet in Barcelona on 8 May 2027, a year after their first European conference in Amsterdam, but the venue and tickets are not yet set.",
       "image": "articles/images/barcelona-in-may.jpg",
-      "image_alt": "Travellers with suitcases, seen from behind, walk along a sunny seaside promenade lined with palm trees toward a chrome conference hall, under a blue sky with light rings and a passing airplane.",
+      "image_alt": "A boarding pass and a passport on a mosaic caf\u00e9 table in Barcelona, with steam from an espresso rising into a small paper aeroplane, the sea and Park G\u00fcell behind.",
       "image_width": 1280,
       "image_height": 720,
       "html": [
