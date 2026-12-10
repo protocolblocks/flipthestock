@@ -285,12 +285,18 @@
     if (event.standing || isNaN(parseStamp(event.start))) return "";
     var google = googleCalendarUrl(event);
     var title = esc(event.title || "Gathering");
+    function fileLink(app) {
+      return '<a class="cal-link" href="/events/ics/' + id + '.ics" download="' + id + '.ics" type="text/calendar" ' +
+        'aria-label="Download ' + title + ' for ' + app + '">' + app + '</a>';
+    }
+    var sep = '<span class="event-sep" aria-hidden="true"> · </span>';
     return '<p class="event-cal"><span class="event-cal-label">Add to calendar:</span> ' +
-      '<a class="cal-link" href="/events/ics/' + id + '.ics" download="' + id + '.ics" type="text/calendar" ' +
-      'aria-label="Download ' + title + ' as an .ics calendar file">.ics file</a>' +
-      '<span class="event-sep" aria-hidden="true"> · </span>' +
+      '<span class="event-cal-links">' +
+      fileLink("Apple Calendar") + sep +
       '<a class="cal-link" href="' + esc(google) + '" target="_blank" rel="noopener noreferrer" ' +
-      'aria-label="Add ' + title + ' to Google Calendar (opens in a new tab)">Google Calendar</a></p>';
+      'aria-label="Add ' + title + ' to Google Calendar (opens in a new tab)">Google Calendar</a>' + sep +
+      fileLink("Outlook") +
+      '</span></p>';
   }
 
   function eventItemHtml(event, opts) {

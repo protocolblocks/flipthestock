@@ -2319,7 +2319,10 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   overflow-wrap: anywhere;
   user-select: all;
 }
+/* On phones the three links sit together on their own line under the label. */
+.event-cal-links { white-space: nowrap; }
 @media (max-width: 640px) {
   .event-cal .cal-link, .cal-subscribe .text-link { min-height: 44px; }
   .event-cal { margin-top: 0; }
+  .event-cal-label, .event-cal-links { display: block; }
 }

@@ -175,12 +175,12 @@ class CalendarPageLinks(unittest.TestCase):
 
     def google_links(self) -> dict[str, dict]:
         out = {}
-        for m in re.finditer(
-            r'href="/events/ics/([a-z0-9-]+)\.ics".*?href="(https://calendar\.google\.com/calendar/render\?[^"]+)"',
-            self.page,
-            re.S,
-        ):
-            out[m.group(1)] = parse_qs(urlparse(html.unescape(m.group(2))).query)
+        # Each gathering's "Add to calendar" paragraph holds its .ics links and its Google link.
+        for block in re.findall(r'<p class="event-cal">(.*?)</p>', self.page, re.S):
+            ids = set(re.findall(r'href="/events/ics/([a-z0-9-]+)\.ics"', block))
+            g = re.search(r'href="(https://calendar\.google\.com/calendar/render\?[^"]+)"', block)
+            if len(ids) == 1 and g:
+                out[ids.pop()] = parse_qs(urlparse(html.unescape(g.group(1))).query)
         return out
 
     def listed_ids(self) -> set[str]:
@@ -218,6 +218,38 @@ class CalendarPageLinks(unittest.TestCase):
             end = value(end_line) if end_line else start
             self.assertEqual(dates, "%s/%s" % (start, end), e["id"])
             self.assertEqual(links[e["id"]]["action"], ["TEMPLATE"])
+
+    def test_new_labels_and_no_visible_ics_wording(self):
+        blocks = re.findall(r'<p class="event-cal">(.*?)</p>', self.page, re.S)
+        self.assertTrue(blocks)
+        for block in blocks:
+            text = re.sub(r"<[^>]+>", "", block)
+            self.assertEqual(
+                re.sub(r"\s+", " ", html.unescape(text)).strip(),
+                "Add to calendar: Apple Calendar · Google Calendar · Outlook",
+            )
+            links = re.findall(r'<a class="cal-link" href="([^"]+)"([^>]*)>([^<]+)</a>', block)
+            self.assertEqual([l[2] for l in links], ["Apple Calendar", "Google Calendar", "Outlook"])
+            self.assertEqual(links[0][0], links[2][0])
+            self.assertTrue(links[0][0].startswith("/events/ics/"))
+            self.assertTrue(links[1][0].startswith("https://calendar.google.com/calendar/render?"))
+            for _href, attrs, label in links:
+                m = re.search(r'aria-label="([^"]+)"', attrs)
+                self.assertIsNotNone(m, label)
+                self.assertIn(label, html.unescape(m.group(1)))
+        sub = re.search(r'<p class="cal-subscribe">(.*?)</p>', self.page, re.S).group(1)
+        self.assertIn(">Subscribe in Apple Calendar or Outlook</a>", sub)
+        self.assertIn(">Copy link for Google Calendar</a>", sub)
+        # Nothing a reader sees anywhere on the site says ".ics".
+        for path in ROOT.rglob("*.html"):
+            if "_tools" in path.parts or ".github" in path.parts:
+                continue
+            text = path.read_text()
+            text = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", "", text)
+            for m in re.finditer(r">([^<>]*)<", text):
+                self.assertNotIn(".ics", m.group(1), str(path))
+            for m in re.finditer(r'(?:aria-label|title|alt)="([^"]*)"', text):
+                self.assertNotIn(".ics", m.group(1), str(path))
 
     def test_subscribe_line_and_footer(self):
         self.assertIn('href="webcal://www.flipthestock.com/events/calendar.ics"', self.page)
