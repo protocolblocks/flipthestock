@@ -119,7 +119,7 @@ def footer(p, has_form):
                          a(p + "diamond-hands/", "Diamond Hands"), a(p + "events/", "Events"), a(p + "videos/", "Videos"), a(p + "memes/", "Memes"),
                          a(p + "explained/", "Explained")]),
         col("Community", [a(p + "contact/", "Contact"), a(p + "sources/", "Sources and method"),
-                           a(nl, "Newsletter"), a(p + "events/", "Gatherings calendar"),
+                           a(nl, "Newsletter"), a(p + "events/calendar.ics", "Gatherings calendar"),
                            a(p + "feed.xml", "RSS")]),
         col("SPX6900", [ext("https://spx6900.com", "Official site: spx6900.com"),
                         a(p + "explained/#addresses", "Contract addresses"),

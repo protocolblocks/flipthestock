@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flip the Stock//Gatherings calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SPX6900 European Conference\, Barcelona
+X-WR-CALDESC:X Spaces and in-person meetups for the SPX6900 community\, fro
+ m Flip the Stock.
+BEGIN:VEVENT
+UID:barcelona-2027-05-08@flipthestock.com
+DTSTAMP:20270508T100000Z
+DTSTART;VALUE=DATE:20270508
+DTEND;VALUE=DATE:20270509
+SUMMARY:SPX6900 European Conference\, Barcelona
+LOCATION:Barcelona\, Spain (venue to be announced)
+DESCRIPTION:The second European conference\, announced by @aeon1414. Venue\
+ , times and tickets not yet announced.\nSaturday\, 8 May 2027 · Times to 
+ be announced.\nHosted by Community\nAnnounced here: https://x.com/aeon1414
+ /status/2126318661891682628\nRead the story: https://www.flipthestock.com/
+ articles/barcelona-in-may/\nAll gatherings: https://www.flipthestock.com/e
+ vents/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+END:VCALENDAR

@@ -2280,3 +2280,46 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 .src-block a:hover, .src-intro a:hover { color: var(--claret); }
 .src-block .src-back { margin: 0; font-size: 13px; }
 .src-foot { margin-top: 8px; }
+
+/* Gatherings calendar: "Add to calendar" under each gathering on /events/, and
+   the subscribe line under the page heading. Understated text links, like
+   ft.com. The .ics files come from _tools/calendar_feed.py. */
+.event-cal {
+  margin: 6px 0 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.event-cal-label { color: var(--muted); }
+.event-cal .cal-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.event-cal .cal-link:hover { color: var(--claret); }
+.sec-head .cal-subscribe {
+  margin: 10px 0 0;
+  color: #5d5753;
+  font-size: 15px;
+  line-height: 1.45;
+  max-width: 72ch;
+}
+.cal-subscribe .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.cal-url {
+  font-family: var(--sans);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 640px) {
+  .event-cal .cal-link, .cal-subscribe .text-link { min-height: 44px; }
+  .event-cal { margin-top: 0; }
+}

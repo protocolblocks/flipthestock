@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flip the Stock//Gatherings calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SPX6900 Central Park meetup
+X-WR-CALDESC:X Spaces and in-person meetups for the SPX6900 community\, fro
+ m Flip the Stock.
+BEGIN:VEVENT
+UID:nyc-central-park-2026-11-07@flipthestock.com
+DTSTAMP:20261107T230000Z
+DTSTART:20261107T170000Z
+DTEND:20261107T230000Z
+SUMMARY:SPX6900 Central Park meetup
+LOCATION:Grand Army Plaza\, southeast corner of Central Park\, New York
+DESCRIPTION:Announced by @MustStopMurad as the first major New York meetup.
+ \nHosted by @Cryptic_Mang\nAnnounced here: https://x.com/MustStopMurad/sta
+ tus/2118060917544133035\nAll gatherings: https://www.flipthestock.com/even
+ ts/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+END:VCALENDAR

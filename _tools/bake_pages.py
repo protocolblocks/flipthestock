@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RENDER = Path(__file__).resolve().parent / "bake_render.js"
 import media_pages  # noqa: E402
+import calendar_feed  # noqa: E402
 
 # Page -> ids of the elements that get a baked block. The renderer calls for
 # each one live in bake_render.js and in the page's inline script.
@@ -147,6 +148,8 @@ def bake(check: bool = False) -> list[str]:
             if not check:
                 path.write_text(new)
     changed.extend(media_pages.publish(stacks=stacks, check=check))
+    # Gatherings calendar feed and per-gathering .ics files (events/calendar.ics, events/ics/).
+    changed.extend(calendar_feed.publish(stacks=stacks, check=check))
     return changed
 
 

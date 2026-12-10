@@ -1,0 +1,171 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flip the Stock//Gatherings calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Flip the Stock gatherings
+X-WR-CALDESC:X Spaces and in-person meetups for the SPX6900 community\, fro
+ m Flip the Stock.
+BEGIN:VEVENT
+UID:amsterdam-2026-05-09@flipthestock.com
+DTSTAMP:20260509T160000Z
+DTSTART:20260509T073000Z
+DTEND:20260509T160000Z
+SUMMARY:SPX6900 Amsterdam Conference
+LOCATION:Meet Berlage\, 9 Oudebrugsteeg\, 1012 JN Amsterdam
+DESCRIPTION:The first European conference\, 9:30 a.m. to 6 p.m. local time\
+ , at the former Amsterdam Stock Exchange.\nHosted by Community\nTickets or
+  details: https://my.weezevent.com/spx6900-conference-amsterdam\nAll gathe
+ rings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:carolinaeon-2026-06-27@flipthestock.com
+DTSTAMP:20260627T220000Z
+DTSTART:20260627T160000Z
+DTEND:20260627T220000Z
+SUMMARY:CarolinAeon Conference
+LOCATION:Greenville\, South Carolina
+DESCRIPTION:A free community conference\, 12–6 p.m. Eastern\, with a publ
+ ic livestream.\nHosted by Community\nTickets or details: https://www.youtu
+ be.com/watch?v=KKo8VcBH82Y\nAnnounced here: https://x.com/spx6900/status/2
+ 070867731029651951\nAll gatherings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:nyc-central-park-2026-11-07@flipthestock.com
+DTSTAMP:20261107T230000Z
+DTSTART:20261107T170000Z
+DTEND:20261107T230000Z
+SUMMARY:SPX6900 Central Park meetup
+LOCATION:Grand Army Plaza\, southeast corner of Central Park\, New York
+DESCRIPTION:Announced by @MustStopMurad as the first major New York meetup.
+ \nHosted by @Cryptic_Mang\nAnnounced here: https://x.com/MustStopMurad/sta
+ tus/2118060917544133035\nAll gatherings: https://www.flipthestock.com/even
+ ts/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:volleyball-vol-25@flipthestock.com
+DTSTAMP:20261129T190000Z
+DTSTART:20261129T190000Z
+SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 25
+LOCATION:Online on X
+DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
+  posted on Saturday.\nHosted by @MustStopMurad\nAnnounced here: https://x.
+ com/MustStopMurad/status/2126824413571985785\nAll gatherings: https://www.
+ flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:art-basel-miami-2026@flipthestock.com
+DTSTAMP:20261205T070000Z
+DTSTART:20261204T230000Z
+DTEND:20261205T070000Z
+SUMMARY:SPX6900 Art Basel Miami
+LOCATION:2812 NW 2nd Ave\, Miami\, FL 33127
+DESCRIPTION:A community party during Miami Art Week\, 6 p.m. to 2 a.m. East
+ ern. Free entry\, or an $80 ticket. Announced by the official @spx6900 acc
+ ount.\nHosted by Marie Rose\nTickets or details: https://luma.com/x6ngu1f8
+ \nRead the story: https://www.flipthestock.com/articles/art-basel-miami-pa
+ rty/\nAll gatherings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:austin-crypto-curious-2026-12-05@flipthestock.com
+DTSTAMP:20261206T010000Z
+DTSTART:20261205T220000Z
+DTEND:20261206T010000Z
+SUMMARY:Crypto Curious Austin: Bitcoin\, Memecoins & What’s Next
+LOCATION:Central Market Café (outside table)\, 4001 N Lamar Blvd\, Austin\
+ , TX
+DESCRIPTION:A beginner-friendly meetup\, 4–7 p.m. Central\, at an outside
+  table. Announced by @leongaban.\nHosted by Ilya\nTickets or details: http
+ s://www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/eve
+ nts/317678409/\nAnnounced here: https://x.com/leongaban/status/21282610974
+ 00447099\nRead the story: https://www.flipthestock.com/articles/austin-beg
+ inners-meetup/\nAll gatherings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:volleyball-vol-26@flipthestock.com
+DTSTAMP:20261206T190000Z
+DTSTART:20261206T190000Z
+SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 26
+LOCATION:Online on X
+DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
+  posted on Saturday.\nExpected: this date follows the usual pattern and ha
+ s not been confirmed yet.\nHosted by @MustStopMurad\nAnnounced here: https
+ ://x.com/MustStopMurad/status/2126824413571985785\nAll gatherings: https:/
+ /www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:mondaeon-2026-12-07@flipthestock.com
+DTSTAMP:20261207T211500Z
+DTSTART:20261207T211500Z
+SUMMARY:Mondaeon
+LOCATION:Online on X
+DESCRIPTION:Usually 4:15 p.m. Eastern\, 9:15 p.m. UTC\, with @sebstrail. Th
+ e link is typically posted the same day.\nExpected: this date follows the 
+ usual pattern and has not been confirmed yet.\nHosted by @MikeFlipthe500\n
+ Announced here: https://x.com/MikeFlipthe500/status/2127455577076879717\nA
+ ll gatherings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:austin-crypto-curious-2026-12-12@flipthestock.com
+DTSTAMP:20261213T010000Z
+DTSTART:20261212T220000Z
+DTEND:20261213T010000Z
+SUMMARY:Crypto Curious Austin: Bitcoin\, Memecoins & What’s Next
+LOCATION:Central Market\, 4001 N Lamar Blvd\, Austin\, TX
+DESCRIPTION:A beginner-friendly meetup\, 4–7 p.m. Central\, at Central Ma
+ rket. Shared by @ilyaeon_alt.\nHosted by Ilya\nTickets or details: https:/
+ /www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/events
+ /317752778/\nAnnounced here: https://x.com/ilyaeon_alt/status/213039984744
+ 6630734\nAll gatherings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:volleyball-vol-27@flipthestock.com
+DTSTAMP:20261213T190000Z
+DTSTART:20261213T190000Z
+SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 27
+LOCATION:Online on X
+DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
+  posted on Saturday.\nExpected: this date follows the usual pattern and ha
+ s not been confirmed yet.\nHosted by @MustStopMurad\nAnnounced here: https
+ ://x.com/MustStopMurad/status/2126824413571985785\nAll gatherings: https:/
+ /www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:mondaeon-2026-12-14@flipthestock.com
+DTSTAMP:20261214T211500Z
+DTSTART:20261214T211500Z
+SUMMARY:Mondaeon
+LOCATION:Online on X
+DESCRIPTION:Usually 4:15 p.m. Eastern\, 9:15 p.m. UTC\, with @sebstrail. Th
+ e link is typically posted the same day.\nExpected: this date follows the 
+ usual pattern and has not been confirmed yet.\nHosted by @MikeFlipthe500\n
+ Announced here: https://x.com/MikeFlipthe500/status/2127455577076879717\nA
+ ll gatherings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:barcelona-2027-05-08@flipthestock.com
+DTSTAMP:20270508T100000Z
+DTSTART;VALUE=DATE:20270508
+DTEND;VALUE=DATE:20270509
+SUMMARY:SPX6900 European Conference\, Barcelona
+LOCATION:Barcelona\, Spain (venue to be announced)
+DESCRIPTION:The second European conference\, announced by @aeon1414. Venue\
+ , times and tickets not yet announced.\nSaturday\, 8 May 2027 · Times to 
+ be announced.\nHosted by Community\nAnnounced here: https://x.com/aeon1414
+ /status/2126318661891682628\nRead the story: https://www.flipthestock.com/
+ articles/barcelona-in-may/\nAll gatherings: https://www.flipthestock.com/e
+ vents/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+END:VCALENDAR

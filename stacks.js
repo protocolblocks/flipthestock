@@ -221,6 +221,78 @@
     return '<p class="when">' + flag + esc(local) + '</p><p class="when-hint">' + esc(hints) + '</p>';
   }
 
+  // "Add to calendar" on /events/: a per-gathering .ics file (written by
+  // _tools/calendar_feed.py) and a Google Calendar template link. A gathering
+  // with a when_label ("Times to be announced") becomes an all-day entry, so no
+  // made-up time is sent to a calendar. Keep in step with calendar_feed.py.
+  function icsStamp(ms) {
+    return new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  }
+
+  function localDayKey(ms, timeZone) {
+    try {
+      return new Date(ms).toLocaleDateString("en-CA", {
+        timeZone: timeZone || "UTC", year: "numeric", month: "2-digit", day: "2-digit"
+      }).replace(/-/g, "");
+    } catch (e) {
+      return icsStamp(ms).slice(0, 8);
+    }
+  }
+
+  function nextDayKey(key) {
+    var d = new Date(Date.UTC(+key.slice(0, 4), +key.slice(4, 6) - 1, +key.slice(6, 8) + 1));
+    return icsStamp(d.getTime()).slice(0, 8);
+  }
+
+  function googleCalendarUrl(event) {
+    var start = parseStamp(event && event.start);
+    if (isNaN(start)) return "";
+    var dates;
+    var details = [];
+    if (event.note) details.push(String(event.note));
+    if (event.when_label) {
+      var day = localDayKey(start, event.timezone);
+      dates = day + "/" + nextDayKey(day);
+      var label = String(event.when_label).trim();
+      details.push(/[.]$/.test(label) ? label : label + ".");
+    } else {
+      var end = parseStamp(event.end);
+      dates = icsStamp(start) + "/" + icsStamp(!isNaN(end) && end > start ? end : start);
+      if (event.inferred) details.push("Expected: this date follows the usual pattern and has not been confirmed yet.");
+    }
+    if (event.host) details.push("Hosted by " + event.host);
+    var url = safeHttpUrl(event.url);
+    var source = safeHttpUrl(event.source);
+    if (event.type !== "online" && url) details.push("Tickets or details: " + url);
+    if (source && (source !== url || event.type === "online")) details.push("Announced here: " + source);
+    var slug = String(event.article || "");
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) details.push("Read the story: https://www.flipthestock.com/articles/" + slug + "/");
+    details.push("All gatherings: https://www.flipthestock.com/events/");
+    var location = event.type === "online" ? "Online on X" : String(event.location || "");
+    var params = [
+      "action=TEMPLATE",
+      "text=" + encodeURIComponent(String(event.title || "Gathering")),
+      "dates=" + dates,
+      "details=" + encodeURIComponent(details.join("\n"))
+    ];
+    if (location) params.push("location=" + encodeURIComponent(location));
+    return "https://calendar.google.com/calendar/render?" + params.join("&");
+  }
+
+  function calendarHtml(event) {
+    var id = String(event && event.id || "");
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return "";
+    if (event.standing || isNaN(parseStamp(event.start))) return "";
+    var google = googleCalendarUrl(event);
+    var title = esc(event.title || "Gathering");
+    return '<p class="event-cal"><span class="event-cal-label">Add to calendar:</span> ' +
+      '<a class="cal-link" href="/events/ics/' + id + '.ics" download="' + id + '.ics" type="text/calendar" ' +
+      'aria-label="Download ' + title + ' as an .ics calendar file">.ics file</a>' +
+      '<span class="event-sep" aria-hidden="true"> · </span>' +
+      '<a class="cal-link" href="' + esc(google) + '" target="_blank" rel="noopener noreferrer" ' +
+      'aria-label="Add ' + title + ' to Google Calendar (opens in a new tab)">Google Calendar</a></p>';
+  }
+
   function eventItemHtml(event, opts) {
     opts = opts || {};
     var compact = !!opts.compact;
@@ -248,6 +320,7 @@
       location +
       note +
       (links ? '<p class="event-links">' + links + '</p>' : "") +
+      calendarHtml(event) +
       '</article>';
   }
 
