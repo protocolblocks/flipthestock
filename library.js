@@ -19,6 +19,24 @@
 window.STACKS = {
   articles: [
     {
+      "slug": "rewards-in-spx6900",
+      "kicker": "Ecosystem",
+      "title": "Coinbase card holders say they can now earn rewards in SPX6900",
+      "date": "2026-12-11",
+      "dek": "Holders report that Coinbase’s US credit card now lets them take their purchase rewards in SPX6900, a new everyday way to collect the token, though Coinbase has not announced it.",
+      "image": "articles/images/rewards-in-spx6900.jpg",
+      "image_alt": "An older woman in a mustard cardigan hands a plain credit card to a young cashier at a 1970s grocery store checkout, beside a bag of bread and apples.",
+      "image_width": 1280,
+      "image_height": 720,
+      "html": [
+        "<p>On Thursday, 10 December, word spread among Aeons, as SPX6900 holders call themselves, that a Coinbase credit card can now pay its rewards in SPX6900. If that holds, some people can collect the token from everyday shopping, without placing a trade.</p>",
+        "<p>Coinbase is one of the largest crypto exchanges in the United States. Its Coinbase One Card is a credit card issued with American Express. It comes with Coinbase One, a paid membership. Cardholders get <a href=\"https://help.coinbase.com/en/creditcard/benefits-features\">2% to 4%</a> of their spending back, depending on how much they keep on Coinbase.</p>",
+        "<p>The tip first appeared on Wednesday evening. <a href=\"https://x.com/Beliveinspx6900/status/2130862328728170858\">@Beliveinspx6900</a> posted that card holders “can get rewards in $spx6900 now”. On Thursday, the holder account <a href=\"https://x.com/SPXReigns/status/2131107094611050694\">@SPXReigns</a> repeated it: “Coinbase now offers the ability to earn #SPX6900 using their credit card!” In the replies, <a href=\"https://x.com/aeonwassie/status/2131173568088060241\">@aeonwassie</a> said he had checked and switched his own rewards to SPX6900.</p>",
+        "<p>The card’s <a href=\"https://www.coinbase.com/legal/creditcard/rewards\">rewards terms</a> explain how this can work. Rewards are paid in bitcoin unless the holder picks something else. That can be cash, a stock, or a cryptocurrency that can be bought on Coinbase. The terms also say not every cryptocurrency is offered. Coinbase has not announced SPX6900 as a choice, and this site could not confirm when it was added.</p>",
+        "<p>For SPX6900, it is a small link to ordinary life. Many holders talk about buying a little every day, and this lets card users build up the token from groceries and bills instead. The card is only open to people in the United States, so most Aeons elsewhere cannot use it. @SPXReigns has already asked when Robinhood, a popular US trading app, might list SPX6900 as well. For now, the news has travelled the usual way, from one holder’s phone to the next.</p>"
+      ]
+    },
+    {
       "slug": "barcelona-in-may",
       "kicker": "Event",
       "title": "Aeons are planning a second European conference, in Barcelona next May",
