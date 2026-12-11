@@ -592,6 +592,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/MustStopMurad/status/2131123954639376464",
+      poster: "videos/posters/2026-12-10-murads-supercycle-speech-recut-as-a-manifesto.jpg",
+      date: "2026-12-11",
+      width: 1200,
+      height: 675,
+      title: "Murad’s supercycle speech, recut as a manifesto",
+      note: "Murad, 10 December 2026. About a minute and forty seconds. An edit by @STPC_Pro that sets lines from his TOKEN2049 talk against film and anime clips and street footage of SPX6900 holders, building to the claim that a memecoin will flip the entire stock market.",
+      credit: "Post on X · @MustStopMurad"
+    },
+    {
       x: "https://x.com/_czarcan_/status/2130825557885784559",
       poster: "videos/posters/2026-12-09-quantum-fears-and-a-megaphone.jpg",
       date: "2026-12-10",
