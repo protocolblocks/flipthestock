@@ -127,8 +127,9 @@ class BakedPages(unittest.TestCase):
 
     def test_homepage_latest_skips_stories_already_on_the_page(self):
         articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
-        featured = [a["slug"] for a in articles[:6]]
-        next_five = [a["slug"] for a in articles[6:11]]
+        # Lead, two related headlines under it, two under the photo, three Top stories.
+        featured = [a["slug"] for a in articles[:8]]
+        next_five = [a["slug"] for a in articles[8:13]]
         block = re.search(
             r'<aside class="ft-most" id="most-read-slot".*?</aside>', self.home, re.S
         ).group(0)
@@ -348,18 +349,44 @@ class BakedPages(unittest.TestCase):
         self.assertNotIn("height: 100%", pic)
 
 
-    def test_homepage_related_headlines_sit_under_the_hero_photo(self):
+    def test_homepage_related_headlines_in_lead_and_under_the_hero_photo(self):
         grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
-        lead = re.search(r'<div class="ft-lead">.*?</div>', grid, re.S).group(0)
+        lead = re.search(r'<div class="ft-lead">.*?</ul></div>|<div class="ft-lead">.*?</div>', grid, re.S).group(0)
         feature = re.search(r'<div class="ft-feature[^"]*">.*?</ul></div>|<div class="ft-feature[^"]*">.*?</div>', grid, re.S).group(0)
-        self.assertNotIn("ft-related", lead)
-        if 'class="ft-related"' in grid:
+        articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
+        if len(articles) >= 3:
+            lead_list = re.search(r'<ul class="ft-related">(.*?)</ul>', lead, re.S)
+            self.assertIsNotNone(lead_list, lead)
+            self.assertEqual(lead_list.group(1).count("<li>"), min(2, len(articles) - 1))
+            self.assertLess(lead.index("ft-stamp"), lead.index("ft-related"))
+        if len(articles) >= 5:
             self.assertIn('<ul class="ft-related">', feature)
             self.assertLess(feature.index("ft-feature-pic"), feature.index("ft-related"))
+            feature_list = re.search(r'<ul class="ft-related">(.*?)</ul>', feature, re.S).group(1)
+            self.assertEqual(feature_list.count("<li>"), 2)
         css = (ROOT / "site.css").read_text()
         strip = re.search(r"\n\.ft-feature \.ft-related \{(.*?)\}", css, re.S).group(1)
         self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr))", strip)
         self.assertIn("border-top: 1px solid", strip)
+
+    def test_homepage_stories_do_not_repeat(self):
+        grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
+        hero = re.search(r'<section class="ft-hero".*?</section>', grid, re.S).group(0)
+        rest = grid[len(hero):] if grid.startswith(hero) else grid.replace(hero, "", 1)
+        top = re.search(r'<section class="ft-slice".*?<aside class="ft-most"', rest, re.S)
+        top_html = top.group(0) if top else ""
+        latest = re.search(r'<aside class="ft-most" id="most-read-slot".*?</aside>', grid, re.S).group(0)
+        def slugs(html):
+            return re.findall(r'href="articles/([a-z0-9-]+)/"', html)
+        groups = {"hero": slugs(hero), "top": slugs(top_html), "latest": slugs(latest)}
+        seen = {}
+        for name, items in groups.items():
+            for slug in set(items):
+                self.assertNotIn(slug, seen, "%s repeats in %s and %s" % (slug, seen.get(slug), name))
+                seen[slug] = name
+        articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
+        if len(articles) >= 8:
+            self.assertEqual(set(groups["top"]), {a["slug"] for a in articles[5:8]})
 
     def test_homepage_next_gathering_hides_time_zone_hint(self):
         css = (ROOT / "site.css").read_text()

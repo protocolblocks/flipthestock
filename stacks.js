@@ -1125,19 +1125,25 @@
     }
     var lead = articles[0];
     var leadHref = pieceHref("articles/", lead.slug);
+    /* Two stacked related headlines under the lead story, and two more
+       side by side under the hero photo, as on ft.com, so both columns
+       fill the top row. */
     var related = articles.slice(1, 3);
+    var photoRelated = articles.slice(3, 5);
+    function relatedListHtml(list) {
+      return list.length ? '<ul class="ft-related">' + list.map(function (article) {
+        return '<li><a href="' + pieceHref("articles/", article.slug) + '">' + esc(article.title) + '</a></li>';
+      }).join("") + '</ul>' : '';
+    }
     var leadHtml = '<div class="ft-lead">' +
       '<a href="' + leadHref + '">' +
       '<p class="ft-tag">' + esc(lead.kicker || "Cover") + '</p>' +
       '<h2>' + esc(lead.title) + '</h2>' +
       '<p class="ft-dek">' + esc(lead.dek) + '</p></a>' +
       stampHtml(lead.date) +
+      relatedListHtml(related) +
       '</div>';
-    /* The two related headlines sit under the hero photo, as on ft.com,
-       so the middle column fills the space beside the lead story. */
-    var relatedHtml = related.length ? '<ul class="ft-related">' + related.map(function (article) {
-      return '<li><a href="' + pieceHref("articles/", article.slug) + '">' + esc(article.title) + '</a></li>';
-    }).join("") + '</ul>' : '';
+    var relatedHtml = relatedListHtml(photoRelated);
 
     var featureHtml = '<div class="ft-feature"></div>';
     var leadImg = articleImage(lead);
@@ -1173,7 +1179,7 @@
       featureHtml = featureHtml.replace(/<\/div>$/, relatedHtml + '</div>');
     }
 
-    var top = articles.slice(3, 6);
+    var top = articles.slice(5, 8);
     var topHtml = top.length
       ? '<section class="ft-slice" aria-label="Top stories">' +
         '<h2 class="ft-slice-head"><a href="articles/">Top stories</a></h2>' +
@@ -1183,6 +1189,7 @@
 
     var featuredSlugs = [lead.slug].concat(
       related.map(function (article) { return article.slug; }),
+      photoRelated.map(function (article) { return article.slug; }),
       top.map(function (article) { return article.slug; })
     );
     root.innerHTML = '<section class="ft-hero" aria-label="Lead stories">' + leadHtml + featureHtml + picks + '</section>' + topHtml;
