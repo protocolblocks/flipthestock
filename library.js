@@ -35,8 +35,8 @@ window.STACKS = {
       "dek": "Holders report that Coinbase’s US credit card now lets them take their purchase rewards in SPX6900, a new everyday way to collect the token, though Coinbase has not announced it.",
       "image": "articles/images/rewards-in-spx6900.jpg",
       "image_alt": "An older woman in a mustard cardigan hands a plain credit card to a young cashier at a 1970s grocery store checkout, beside a bag of bread and apples.",
-      "image_width": 1280,
-      "image_height": 720,
+      "image_width": 1152,
+      "image_height": 864,
       "voices": ["Beliveinspx6900", "SPXReigns", "aeonwassie"],
       "html": [
         "<p>On Thursday, 10 December, word spread among Aeons, as SPX6900 holders call themselves, that a Coinbase credit card can now pay its rewards in SPX6900. If that holds, some people can collect the token from everyday shopping, without placing a trade.</p>",

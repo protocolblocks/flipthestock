@@ -310,7 +310,7 @@ a.kicker:hover, .kicker:hover { color: var(--claret); }
   display: block;
   position: relative;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--wheat);
 }
@@ -1178,7 +1178,8 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
+  /* Show each article image at its own shape (16:9, or 4:3 for the
+     homepage lead photo), never cropped. */
   object-fit: cover;
   background: var(--wheat);
 }
@@ -2120,7 +2121,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
     min-height: 0;
     height: auto;
   }
-  .ft-feature-fill .ft-feature-pic { aspect-ratio: 16 / 9; }
+  .ft-feature-fill .ft-feature-pic { aspect-ratio: 4 / 3; }
   .ft-hero > .ft-picks { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
   .ft-row { display: block; }
   .ft-row > * + * { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }

@@ -348,7 +348,10 @@ class BakedPages(unittest.TestCase):
         self.assertIn("align-self: start", block)
         self.assertNotIn("align-self: stretch", block)
         pic = re.search(r"\n\.ft-feature-fill \.ft-feature-pic \{(.*?)\}", css, re.S).group(1)
-        self.assertIn("aspect-ratio: 16 / 9", pic)
+        # 4:3 on the homepage hero since 11 Dec 2026, so the photo matches
+        # the height of the lead story and Next gathering at 1180px.
+        self.assertIn("aspect-ratio: 4 / 3", pic)
+        self.assertNotIn("aspect-ratio: 16 / 9", pic)
         self.assertIn("height: auto", pic)
         self.assertNotIn("height: 100%", pic)
 
