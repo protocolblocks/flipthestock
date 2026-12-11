@@ -382,6 +382,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-11-believers-curve.jpg",
+      date: "2026-12-11",
+      width: 1000,
+      height: 1295,
+      alt: "A black chart with four labelled lines. Green “Believers” runs flat, then curves sharply upward to the top of the frame. “Investors” rises gently, “Traders” slopes slightly down, and red “Gamblers” plunges off the bottom. A dashed vertical line marked “We are here” sits just before the believers’ curve turns up.",
+      caption: "Four strategies, one chart. Only the patient line leaves the page.",
+      credit: "Post on X · @prabhuiitdhn",
+      href: "https://x.com/prabhuiitdhn/status/2131097752486764911"
+    },
+    {
       src: "wall/2026-12-10-look-into-spx6900.jpg",
       date: "2026-12-10",
       width: 1280,
