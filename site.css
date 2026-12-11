@@ -1212,6 +1212,20 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   cursor: pointer;
 }
 .share a:hover, .share button:hover { background: var(--ink); color: var(--paper); }
+/* "Voices in this story" sits between the byline and the picture,
+   in the byline's small sans style. */
+.article-voices {
+  margin: -12px 0 22px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.article-voices a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
 .article-body { font-family: var(--serif); font-size: 20px; line-height: 1.6; }
 .article-body p { margin: 0 0 1.1em; }
 .article-body a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }

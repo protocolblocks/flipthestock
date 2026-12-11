@@ -501,6 +501,71 @@ def json_ld(article, url, description, image) -> str:
     return raw.replace("<", "\\u003c")
 
 
+# Voices in this story: X handles quoted or credited in an article.
+# library.js stores them without the @ (a leading @ is tolerated).
+HANDLE_RE = re.compile(r"^[A-Za-z0-9_]{1,15}$")
+EXCLUDED_VOICES = {"flipthestock"}
+SHARE_LIMIT = 280   # X counts every link as 23 characters
+SHARE_URL_WEIGHT = 23
+MAX_SHARE_VOICES = 5
+
+
+def article_voices(article) -> list[str]:
+    """Clean, de-duplicated X handles from article["voices"], never FlipTheStock."""
+    raw = article.get("voices") if isinstance(article, dict) else None
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return []
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        if not isinstance(item, str):
+            continue
+        handle = item.strip().lstrip("@").strip()
+        key = handle.lower()
+        if not HANDLE_RE.fullmatch(handle) or key in EXCLUDED_VOICES or key in seen:
+            continue
+        seen.add(key)
+        out.append(handle)
+    return out
+
+
+def _x_len(text: str) -> int:
+    # X counts code points; emoji and CJK count as 2, which this covers conservatively.
+    return sum(2 if ord(ch) > 0x10FF else 1 for ch in text)
+
+
+def share_text(title: str, voices: list[str]) -> str:
+    """Share on X text: the headline, plus " — with @a @b" when there are voices.
+
+    Keeps headline + " " + link within X's 280 characters, adding handles in
+    order and stopping before any that would not fit or pass MAX_SHARE_VOICES.
+    """
+    title = str(title or "")
+    budget = SHARE_LIMIT - SHARE_URL_WEIGHT - 1
+    chosen: list[str] = []
+    for handle in voices[:MAX_SHARE_VOICES]:
+        candidate = title + " — with " + " ".join("@" + h for h in chosen + [handle])
+        if _x_len(candidate) > budget:
+            break
+        chosen.append(handle)
+    if not chosen:
+        return title
+    return title + " — with " + " ".join("@" + h for h in chosen)
+
+
+def voices_html(voices: list[str]) -> str:
+    if not voices:
+        return ""
+    links = ", ".join(
+        '<a href="https://x.com/%s" target="_blank" rel="noopener noreferrer">@%s</a>'
+        % (esc(h), esc(h))
+        for h in voices
+    )
+    return '          <p class="article-voices">Voices in this story: %s</p>\n' % links
+
+
 def page_html(article, articles, related_index=None) -> str:
     slug = article["slug"]
     title = str(article.get("title") or "")
@@ -526,9 +591,10 @@ def page_html(article, articles, related_index=None) -> str:
         '<p class="article-foot">Nothing here is an offer or financial advice. '
         '%s<a class="back" href="../">All articles</a></p>' % gatherings_link
     )
+    voices = article_voices(article)
     share_x = (
         "https://x.com/intent/post?text="
-        + _q(title)
+        + _q(share_text(title, voices))
         + "&url="
         + _q(url)
     )
@@ -611,7 +677,7 @@ def page_html(article, articles, related_index=None) -> str:
               <button type="button" class="share-copy" data-url="%s">Copy link</button>
             </p>
           </div>
-%s          <div class="article-body">
+%s%s          <div class="article-body">
             %s
           </div>
           %s
@@ -678,6 +744,7 @@ def page_html(article, articles, related_index=None) -> str:
         byline_date,
         esc(share_x),
         esc(url),
+        voices_html(voices),
         article_figure_block(article),
         body,
         sources,

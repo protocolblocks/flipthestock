@@ -2,6 +2,11 @@
    Article html is a short string of <p> blocks.
    Optional image is a site-relative path, for example
    "articles/images/slug.jpg", with image_alt.
+   Optional voices on an article is the list of X handles quoted or credited
+   in it, without the @, for example voices: ["Beliveinspx6900", "SPXReigns"].
+   They appear as "Voices in this story" under the byline and are added to the
+   Share on X text. Leave it out for essays and pieces with no quoted handles.
+   Never list FlipTheStock.
    Meme src is a path from the memes folder, for example "wall/poster.jpg".
    Optional width and height on memes and video posters are the intrinsic pixel size.
    Meme href, when set, is an https link back to the X post.
@@ -28,6 +33,7 @@ window.STACKS = {
       "image_alt": "An older woman in a mustard cardigan hands a plain credit card to a young cashier at a 1970s grocery store checkout, beside a bag of bread and apples.",
       "image_width": 1280,
       "image_height": 720,
+      "voices": ["Beliveinspx6900", "SPXReigns", "aeonwassie"],
       "html": [
         "<p>On Thursday, 10 December, word spread among Aeons, as SPX6900 holders call themselves, that a Coinbase credit card can now pay its rewards in SPX6900. If that holds, some people can collect the token from everyday shopping, without placing a trade.</p>",
         "<p>Coinbase is one of the largest crypto exchanges in the United States. Its Coinbase One Card is a credit card issued with American Express. It comes with Coinbase One, a paid membership. Cardholders get <a href=\"https://help.coinbase.com/en/creditcard/benefits-features\">2% to 4%</a> of their spending back, depending on how much they keep on Coinbase.</p>",
@@ -46,6 +52,7 @@ window.STACKS = {
       "image_alt": "A boarding pass and a passport on a mosaic caf\u00e9 table in Barcelona, with steam from an espresso rising into a small paper aeroplane, the sea and Park G\u00fcell behind.",
       "image_width": 1280,
       "image_height": 720,
+      "voices": ["MogSupporter", "aeon1414", "xOllywood35", "MustStopMurad"],
       "html": [
         "<p>On Thursday, 10 December, a holder asked Aeons, as SPX6900 holders call themselves, to start building excitement for their next big gathering. It is a second European SPX6900 conference, planned for Barcelona on Saturday, 8 May 2027. For holders in Europe, it is the clearest date yet to meet in person next year.</p>",
         "<p>The call came from <a href=\"https://x.com/MogSupporter/status/2130970658020466798\">@MogSupporter</a>, who posted a short video and wrote: “Time to build the hype!” The plan itself is a few weeks old. On 27 November, <a href=\"https://x.com/aeon1414/status/2126318661891682628\">@aeon1414</a>, whose X profile carries the name of the Amsterdam conference, wrote that work on the next European conference had begun. “Not everything is sorted yet,” the post said. It asked who would come, to help choose the size of the venue.</p>",
@@ -64,6 +71,7 @@ window.STACKS = {
       image_alt: "Seen from behind, a crowd of 1970s-style families and office workers stands on a glossy chrome plaza facing a large columned stone building under a blue sky of glowing light rings and stars.",
       image_width: 1280,
       image_height: 720,
+      voices: ["MustStopMurad", "jessewldn", "Matthew_C_Beck"],
       html: [
         "<p>On Wednesday, 9 December, Murad Mahmudov sent a short reply to one of crypto’s best-known investors: “<a href=\"https://x.com/MustStopMurad/status/2130596809349406856\">look into SPX6900</a>.” It ended a few days of posts about why crypto exists at all. For holders, it put their token’s purpose in front of a new and influential audience.</p>",
         "<p>The investor is Jesse Walden, founder of Variant, a firm that funds crypto start-ups. He posts as <a href=\"https://x.com/jessewldn\">@jessewldn</a> to about 107,000 followers. On Saturday, he <a href=\"https://x.com/jessewldn/status/2129330740311855127\">wrote</a> that ideas spread more easily when they have “an adversary that nobody likes”. On Sunday, he <a href=\"https://x.com/jessewldn/status/2129656847795732852\">added</a> that “crypto thrives with a populist adversary”: it grows when ordinary people push back against a powerful rival. He named three: governments and big banks, big tech, and next the big artificial intelligence companies.</p>",
@@ -82,6 +90,7 @@ window.STACKS = {
       image_alt: "Seen from behind, a man in a tan 1970s suit stands on a glossy chrome rooftop under a starry blue sky of glowing rings, above a busy 1980s trading floor with drifting papers.",
       image_width: 1280,
       image_height: 720,
+      voices: ["MustStopMurad", "circle2104", "Crypto_Maxi__"],
       html: [
         "<p>On Monday, 7 December, the best-known voice for SPX6900 made his boldest case yet. Murad Mahmudov wrote that it is the “final evolution” not just of memecoins, but of crypto itself. He said it during a deep sell-off across crypto. That timing is why both holders and critics paid attention.</p>",
         "<p>Murad is an investor who posts as <a href=\"https://x.com/MustStopMurad\">@MustStopMurad</a> to more than 720,000 followers. He did not create SPX6900. He became its loudest backer later, as <a href=\"../../articles/murad-showed-up-later/\">this site has explained</a>. He is known for the “memecoin supercycle” idea: that memecoins, tokens built on shared belief, could grow far bigger than most expect.</p>",
@@ -100,6 +109,7 @@ window.STACKS = {
       image_alt: "A sunlit 1970s living room where a wooden chest and stacked chrome boxes sit wrapped in an overgrown vine, while through a wide window a chaotic trading crowd scatters under clouds and light rings swirl in a blue sky.",
       image_width: 1280,
       image_height: 720,
+      voices: ["realcryptocow"],
       html: [
         "<p>On Sunday, 6 December, a holder shared data on how long SPX6900 has sat still. About 55 per cent of the tokens on Ethereum had not moved in more than a year. Only about 6 per cent had moved in the past month. The figures come during a steep sell-off across crypto. They offer a way to measure whether owners are still holding on.</p>",
         "<p>The chart was posted by <a href=\"https://x.com/realcryptocow/status/2129654541587304958\">@realcryptocow</a>, a long-time holder who calls themselves “Aeon #615”. <a href=\"../../articles/they-call-themselves-aeons/\">Aeons</a> is the community’s name for SPX6900 holders. Glassnode, a crypto data company, made the chart. It splits the supply by how long each token has sat unmoved on Ethereum. For Thursday, 3 December, it put 31.6 per cent at one to two years unmoved. Another 18.8 per cent had sat for two to three years. A further 4.7 per cent had sat for three years or more.</p>",
@@ -118,6 +128,7 @@ window.STACKS = {
       image_alt: "A group of people in 1970s plaid shirts and denim talk outside a pastel art-deco building at dusk, with palm trees, string lights, paintings on easels, chrome sculptures and swirling rings of light in the sky.",
       image_width: 1280,
       image_height: 720,
+      voices: ["sky6900", "GrillapeTRW", "CountryBitcoin", "1watchoholics", "Solidsnake037", "aeon_kn", "aeon1414"],
       html: [
         "<p>On Friday, 4 December, SPX6900 holders held a community party in Miami. It was timed to Art Basel Miami Beach, one of the world’s largest art fairs. By Friday morning, 208 people had signed up on the event’s <a href=\"https://luma.com/x6ngu1f8\">listing</a>. The party matters because holders do much of SPX6900’s promotion themselves, and they mostly meet online.</p>",
         "<p>Art Basel is a Swiss organiser of art fairs. Its Miami Beach edition draws galleries, collectors and tourists each December. The week around it is called Miami Art Week. The SPX6900 party was a side event that week, not part of the fair itself.</p>",
@@ -136,6 +147,7 @@ window.STACKS = {
       image_alt: "Six people in 1970s sweaters talk around a café table with coffee cups, a map and a blank easel, under a blue sky with clouds and swirling rings of light.",
       image_width: 1280,
       image_height: 720,
+      voices: ["leongaban"],
       html: [
         "<p>On Wednesday, 2 December, <a href=\"https://x.com/leongaban/status/2128261097400447099\">@leongaban</a> announced Austin’s next SPX6900 meetup. He is a member of the SPX6900 community in Austin, Texas. The listing he linked described a gathering for complete beginners, with no wallet or prior knowledge needed. It matters because it was aimed at people outside the community.</p>",
         "<p>Meetup, the site hosting the listing, lets local groups post events anyone can join. The <a href=\"https://www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/events/317678409/\">listing</a>, “Crypto Curious Austin: Bitcoin, Memecoins &amp; What’s Next”, set the meeting for Saturday, 5 December. The hours were 4pm to 7pm Austin time. The place was an outside table at the Central Market café, 4001 N Lamar Blvd. A member named Ilya hosted it. Planned topics included how crypto works, what a wallet is, and how to avoid scams. A wallet is the app or device that holds a person’s coins. The listing said the group is “a community, not financial advisors”. It promised “zero pressure to buy or hold any coin”. It is also listed on this site’s <a href=\"../../events/\">Gatherings page</a>.</p>",
@@ -153,6 +165,7 @@ window.STACKS = {
       image_alt: "Six people in 1970s sweaters and headsets sit at a wooden switchboard among clouds, one passing an envelope to another, under a starry sky with a chrome shield ringed by light.",
       image_width: 1280,
       image_height: 720,
+      voices: ["spx6900", "_SEAL_Org", "1d34h4z4rd"],
       html: [
         "<p>On Tuesday, 1 December, the official <a href=\"https://x.com/spx6900/status/2127896925118812540\">@spx6900 account posted</a> “glad we could chip in!” It told holders: “Aeons, if you ever run into trouble onchain, hit up @_SEAL_Org!” Aeons is the community’s name for SPX6900 holders. The project was saying it had given money to the Security Alliance, or SEAL.</p>",
         "<p>SEAL is a crypto security group. It runs <a href=\"https://securityalliance.org/our-work/seal-911\">SEAL 911</a>, a free emergency hotline open around the clock. The line is for anyone facing an active or imminent security incident. That includes a drained wallet, one a thief has emptied by moving the tokens out. Volunteers can help assess what happened, try to stop further loss, and point people towards recovery.</p>",
@@ -188,6 +201,7 @@ window.STACKS = {
       image_alt: "A man in a sweater at an old beige computer in a wood-panelled den, surrounded by floating chat windows, small anime stickers and a campfire icon, under a starry sky with light rings.",
       image_width: 1280,
       image_height: 720,
+      voices: ["MikeFlipthe500"],
       html: [
         "<p>On Friday, 27 November, <a href=\"https://x.com/MikeFlipthe500/status/2126295916327981378\">@MikeFlipthe500 posted</a> an update to the AeonTerminal, a web portal he has been building for SPX6900 holders. He co-hosts the weekly Mondaeon Space with @sebstrail. The main addition was what he called \"the first Aeon Social Media\": the Sistaeon App, with stories, posts, comments, friend requests, events, groups and profiles, \"everything like a real social media.\" By Tuesday morning the post had about 120 likes and 50 reposts, by X's counts.</p>",
         "<p>The same update listed Campfire, a voicemail box for when nobody is in the voice channel, four themes, \"Ink Tones\" that attach an emotion to a chat message, and reworked notifications. New accounts wait in an \"Antechamber\" until he approves them. He said he checks every sign-up himself, so that members are \"only verified Aeons\" and can share their thoughts \"more confidently.\" The <a href=\"https://www.aeonterminal.xyz/\">site</a> describes itself as a \"premium kawaii community portal for SPX6900,\" with chat, voice, missions and polls. How many people have joined has not been published.</p>",
@@ -222,6 +236,7 @@ window.STACKS = {
       image_alt: "A young person in a patterned 1980s sweater edits video on a glowing phone on a sofa, surrounded by floating film frames and rings of light.",
       image_width: 1280,
       image_height: 720,
+      voices: ["_czarcan_", "rootsie143", "MustStopMurad"],
       html: [
         "<p>On Sunday, 29 November, <a href=\"https://x.com/_czarcan_/status/2127059400540274766\">@_czarcan_</a> said they had reached the halfway mark of their \"100 day Reddit drops,\" a run of daily SPX6900 video edits posted to Reddit. The post came with a 50-second video and announced two new videos for the day. \"Thank you for the never-ending stream of inspiration and motivation,\" it told fellow Aeons. By early Monday it had about 140 likes and 47 reposts, by X's counts.</p>",
         "<p>The plan was shorter at first. Asked in a reply whether it had not been 90 days to begin with, @_czarcan_ <a href=\"https://x.com/_czarcan_/status/2127070635838882024\">answered</a>: \"It was. STPC convinced me to make it a round 100.\" In <a href=\"https://x.com/_czarcan_/status/2127073132825440577\">other posts</a> that morning, @_czarcan_ said the edits are made on a phone with the free version of CapCut, usually blending two or three songs, and that the free version will not export a clip whose audio runs past 60 seconds. \"I'm still stuck on the phone until after Miami Art Basel,\" <a href=\"https://x.com/_czarcan_/status/2127085893018157315\">one post</a> added.</p>",
@@ -239,6 +254,7 @@ window.STACKS = {
       image_alt: "Three young men in 1970s gym clothes at a rainy outdoor gym, with a red London bus in the background.",
       image_width: 1280,
       image_height: 720,
+      voices: ["sebstrail"],
       html: [
         "<p>On Friday, 27 November, <a href=\"https://x.com/sebstrail/status/2126340580967883239\">@sebstrail</a>, who hosts the weekly Monday SPX6900 Space known as Mondaeon, invited people to a London chapter meetup the next day. \"Callisthenics and sauna,\" he wrote, asking anyone who wanted to join to send him a direct message. By Sunday evening the post had about 85 likes and 16 reposts, by X's own counts.</p>",
         "<p>On Sunday afternoon he <a href=\"https://x.com/sebstrail/status/2127150824988311755\">posted a recap</a> of the weekend gathering, with a short video. The session, he said, was calisthenics and a sauna with @ReubeneoX, plus \"PLOG life and playtime.\" It was raining. \"We'll cover this outdoor gym in stickers next time,\" he added, and invited London Aeons to come to the next one. As of Sunday evening that post had about 55 likes and 12 reposts.</p>",
@@ -255,6 +271,7 @@ window.STACKS = {
       image_alt: "A 1970s family at a Thanksgiving table under a starry sky, with an old computer showing a poll chart.",
       image_width: 1280,
       image_height: 720,
+      voices: ["spxaeon", "MustStopMurad", "Insight_Voyager"],
       html: [
         "<p>Thursday, 26 November, was Thanksgiving in the United States, and the SPX6900 corner of X marked it in its usual register. At about 10:10 a.m. Mountain time <a href=\"https://x.com/spxaeon/status/2126001237867073852\">@spxaeon posted</a> an \"SPX6900 Thanksgiving challenge\": \"Name 10 Aeons ur thankful for.\" The account listed ten handles \"in NO ORDER,\" adding that it could list 6,900. By Friday morning the post had about 100 likes, 22 reposts and 11 replies, by X's own counts. Others posted holiday greetings alongside their daily purchase streaks.</p>",
         "<p>@MustStopMurad, the token's best-known advocate, kept to his theme of patience. \"Slow and Steady always wins. Peaceful Life Over Greed,\" he <a href=\"https://x.com/MustStopMurad/status/2125950204452950505\">wrote</a> early on Thursday. A later <a href=\"https://x.com/MustStopMurad/status/2126031911713964534\">post</a>, claiming that what holders are doing \"is going to set us up for life,\" drew about 680 likes and 36,000 views. That is his claim, not a forecast this site makes.</p>",
@@ -272,6 +289,7 @@ window.STACKS = {
       image_alt: "A group of young adults in 1970s clothes gather around a bulletin board in a wood-panelled office at night, with a starry sky and city lights outside the window.",
       image_width: 1280,
       image_height: 720,
+      voices: ["wallstreetbets", "Ricky8868718823", "Avistar05_", "IndoCrypto_J", "TracerVibe"],
       html: [
         "<p>At 11:30 p.m. Mountain time on Wednesday, 25 November, the @wallstreetbets account on X, which has about 2.15 million followers, <a href=\"https://x.com/wallstreetbets/status/2125839470838825430\">posted</a> three words: \"believe in something.\" There was no image, link or tag. By Thursday morning the post had drawn about 600 likes, 42 reposts and 193 replies, and roughly 44,000 views, according to X's own counts.</p>",
         "<p>The phrase is half of the line SPX6900 holders have used for years, \"stop trading and believe in something.\" The account did not mention SPX6900, and whether the post was a nod to the token or a coincidence of wording has not been said. Its replies made up their own minds. <a href=\"https://x.com/Ricky8868718823/status/2125882156014821580\">@Ricky8868718823 wrote</a>: \"Stop trading Believe in something @MustStopMurad said @spx6900.\" <a href=\"https://x.com/Avistar05_/status/2125909908038308230\">@Avistar05_ replied</a> \"SPX CODED,\" and <a href=\"https://x.com/IndoCrypto_J/status/2125895294026186875\">@IndoCrypto_J</a> offered: \"Something is #SPX6900.\" At least ten replies named the token outright.</p>",
@@ -288,6 +306,7 @@ window.STACKS = {
       image_alt: "Five people in 1970s clothes stand solemnly around a living-room table, a closed leather wallet and an untouched glass of water in the centre, rain streaking the window behind them.",
       image_width: 1280,
       image_height: 720,
+      voices: ["blknoiz06", "BullpenFi", "1d34h4z4rd", "6400more", "MustStopMurad", "matuaxbt", "realthigh"],
       html: [
         "<p>Early on Tuesday, 24 November, the trader @blknoiz06, known as Ansem, <a href=\"https://x.com/blknoiz06/status/2125182437063790806\">posted</a> that his \"pump wallet is hacked.\" He said he believed someone had got into his Bullpen profile, where a Solana private key had been imported. Later that morning <a href=\"https://x.com/BullpenFi/status/2125267130870272331\">@BullpenFi said</a> it had found unauthorized transfers involving 18 to 19 accounts opened during its early beta, between April and June 2024, his among them. By the evening the company <a href=\"https://x.com/BullpenFi/status/2125426084036657343\">said</a> it was working with the FBI and other authorities to trace and freeze the funds. Who was behind it had not been made public.</p>",
         "<p>Ansem's name is attached to $ANSEM, a Solana memecoin. In the week before, some SPX6900 posters had <a href=\"https://x.com/Yannick472699/status/2125188017765621887\">held it up as a contrast</a> to their own token. On Tuesday the louder response from the same crowd was a request to stop. @1d34h4z4rd <a href=\"https://x.com/1d34h4z4rd/status/2125243952534360557\">quoted Proverbs 24:17</a>, \"Do not rejoice when your enemies fall,\" and called grave dancing \"an ersatz victory.\" Replying, <a href=\"https://x.com/6400more/status/2125250981143146535\">@6400more wrote</a> that \"Ansem holders are in a lot of pain and we should open our hearts to them,\" and signed off: \"Be kind aeons.\" Shortly after, <a href=\"https://x.com/MustStopMurad/status/2125275928838205744\">@MustStopMurad posted</a>: \"We don't need to attack others while they are down. We just need to persist with our own cause.\" He named no one.</p>",
@@ -324,6 +343,7 @@ window.STACKS = {
       image_alt: "A mixed group in 1970s gym and casual clothes sits and stands in a circle on a wooden school gymnasium court, listening to a speaker with a microphone, a leather volleyball on the floor.",
       image_width: 1280,
       image_height: 720,
+      voices: ["MustStopMurad", "KennyCrypto6900", "cryptonut100", "leongaban"],
       html: [
         "<p>On Sunday, 22 November, <a href=\"https://x.com/MustStopMurad/status/2124578901154218041\">@MustStopMurad</a> posted the live link for a recurring X Space the community calls Volleyball Practice. This one was volume 24. He had <a href=\"https://x.com/MustStopMurad/status/2124307459695075399\">flagged it the night before</a> as \"Why Tokenized Movements are the Future of Crypto,\" set for 2 p.m. Eastern, 7 p.m. UTC, on 22 November.</p>",
         "<p><a href=\"https://x.com/KennyCrypto6900/status/2124591690413465796\">@KennyCrypto6900</a>, writing while the Space was on, said there were \"hundreds of aeons\" in the room \"at the stone cold bottom.\" That headcount has not been confirmed by the host, and X’s own attendance figures were not public after the fact. <a href=\"https://x.com/cryptonut100/status/2124665218592833835\">@cryptonut100</a>, who had earlier pointed people to an 11 a.m. Pacific start, later wrote that the token \"doesn’t get its legitimacy from Wall Street, the media, or anyone’s permission,\" but from \"regular people deciding together to treat it like it’s real.\" That is one listener’s reading, not a finding.</p>",

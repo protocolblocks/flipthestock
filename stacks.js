@@ -932,7 +932,8 @@
     var rawHtml = article.html;
     if (Array.isArray(rawHtml)) rawHtml = rawHtml.join("");
     var body = String(rawHtml || "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
-    var shareX = "https://x.com/intent/post?text=" + encodeURIComponent(article.title) + "&url=" + encodeURIComponent(pieceUrl);
+    var voices = articleVoices(article);
+    var shareX = "https://x.com/intent/post?text=" + encodeURIComponent(shareText(article.title, voices)) + "&url=" + encodeURIComponent(pieceUrl);
     var more = sortedArticles().filter(function (item) { return item.slug !== article.slug; }).slice(0, 4);
     root.innerHTML = '<div class="article-layout"><article class="article">' +
       '<p class="article-tag"><a class="ft-tag" href="' + esc(topicHref("./", article.kicker || "")) + '">' + esc(article.kicker || "Articles") + '</a></p>' +
@@ -942,6 +943,7 @@
       (article.date ? '<span class="byline-date">' + formatDate(article.date) + '</span>' : '') + '</p>' +
       '<p class="share"><a href="' + esc(shareX) + '" target="_blank" rel="noopener noreferrer">Share on X</a>' +
       '<button type="button" class="share-copy" data-url="' + esc(pieceUrl) + '">Copy link</button></p></div>' +
+      voicesHtml(voices) +
       articlePicHtml(article) +
       '<div class="article-body">' + body + '</div>' +
       '<p class="article-foot">Nothing here is an offer or financial advice. ' +
@@ -963,6 +965,58 @@
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { copy.textContent = "Link copied"; });
     });
   };
+
+  // Voices in this story: X handles quoted or credited in an article.
+  // library.js stores them without the @ (a leading @ is tolerated).
+  // Kept in step with article_voices / share_text / voices_html in _tools/build_articles.py.
+  var HANDLE_RE = /^[A-Za-z0-9_]{1,15}$/;
+  var EXCLUDED_VOICES = ["flipthestock"];
+  var SHARE_LIMIT = 280;   // X counts every link as 23 characters
+  var SHARE_URL_WEIGHT = 23;
+  var MAX_SHARE_VOICES = 5;
+
+  function articleVoices(article) {
+    var raw = article && article.voices;
+    if (typeof raw === "string") raw = [raw];
+    if (!Array.isArray(raw)) return [];
+    var out = [], seen = {};
+    raw.forEach(function (item) {
+      if (typeof item !== "string") return;
+      var handle = item.trim().replace(/^@+/, "").trim();
+      var key = handle.toLowerCase();
+      if (!HANDLE_RE.test(handle) || EXCLUDED_VOICES.indexOf(key) !== -1 || seen[key]) return;
+      seen[key] = true;
+      out.push(handle);
+    });
+    return out;
+  }
+
+  function xLen(text) {
+    var n = 0;
+    Array.from(String(text)).forEach(function (ch) { n += ch.codePointAt(0) > 0x10FF ? 2 : 1; });
+    return n;
+  }
+
+  function shareText(title, voices) {
+    title = String(title || "");
+    var budget = SHARE_LIMIT - SHARE_URL_WEIGHT - 1;
+    var chosen = [];
+    var list = voices.slice(0, MAX_SHARE_VOICES);
+    for (var i = 0; i < list.length; i++) {
+      var candidate = title + " — with " + chosen.concat([list[i]]).map(function (h) { return "@" + h; }).join(" ");
+      if (xLen(candidate) > budget) break;
+      chosen.push(list[i]);
+    }
+    if (!chosen.length) return title;
+    return title + " — with " + chosen.map(function (h) { return "@" + h; }).join(" ");
+  }
+
+  function voicesHtml(voices) {
+    if (!voices.length) return "";
+    return '<p class="article-voices">Voices in this story: ' + voices.map(function (h) {
+      return '<a href="https://x.com/' + esc(h) + '" target="_blank" rel="noopener noreferrer">@' + esc(h) + '</a>';
+    }).join(", ") + '</p>';
+  }
 
   function safePostUrl(value) {
     var url = String(value || "");
