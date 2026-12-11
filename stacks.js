@@ -1077,12 +1077,20 @@
     return typeof limit === "number" ? list.slice(0, limit) : list;
   }
 
-  function nextGatheringCards() {
+  /* The next online gathering first, then the next two in-person ones
+     (at most three). The homepage box passes limit 2 so the row beside
+     the lead photo stays short; the rail keeps all three. */
+  function nextGatheringCards(limit) {
     var online = firstUpcomingOfType("online");
     var inPerson = upcomingInPerson(null, 2);
-    var items = "";
-    if (online) items += eventItemHtml(online, { compact: true });
+    var cards = [];
+    if (online) cards.push(online);
     inPerson.forEach(function (event) {
+      cards.push(event);
+    });
+    if (typeof limit === "number") cards = cards.slice(0, limit);
+    var items = "";
+    cards.forEach(function (event) {
       items += eventItemHtml(event, { compact: true });
     });
     if (!items) {
@@ -1093,7 +1101,7 @@
 
   function frontGatheringHtml(eventsHref) {
     return '<aside class="ft-picks next-box" aria-label="Next gathering">' +
-      '<p class="ft-label"><a href="' + esc(eventsHref) + '">Next gathering</a></p>' + nextGatheringCards() +
+      '<p class="ft-label"><a href="' + esc(eventsHref) + '">Next gathering</a></p>' + nextGatheringCards(2) +
       '<p class="ft-all"><a class="more" href="' + esc(eventsHref) + '">All gatherings</a></p></aside>';
   }
 

@@ -332,6 +332,22 @@ class BakedPages(unittest.TestCase):
         self.assertNotIn("articles/belief-as-an-asset-class/", home)
 
 
+    def test_homepage_next_gathering_shows_at_most_two(self):
+        box = re.search(r'<aside class="ft-picks next-box".*?</aside>', self.home, re.S).group(0)
+        self.assertLessEqual(box.count('class="event event-compact"'), 2, box)
+        self.assertIn("All gatherings", box)
+
+    def test_homepage_hero_photo_keeps_landscape_shape(self):
+        css = (ROOT / "site.css").read_text()
+        block = re.search(r"\n\.ft-feature-fill \{(.*?)\}", css, re.S).group(1)
+        self.assertIn("align-self: start", block)
+        self.assertNotIn("align-self: stretch", block)
+        pic = re.search(r"\n\.ft-feature-fill \.ft-feature-pic \{(.*?)\}", css, re.S).group(1)
+        self.assertIn("aspect-ratio: 16 / 9", pic)
+        self.assertIn("height: auto", pic)
+        self.assertNotIn("height: 100%", pic)
+
+
 class TopicPagesAndArticleFoot(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -417,8 +433,12 @@ class EventExpiry(unittest.TestCase):
         self.assertIn("Read the story", events)
         self.assertNotIn("No dated next meeting was listed on Meetup as of 24 November", events)
         self.assertIn("listed under Upcoming", events)
-        self.assertIn("Crypto Curious Austin: Bitcoin, Memecoins", home)
-        self.assertIn("Read the story", home)
+        # On 3 Dec the homepage box held the next online gathering, Art Basel
+        # Miami and Austin; it now shows at most two, so Austin (the third) is
+        # reached from the Events page instead.
+        box = re.search(r'<aside class="ft-picks next-box".*?</aside>', home, re.S).group(0)
+        self.assertLessEqual(box.count('class="event event-compact"'), 2, box)
+        self.assertIn("Art Basel Miami", box)
 
 
 if __name__ == "__main__":

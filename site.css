@@ -294,22 +294,23 @@ a.kicker:hover, .kicker:hover { color: var(--claret); }
 .ft-feature-pic { display: block; background: var(--wheat); }
 .ft-feature-pic .pic { aspect-ratio: 16 / 10; height: auto; object-fit: contain; }
 .ft-feature-pic .pic-fill { object-fit: cover; }
-/* Article lead image: fill the stretched hero column, no caption panel.
+/* Article lead image: a landscape frame at the photo's own 16:9 shape,
+   no caption panel. It sits at the top of its column and never stretches
+   to match a taller neighbour, so the sides are never cropped away.
    Image is out of flow so width/height attributes cannot grow the row. */
 .ft-feature-fill {
-  min-height: 12rem;
-  align-self: stretch;
+  min-height: 0;
+  align-self: start;
 }
 .ft-feature-fill a {
   display: block;
-  height: 100%;
-  min-height: 12rem;
+  height: auto;
 }
 .ft-feature-fill .ft-feature-pic {
   display: block;
   position: relative;
-  height: 100%;
-  min-height: 12rem;
+  height: auto;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--wheat);
 }
