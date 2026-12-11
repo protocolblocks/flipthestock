@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flip the Stock//Gatherings calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Crypto Curious Amsterdam: last meetup of the year
+X-WR-CALDESC:X Spaces and in-person meetups for the SPX6900 community\, fro
+ m Flip the Stock.
+BEGIN:VEVENT
+UID:amsterdam-crypto-curious-2026-12-18@flipthestock.com
+DTSTAMP:20261218T183000Z
+DTSTART:20261218T183000Z
+SUMMARY:Crypto Curious Amsterdam: last meetup of the year
+LOCATION:Hannekes Boom\, Amsterdam
+DESCRIPTION:The regular Crypto Curious Amsterdam meetup\, 7:30 p.m. local t
+ ime. Drinks and casual crypto talk\; beginners welcome. Announced by @Inne
+ rCapital89.\nHosted by InnerCapital89\nTickets or details: https://www.mee
+ tup.com/amsterdam-crypto-curious/events/317383380/\nAnnounced here: https:
+ //x.com/InnerCapital89/status/2131360975840268374\nAll gatherings: https:/
+ /www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+END:VCALENDAR

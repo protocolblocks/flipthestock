@@ -882,6 +882,22 @@ window.STACKS = {
       note: "Usually 4:15 p.m. Eastern, 9:15 p.m. UTC, with @sebstrail. The link is typically posted the same day."
     },
     {
+      id: "amsterdam-crypto-curious-2026-12-18",
+      type: "in-person",
+      title: "Crypto Curious Amsterdam: last meetup of the year",
+      host: "InnerCapital89",
+      start: "2026-12-18T18:30:00Z",
+      end: null,
+      timezone: "Europe/Amsterdam",
+      location: "Hannekes Boom, Amsterdam",
+      url: "https://www.meetup.com/amsterdam-crypto-curious/events/317383380/",
+      source: "https://x.com/InnerCapital89/status/2131360975840268374",
+      recurring: null,
+      inferred: false,
+      standing: false,
+      note: "The regular Crypto Curious Amsterdam meetup, 7:30 p.m. local time. Drinks and casual crypto talk; beginners welcome. Announced by @InnerCapital89."
+    },
+    {
       id: "sunday-spaces",
       type: "online",
       title: "SPX6900 Sunday Spaces Volleyball Practice",
