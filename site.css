@@ -289,24 +289,6 @@ a.kicker:hover, .kicker:hover { color: var(--claret); }
 .ft-related li { padding: 10px 0; border-top: 1px solid var(--line); }
 .ft-related a { font-size: 17px; font-weight: 600; line-height: 1.25; }
 .ft-related a:hover { color: var(--claret); }
-/* Related headlines under the hero photo: a two-column strip with a top
-   hairline and a hairline between the columns, as on ft.com. */
-.ft-feature .ft-related {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 32px;
-  margin: 14px 0 0;
-  border-top: 1px solid var(--line);
-}
-.ft-feature .ft-related li { position: relative; padding: 10px 0 0; border-top: 0; }
-.ft-feature .ft-related li + li::before {
-  content: "";
-  position: absolute;
-  top: 10px;
-  bottom: 0;
-  left: -16px;
-  border-left: 1px solid var(--line);
-}
 
 .ft-feature a { display: flex; flex-direction: column; height: 100%; color: inherit; }
 .ft-feature-pic { display: block; background: var(--wheat); }
@@ -2140,8 +2122,6 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   }
   .ft-feature-fill .ft-feature-pic { aspect-ratio: 16 / 9; }
   .ft-hero > .ft-picks { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-  /* The photo runs edge to edge on phones; the related headlines keep the page margin. */
-  .ft-feature .ft-related { margin-left: 14px; margin-right: 14px; }
   .ft-row { display: block; }
   .ft-row > * + * { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
   .ft-card a { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: start; background: transparent; }
@@ -2366,8 +2346,12 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .event-cal-label, .event-cal-links { display: block; }
 }
 
-@media (max-width: 520px) {
-  .ft-feature .ft-related { grid-template-columns: minmax(0, 1fr); }
-  .ft-feature .ft-related li + li { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .ft-feature .ft-related li + li::before { display: none; }
+/* Homepage hero, approved 11 Dec 2026: a wider homepage gives the lead
+   photo room to grow to the height of the lead story and Next gathering,
+   while the side columns keep their width. The middle column stretches so
+   its divider runs the full height of the row. */
+@media (min-width: 981px) {
+  body.home .wrap { width: min(1360px, calc(100% - 40px)); }
+  body.home .ft-hero { grid-template-columns: 355px minmax(0, 1fr) 213px; }
+  body.home .ft-feature-fill { align-self: stretch; }
 }

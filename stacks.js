@@ -1125,11 +1125,12 @@
     }
     var lead = articles[0];
     var leadHref = pieceHref("articles/", lead.slug);
-    /* Two stacked related headlines under the lead story, and two more
-       side by side under the hero photo, as on ft.com, so both columns
-       fill the top row. */
-    var related = articles.slice(1, 3);
-    var photoRelated = articles.slice(3, 5);
+    /* Homepage hero (approved 11 Dec 2026): the lead story plus one related
+       headline on the left, the large 16:9 lead photo on its own in the
+       middle, and Next gathering on the right. The next stories follow in
+       Top stories, so nothing repeats. */
+    var related = articles.slice(1, 2);
+    var photoRelated = [];
     function relatedListHtml(list) {
       return list.length ? '<ul class="ft-related">' + list.map(function (article) {
         return '<li><a href="' + pieceHref("articles/", article.slug) + '">' + esc(article.title) + '</a></li>';
@@ -1179,7 +1180,7 @@
       featureHtml = featureHtml.replace(/<\/div>$/, relatedHtml + '</div>');
     }
 
-    var top = articles.slice(5, 8);
+    var top = articles.slice(2, 5);
     var topHtml = top.length
       ? '<section class="ft-slice" aria-label="Top stories">' +
         '<h2 class="ft-slice-head"><a href="articles/">Top stories</a></h2>' +
