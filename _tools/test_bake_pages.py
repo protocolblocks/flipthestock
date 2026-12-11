@@ -348,6 +348,28 @@ class BakedPages(unittest.TestCase):
         self.assertNotIn("height: 100%", pic)
 
 
+    def test_homepage_related_headlines_sit_under_the_hero_photo(self):
+        grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
+        lead = re.search(r'<div class="ft-lead">.*?</div>', grid, re.S).group(0)
+        feature = re.search(r'<div class="ft-feature[^"]*">.*?</ul></div>|<div class="ft-feature[^"]*">.*?</div>', grid, re.S).group(0)
+        self.assertNotIn("ft-related", lead)
+        if 'class="ft-related"' in grid:
+            self.assertIn('<ul class="ft-related">', feature)
+            self.assertLess(feature.index("ft-feature-pic"), feature.index("ft-related"))
+        css = (ROOT / "site.css").read_text()
+        strip = re.search(r"\n\.ft-feature \.ft-related \{(.*?)\}", css, re.S).group(1)
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr))", strip)
+        self.assertIn("border-top: 1px solid", strip)
+
+    def test_homepage_next_gathering_hides_time_zone_hint(self):
+        css = (ROOT / "site.css").read_text()
+        rule = re.search(r"\n\.next-box \.when-hint \{(.*?)\}", css, re.S)
+        self.assertIsNotNone(rule)
+        self.assertIn("display: none", rule.group(1))
+        events = (ROOT / "events" / "index.html").read_text()
+        self.assertIn('class="when-hint"', events)
+
+
 class TopicPagesAndArticleFoot(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

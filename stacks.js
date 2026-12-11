@@ -1132,10 +1132,12 @@
       '<h2>' + esc(lead.title) + '</h2>' +
       '<p class="ft-dek">' + esc(lead.dek) + '</p></a>' +
       stampHtml(lead.date) +
-      (related.length ? '<ul class="ft-related">' + related.map(function (article) {
-        return '<li><a href="' + pieceHref("articles/", article.slug) + '">' + esc(article.title) + '</a></li>';
-      }).join("") + '</ul>' : '') +
       '</div>';
+    /* The two related headlines sit under the hero photo, as on ft.com,
+       so the middle column fills the space beside the lead story. */
+    var relatedHtml = related.length ? '<ul class="ft-related">' + related.map(function (article) {
+      return '<li><a href="' + pieceHref("articles/", article.slug) + '">' + esc(article.title) + '</a></li>';
+    }).join("") + '</ul>' : '';
 
     var featureHtml = '<div class="ft-feature"></div>';
     var leadImg = articleImage(lead);
@@ -1165,6 +1167,10 @@
         }) + '</span>' +
         '<span class="ft-feature-panel"><span class="ft-tag">Featured meme</span>' +
         '<span class="ft-feature-title">' + esc(meme.caption || "") + '</span></span></a></div>';
+    }
+
+    if (relatedHtml) {
+      featureHtml = featureHtml.replace(/<\/div>$/, relatedHtml + '</div>');
     }
 
     var top = articles.slice(3, 6);
