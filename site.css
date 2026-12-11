@@ -2346,12 +2346,11 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .event-cal-label, .event-cal-links { display: block; }
 }
 
-/* Homepage hero, approved 11 Dec 2026: a wider homepage gives the lead
-   photo room to grow to the height of the lead story and Next gathering,
-   while the side columns keep their width. The middle column stretches so
-   its divider runs the full height of the row. */
+/* Homepage hero, approved 11 Dec 2026: the homepage uses the same
+   container width as every other page. The side columns keep their usual
+   width and the lead photo takes the middle. The middle column stretches
+   so its divider runs the full height of the row. */
 @media (min-width: 981px) {
-  body.home .wrap { width: min(1360px, calc(100% - 40px)); }
   body.home .ft-hero { grid-template-columns: 355px minmax(0, 1fr) 213px; }
   body.home .ft-feature-fill { align-self: stretch; }
 }

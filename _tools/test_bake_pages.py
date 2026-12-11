@@ -367,11 +367,18 @@ class BakedPages(unittest.TestCase):
         self.assertNotIn("ft-related", feature)
         css = (ROOT / "site.css").read_text()
         self.assertNotIn(".ft-feature .ft-related", css)
-        wide = re.search(r"@media \(min-width: 981px\) \{\s*body\.home \.wrap \{(.*?)\}\s*body\.home \.ft-hero \{(.*?)\}\s*body\.home \.ft-feature-fill \{(.*?)\}", css, re.S)
+        wide = re.search(r"@media \(min-width: 981px\) \{\s*body\.home \.ft-hero \{(.*?)\}\s*body\.home \.ft-feature-fill \{(.*?)\}", css, re.S)
         self.assertIsNotNone(wide)
-        self.assertIn("min(1360px, calc(100% - 40px))", wide.group(1))
-        self.assertIn("grid-template-columns: 355px minmax(0, 1fr) 213px", wide.group(2))
-        self.assertIn("align-self: stretch", wide.group(3))
+        self.assertIn("grid-template-columns: 355px minmax(0, 1fr) 213px", wide.group(1))
+        self.assertIn("align-self: stretch", wide.group(2))
+        # The homepage shares the site-wide container width: no homepage override.
+        self.assertNotIn("1360px", css)
+        self.assertIsNone(re.search(r"body\.home[^{]*\.wrap\s*\{", css))
+        self.assertIsNone(re.search(r"\.home\s+\.wrap\s*\{", css))
+        self.assertRegex(css, r"--wrap:\s*1180px;")
+        self.assertRegex(css, r"\n\.wrap \{ width: min\(var\(--wrap\), calc\(100% - 40px\)\);")
+        home_tag = re.search(r"<body[^>]*>", self.home).group(0)
+        self.assertIn('class="home"', home_tag)
 
     def test_homepage_stories_do_not_repeat(self):
         grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
