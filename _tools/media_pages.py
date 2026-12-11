@@ -490,8 +490,12 @@ def meme_embed_html(meme: dict) -> str:
 
 
 def nominator_html(item: dict) -> str:
-    """Optional library.js "nominator" field: the X handle of the reader who nominated a pick."""
-    handle = str(item.get("nominator") or "").strip().lstrip("@")
+    """Optional library.js "nominated_by" field (older name: "nominator"): the X handle of the
+    reader who nominated a pick. Empty when absent, malformed, or FlipTheStock."""
+    raw = item.get("nominated_by")
+    if raw is None or str(raw).strip() == "":
+        raw = item.get("nominator")
+    handle = str(raw or "").strip().lstrip("@")
     if not re.match(r"^[A-Za-z0-9_]{1,15}$", handle) or handle.lower() == "flipthestock":
         return ""
     return (

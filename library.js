@@ -10,6 +10,10 @@
    Meme src is a path from the memes folder, for example "wall/poster.jpg".
    Optional width and height on memes and video posters are the intrinsic pixel size.
    Meme href, when set, is an https link back to the X post.
+   Optional nominated_by on a meme or video is the X handle of the reader who
+   nominated it, without the @, for example nominated_by: "handle".
+   It appears beside the credit as "Reader’s pick · nominated by @handle".
+   Leave it out unless a reader really nominated the pick. Never list FlipTheStock.
    date on a meme or video is the day it was added to the site, YYYY-MM-DD
    in America/Edmonton (Mountain time). The homepage stamp uses this,
    falling back to the original post or upload date for older entries.

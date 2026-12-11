@@ -31,16 +31,20 @@
   var BLOCKED_X_HANDLES = { flipthestock: true };
 
   function xHandle(value) {
-    var handle = String(value || "").replace(/^@/, "");
+    var handle = String(value || "").trim().replace(/^@+/, "");
     if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) return "";
     if (BLOCKED_X_HANDLES[handle.toLowerCase()]) return "";
     return handle;
   }
 
-  // Optional library.js field "nominator": the X handle of the reader who
-  // nominated a picked meme or video. Renders "Reader’s pick · nominated by @handle".
+  // Optional library.js field "nominated_by" (older name: "nominator"): the X
+  // handle of the reader who nominated a picked meme or video. Renders
+  // "Reader’s pick · nominated by @handle". Empty when absent or not a valid handle.
   function nominatorHtml(item) {
-    var handle = xHandle(item && item.nominator);
+    if (!item) return "";
+    var value = item.nominated_by;
+    if (value === undefined || value === null || String(value).trim() === "") value = item.nominator;
+    var handle = xHandle(value);
     if (!handle) return "";
     return '<span class="nominator">Reader’s pick · nominated by ' +
       '<a href="https://x.com/' + handle + '" target="_blank" rel="noopener noreferrer">@' + esc(handle) + '</a></span>';
@@ -1237,7 +1241,8 @@
         }) + '</span>' +
         '<span class="ft-card-body"><span class="ft-tag">' + tag + '</span>' +
         '<span class="ft-card-title">' + esc(meme.caption) + '</span>' +
-        (when ? '<span class="ft-stamp">' + esc(when) + '</span>' : '') + '</span></a></article>';
+        (when ? '<span class="ft-stamp">' + esc(when) + '</span>' : '') + '</span></a>' +
+        nominatorHtml(meme) + '</article>';
     }).join("");
   };
 
@@ -1263,7 +1268,8 @@
         }) + '<span class="ft-play" aria-hidden="true"></span></span>' +
         '<span class="ft-card-body"><span class="ft-tag">' + (index === 0 ? "Featured video" : "Video") + '</span>' +
         '<span class="ft-card-title">' + esc(video.title) + '</span>' +
-        (note ? '<span class="ft-stamp">' + esc(note) + '</span>' : '') + '</span></a></article>';
+        (note ? '<span class="ft-stamp">' + esc(note) + '</span>' : '') + '</span></a>' +
+        nominatorHtml(video) + '</article>';
     }).join("");
   };
 

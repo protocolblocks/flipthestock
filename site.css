@@ -530,6 +530,7 @@ a.credit { color: var(--teal); font-weight: 600; text-decoration: underline; tex
 a.credit:hover { color: var(--teal); }
 .nominator { display: inline-block; margin-top: 6px; margin-left: 12px; font-size: 13px; color: var(--muted); }
 .nominator a { color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ft-card > .nominator { display: block; margin: 6px 0 0; }
 
 .reel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 20px; margin-top: 28px; }
 .video { padding-top: 16px; border-top: 1px solid var(--ink); scroll-margin-top: 108px; }
