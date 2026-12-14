@@ -647,6 +647,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/MustStopMurad/status/2132170520493785471",
+      poster: "videos/posters/2026-12-13-six-nine-believers-aint-no-chart.jpg",
+      date: "2026-12-14",
+      width: 1200,
+      height: 675,
+      title: "Six-nine believers, set to a song",
+      note: "Murad, 13 December 2026. About two and a half minutes. An anime-styled music-video edit credited to @arcane_vault, set to an auto-tuned track whose lyrics run as subtitles (“I believe in somethin’”, “six-nine believers ain’t no chart”), closing on a glitching “Flip the stock market” card.",
+      credit: "Post on X · @MustStopMurad"
+    },
+    {
       x: "https://x.com/MustStopMurad/status/2131123954639376464",
       poster: "videos/posters/2026-12-10-murads-supercycle-speech-recut-as-a-manifesto.jpg",
       date: "2026-12-11",
