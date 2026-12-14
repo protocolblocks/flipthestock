@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-11T04:40:18-06:00",
-  "total": 241850,
+  "updated_at": "2026-12-14T04:41:19-06:00",
+  "total": 241852,
   "label": "Wallets holding SPX",
   "note": "This counts wallets with a non-zero balance, including exchange and contract wallets. Wallets are counted per chain, so someone holding on more than one chain is counted more than once. The total adds the Ethereum token to the bridged copies on Base and Solana. Bridged copies on BNB Chain and Sui are omitted because no reliable free source returned a current figure.",
   "chains": [
@@ -8,7 +8,7 @@
       "id": "ethereum",
       "name": "Ethereum",
       "contract": "0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C",
-      "holders": 49856,
+      "holders": 49883,
       "source": "Ethplorer",
       "source_url": "https://ethplorer.io/address/0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c"
     },
@@ -16,7 +16,7 @@
       "id": "base",
       "name": "Base",
       "contract": "0x50dA645f148798F68EF2d7dB7C1CB22A6819bb2C",
-      "holders": 113777,
+      "holders": 113770,
       "source": "GeckoTerminal",
       "source_url": "https://www.geckoterminal.com/base/tokens/0x50da645f148798f68ef2d7db7c1cb22a6819bb2c"
     },
@@ -24,7 +24,7 @@
       "id": "solana",
       "name": "Solana",
       "contract": "J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr",
-      "holders": 78217,
+      "holders": 78199,
       "source": "GeckoTerminal",
       "source_url": "https://www.geckoterminal.com/solana/tokens/J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr"
     }
@@ -178,32 +178,41 @@
         "base": 113777,
         "solana": 78217
       }
+    },
+    {
+      "date": "2026-12-14",
+      "total": 241852,
+      "chains": {
+        "ethereum": 49883,
+        "base": 113770,
+        "solana": 78199
+      }
     }
   ],
   "concentration": {
-    "as_of": "2026-12-09T04:38:08-06:00",
+    "as_of": "2026-12-14T04:41:19-06:00",
     "source": "Blockscout",
     "source_url": "https://eth.blockscout.com/token/0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C",
     "chain": "ethereum",
     "chain_name": "Ethereum",
     "total_supply": 1000000000.0,
     "decimals": 8,
-    "holder_count": 49910,
-    "top10_pct": 12.8699,
-    "next90_pct": 27.434,
-    "other_pct": 28.3598,
-    "exchange_pct": 12.5995,
-    "pool_pct": 1.4548,
-    "bridge_pct": 10.3807,
+    "holder_count": 49957,
+    "top10_pct": 12.8884,
+    "next90_pct": 27.2093,
+    "other_pct": 28.0185,
+    "exchange_pct": 13.0677,
+    "pool_pct": 1.5211,
+    "bridge_pct": 10.3937,
     "burn_pct": 6.9013,
-    "excluded_count": 34,
+    "excluded_count": 35,
     "holders_fetched": 400,
     "rows": [
       {
         "id": "top10",
         "label": "Top 10 wallets",
         "description": "The ten largest wallets, not counting the groups below.",
-        "pct": 12.8699,
+        "pct": 12.8884,
         "display_pct": 12.9,
         "count": 10
       },
@@ -211,39 +220,39 @@
         "id": "next90",
         "label": "Wallets 11\u2013100",
         "description": "The next 90 largest wallets, not counting the groups below.",
-        "pct": 27.434,
-        "display_pct": 27.4,
+        "pct": 27.2093,
+        "display_pct": 27.2,
         "count": 90
       },
       {
         "id": "other",
         "label": "All other wallets",
         "description": "Every remaining wallet outside the top 100.",
-        "pct": 28.3598,
-        "display_pct": 28.4,
-        "count": 49776
+        "pct": 28.0185,
+        "display_pct": 28.0,
+        "count": 49822
       },
       {
         "id": "exchanges",
         "label": "Exchanges",
         "description": "Tokens held on exchanges for customers.",
-        "pct": 12.5995,
-        "display_pct": 12.6,
-        "count": 28
+        "pct": 13.0677,
+        "display_pct": 13.1,
+        "count": 29
       },
       {
         "id": "pools",
         "label": "Trading pools",
         "description": "Tokens locked in Uniswap and other DEX liquidity pools.",
-        "pct": 1.4548,
-        "display_pct": 1.4,
+        "pct": 1.5211,
+        "display_pct": 1.5,
         "count": 3
       },
       {
         "id": "bridged",
         "label": "Bridged to other chains",
         "description": "Tokens locked in bridges that back SPX6900 on Solana, Base and other chains.",
-        "pct": 10.3807,
+        "pct": 10.3937,
         "display_pct": 10.4,
         "count": 2
       },
@@ -262,7 +271,7 @@
         "category": "bridge",
         "reason": "Wormhole Token Bridge",
         "label": "Wormhole: Token Bridge",
-        "share_pct": 10.3278
+        "share_pct": 10.3408
       },
       {
         "address": "0x000000000000000000000000000000000000dead",
@@ -283,21 +292,21 @@
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Kraken 245",
-        "share_pct": 2.3327
+        "share_pct": 2.337
       },
       {
         "address": "0x52c77b0cb827afbad022e6d6caf2c44452edbc39",
         "category": "pool",
         "reason": "liquidity pool/DEX pair (uniswap SPX/WETH)",
         "label": "Uniswap V2: SPX 10",
-        "share_pct": 1.3967
+        "share_pct": 1.461
       },
       {
         "address": "0xd2dd7b597fd2435b6db61ddf48544fd931e6869f",
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Kraken 246",
-        "share_pct": 1.3194
+        "share_pct": 1.292
       },
       {
         "address": "0xb0a3a2b60e969afd26561429aa4c1444c57e4411",
@@ -311,7 +320,7 @@
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Bitpanda 18",
-        "share_pct": 0.944
+        "share_pct": 0.9425
       },
       {
         "address": "0xf35a6bd6e0459a4b53a27862c51a2a7292b383d1",
@@ -325,7 +334,14 @@
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Gate.io: Deposit Address",
-        "share_pct": 0.5845
+        "share_pct": 0.6858
+      },
+      {
+        "address": "0x651641299c7ec0aa44ad7ed9b7e12702fed2022f",
+        "category": "exchange",
+        "reason": "exchange wallet",
+        "label": "Bybit: Wallet 56",
+        "share_pct": 0.5679
       },
       {
         "address": "0x9b0c45d46d386cedd98873168c36efd0dcba8d46",
@@ -353,63 +369,56 @@
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Crypto.com Exchange: Hot Wallet",
-        "share_pct": 0.2192
-      },
-      {
-        "address": "0xf89d7b9c864f589bbf53a82105107622b35eaa40",
-        "category": "exchange",
-        "reason": "exchange wallet",
-        "label": "Bybit: Hot Wallet",
-        "share_pct": 0.2166
+        "share_pct": 0.2194
       },
       {
         "address": "0x93228d328c9c74c2bfe9f97638bbb5ef322f2bd5",
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Bybit: Wallet 4",
-        "share_pct": 0.1749
+        "share_pct": 0.1786
       },
       {
         "address": "0x9642b23ed1e01df1092b92641051881a322f5d4e",
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "MEXC 21",
-        "share_pct": 0.1686
-      },
-      {
-        "address": "0x651641299c7ec0aa44ad7ed9b7e12702fed2022f",
-        "category": "exchange",
-        "reason": "exchange wallet",
-        "label": "Bybit: Wallet 56",
-        "share_pct": 0.1568
+        "share_pct": 0.1746
       },
       {
         "address": "0xa023f08c70a23abc7edfc5b6b5e171d78dfc947e",
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Crypto.com 22",
-        "share_pct": 0.1444
+        "share_pct": 0.1445
       },
       {
-        "address": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+        "address": "0xf89d7b9c864f589bbf53a82105107622b35eaa40",
         "category": "exchange",
         "reason": "exchange wallet",
-        "label": "Coinbase Exchange: Hot Wallet",
-        "share_pct": 0.1303
+        "label": "Bybit: Hot Wallet",
+        "share_pct": 0.1431
       },
       {
         "address": "0xcc282e2004428939ee5149a9e7872f0b4d5d5ec7",
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Kraken: Hot Wallet 3",
-        "share_pct": 0.123
+        "share_pct": 0.1237
+      },
+      {
+        "address": "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43",
+        "category": "exchange",
+        "reason": "exchange wallet",
+        "label": "Coinbase Exchange: Hot Wallet",
+        "share_pct": 0.1014
       },
       {
         "address": "0x91dca37856240e5e1906222ec79278b16420dc92",
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Indodax: Hot Wallet",
-        "share_pct": 0.0919
+        "share_pct": 0.0818
       },
       {
         "address": "0x446b86a33e2a438f569b15855189e3da28d027ba",
@@ -419,11 +428,11 @@
         "share_pct": 0.0804
       },
       {
-        "address": "0x0d0707963952f2fba59dd06f2b425ace40b492fe",
+        "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
         "category": "exchange",
         "reason": "exchange wallet",
-        "label": "Gate.io: Hot Wallet",
-        "share_pct": 0.0629
+        "label": "KuCoin: Hot Wallet",
+        "share_pct": 0.0701
       },
       {
         "address": "0x3154cf16ccdb4c6d922629664174b904d80f2c35",
@@ -433,6 +442,13 @@
         "share_pct": 0.0528
       },
       {
+        "address": "0x33a64dcdfa041befebc9161a3e0c6180cd94fa89",
+        "category": "exchange",
+        "reason": "exchange wallet",
+        "label": "CoinSpot: Hot Wallet",
+        "share_pct": 0.0517
+      },
+      {
         "address": "0xdd276dc5223d0120f9bf1776f38957cc8da23cb0",
         "category": "exchange",
         "reason": "exchange wallet",
@@ -440,11 +456,18 @@
         "share_pct": 0.05
       },
       {
+        "address": "0xb8e6d31e7b212b2b7250ee9c26c56cebbfbe6b23",
+        "category": "exchange",
+        "reason": "exchange wallet",
+        "label": "KuCoin: Hot Wallet",
+        "share_pct": 0.0471
+      },
+      {
         "address": "0xab782bc7d4a2b306825de5a7730034f8f63ee1bc",
         "category": "exchange",
         "reason": "exchange wallet",
         "label": "Bitvavo: Hot 3",
-        "share_pct": 0.0481
+        "share_pct": 0.0459
       },
       {
         "address": "0x5b71d5fd6bb118665582dd87922bf3b9de6c75f9",
@@ -465,7 +488,7 @@
         "category": "pool",
         "reason": "liquidity pool/DEX pair (uniswap SPX/SPX)",
         "label": "JamUniswapV2Pair",
-        "share_pct": 0.0313
+        "share_pct": 0.032
       },
       {
         "address": "0xdb861e302ef7b7578a448e951aede06302936c28",
@@ -479,7 +502,7 @@
         "category": "pool",
         "reason": "liquidity pool/DEX pair (uniswap SPX/WETH)",
         "label": "UniswapV3Pool",
-        "share_pct": 0.0268
+        "share_pct": 0.0281
       },
       {
         "address": "0x1157a2076b9bb22a85cc2c162f20fab3898f4101",
@@ -487,13 +510,6 @@
         "reason": "exchange wallet",
         "label": "FalconX: 0x115...101",
         "share_pct": 0.0254
-      },
-      {
-        "address": "0x58edf78281334335effa23101bbe3371b6a36a51",
-        "category": "exchange",
-        "reason": "exchange wallet",
-        "label": "KuCoin: Hot Wallet",
-        "share_pct": 0.0214
       }
     ],
     "note": "Shares are of the 1 billion total supply on Ethereum and add up to 100%. Exchanges, trading pools, bridges and burned tokens are shown separately. Labels come from Blockscout; pool addresses are also taken from DexScreener. Solana is omitted because no reliable free source returned a labelled list of top holders."
