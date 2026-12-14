@@ -28,6 +28,27 @@
 window.STACKS = {
   articles: [
     {
+      "slug": "beyond-the-meme",
+      "kicker": "Community",
+      "title": "An Aeon has published a book about SPX6900 and the belief behind it",
+      "date": "2026-12-14",
+      "dek": "A holder released SPX6900: Beyond the Meme on Amazon, a book about the community’s culture and beliefs that gives newcomers a longer way in than a feed of posts.",
+      "image": "articles/images/beyond-the-meme.jpg",
+      "image_alt": "A new paperback with a blank cream cover and a single teal brushstroke lies on a worn wooden desk beside a typewriter, manuscript pages and a steaming mug.",
+      "image_width": 1152,
+      "image_height": 864,
+      "voices": [
+        "0xSnipp0"
+      ],
+      "html": [
+        "<p>On Sunday, 13 December, an SPX6900 holder put a book about the community on sale. It is called <em>SPX6900: Beyond the Meme</em>. For readers who want more than short posts, it offers a longer way in.</p>",
+        "<p>The author posts on X as <a href=\"https://x.com/0xSnipp0\">@0xSnipp0</a>. The account calls itself an SPX6900 “maxi”, short for maximalist: someone who believes in one asset above all others. On Friday, 11 December, the author <a href=\"https://x.com/0xSnipp0/status/2131372580942553342\">teased the project</a>. They described a book “exploring the history, culture, psychology and collective belief behind SPX6900.” They added: “Not just another crypto book. A book about the movement.”</p>",
+        "<p>Two days later, the author <a href=\"https://x.com/0xSnipp0/status/2132189506057150475\">said it was live</a>. It is sold on Amazon as a <a href=\"https://www.amazon.com/dp/B0HVXRB9FJ\">Kindle e-book</a> and a <a href=\"https://www.amazon.com/dp/B0HVY4ZGYY\">paperback</a>. The full title adds <em>Internet Culture, the Memecoin Supercycle and the Economics of Belief</em>. A memecoin is a token built around internet culture rather than a company. The author <a href=\"https://x.com/0xSnipp0/status/2132191045865844910\">lists the prices</a> as US$4.99 and US$9.99. They call it an independent book and say plainly that they hold SPX6900.</p>",
+        "<p>Aeons, as holders call themselves, passed the news around quickly. The announcement drew more than 100 likes, and many holder accounts reposted it. The Kindle listing calls it Book 1 of “The Conviction Series”, which suggests more may follow.</p>",
+        "<p>It joins a small shelf of books by holders. Others, such as <a href=\"https://www.amazon.com/dp/B0FC4BGVKJ\"><em>SPX6900: Stop Trading, Start Believing!</em></a>, are already on Amazon. This site has not read the new book, so it cannot say how well it tells the story. Still, it marks a quiet change. A community that grew up on posts and memes now has a record that can sit on a shelf.</p>"
+      ]
+    },
+    {
       "slug": "rewards-in-spx6900",
       "kicker": "Ecosystem",
       "title": "Coinbase card holders say they can now earn rewards in SPX6900",
