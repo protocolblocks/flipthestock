@@ -424,6 +424,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-14-lisbon-sticker.jpg",
+      date: "2026-12-14",
+      width: 1000,
+      height: 1778,
+      alt: "A grey metal gas meter box on a weathered wall in Lisbon, embossed and labelled “GÁS”. A yellow sticker reading “SPX6900” in large black letters, with smaller text including “Open this bag if the system is getting to you”, is stuck across the door below a sticker of a smiling cap tagged @CAP_SCRAP.",
+      caption: "A Lisbon gas box, labelled twice: once for the utility, once for the belief.",
+      credit: "Post on X · @AeonReborn",
+      href: "https://x.com/AeonReborn/status/2131736266962317597"
+    },
+    {
       src: "wall/2026-12-11-believers-curve.jpg",
       date: "2026-12-11",
       width: 1000,
