@@ -46,18 +46,6 @@ DESCRIPTION:Announced by @MustStopMurad as the first major New York meetup.
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
-UID:volleyball-vol-25@flipthestock.com
-DTSTAMP:20261129T190000Z
-DTSTART:20261129T190000Z
-SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 25
-LOCATION:Online on X
-DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
-  posted on Saturday.\nHosted by @MustStopMurad\nAnnounced here: https://x.
- com/MustStopMurad/status/2126824413571985785\nAll gatherings: https://www.
- flipthestock.com/events/
-URL:https://www.flipthestock.com/events/
-END:VEVENT
-BEGIN:VEVENT
 UID:art-basel-miami-2026@flipthestock.com
 DTSTAMP:20261205T070000Z
 DTSTART:20261204T230000Z
@@ -134,10 +122,9 @@ DTSTART:20261213T190000Z
 SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 27
 LOCATION:Online on X
 DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
-  posted on Saturday.\nExpected: this date follows the usual pattern and ha
- s not been confirmed yet.\nHosted by @MustStopMurad\nAnnounced here: https
- ://x.com/MustStopMurad/status/2126824413571985785\nAll gatherings: https:/
- /www.flipthestock.com/events/
+  posted on Saturday.\nHosted by @MustStopMurad\nAnnounced here: https://x.
+ com/MustStopMurad/status/2131911617524715917\nAll gatherings: https://www.
+ flipthestock.com/events/
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
@@ -165,6 +152,32 @@ DESCRIPTION:The regular Crypto Curious Amsterdam meetup\, 7:30 p.m. local t
  tup.com/amsterdam-crypto-curious/events/317383380/\nAnnounced here: https:
  //x.com/InnerCapital89/status/2131360975840268374\nAll gatherings: https:/
  /www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:volleyball-vol-28@flipthestock.com
+DTSTAMP:20261220T190000Z
+DTSTART:20261220T190000Z
+SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 28
+LOCATION:Online on X
+DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
+  posted on Saturday.\nExpected: this date follows the usual pattern and ha
+ s not been confirmed yet.\nHosted by @MustStopMurad\nAnnounced here: https
+ ://x.com/MustStopMurad/status/2131911617524715917\nAll gatherings: https:/
+ /www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:mondaeon-2026-12-21@flipthestock.com
+DTSTAMP:20261221T211500Z
+DTSTART:20261221T211500Z
+SUMMARY:Mondaeon
+LOCATION:Online on X
+DESCRIPTION:Usually 4:15 p.m. Eastern\, 9:15 p.m. UTC\, with @sebstrail. Th
+ e link is typically posted the same day.\nExpected: this date follows the 
+ usual pattern and has not been confirmed yet.\nHosted by @MikeFlipthe500\n
+ Announced here: https://x.com/MikeFlipthe500/status/2127455577076879717\nA
+ ll gatherings: https://www.flipthestock.com/events/
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
