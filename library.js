@@ -679,6 +679,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/Azurik27/status/2132648843695239309",
+      poster: "videos/posters/2026-12-14-bitcoin-pins-warren-buffett-then-a-leap-of-faith.jpg",
+      date: "2026-12-15",
+      width: 1056,
+      height: 836,
+      title: "Bitcoin pins Warren Buffett, then a leap of faith",
+      note: "Azurik, 14 December 2026. About eight seconds. A wrestling edit in which a Bitcoin-headed fighter pins a Warren Buffett figure labelled “Standard & Poor’s 500”, before a wrestler leaps from the top of a steel cage towards a crowd captioned “Crypto Twitter”.",
+      credit: "Post on X · @Azurik27"
+    },
+    {
       x: "https://x.com/MustStopMurad/status/2132170520493785471",
       poster: "videos/posters/2026-12-13-six-nine-believers-aint-no-chart.jpg",
       date: "2026-12-14",
