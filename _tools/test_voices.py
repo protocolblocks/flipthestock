@@ -128,11 +128,13 @@ class VoicesPageTests(unittest.TestCase):
             byline_end = page.index('<div class="byline">')
             self.assertLess(byline_end, page.index("article-voices"), a["slug"])
             found = re.findall(
-                r'<a href="https://x\.com/([A-Za-z0-9_]+)" target="_blank" rel="noopener noreferrer">@([A-Za-z0-9_]+)</a>',
+                r'<a href="\.\./\.\./voices/#([a-z0-9_]+)">@([A-Za-z0-9_]+)</a> '
+                r'<a class="voice-x" href="https://x\.com/([A-Za-z0-9_]+)" target="_blank" rel="noopener noreferrer"',
                 line,
             )
-            self.assertEqual([f[0] for f in found], voices, a["slug"])
+            self.assertEqual([f[0] for f in found], [v.lower() for v in voices], a["slug"])
             self.assertEqual([f[1] for f in found], voices, a["slug"])
+            self.assertEqual([f[2] for f in found], voices, a["slug"])
         self.assertGreater(seen, 0)
 
     def test_share_on_x_includes_voices(self):

@@ -555,12 +555,15 @@ def share_text(title: str, voices: list[str]) -> str:
     return title + " — with " + " ".join("@" + h for h in chosen)
 
 
-def voices_html(voices: list[str]) -> str:
+def voices_html(voices: list[str], prefix: str = "../../") -> str:
+    """Each handle links to its entry on /voices/; a small X link beside it opens the profile."""
     if not voices:
         return ""
     links = ", ".join(
-        '<a href="https://x.com/%s" target="_blank" rel="noopener noreferrer">@%s</a>'
-        % (esc(h), esc(h))
+        '<a href="%svoices/#%s">@%s</a> '
+        '<a class="voice-x" href="https://x.com/%s" target="_blank" rel="noopener noreferrer" '
+        'aria-label="@%s on X" title="@%s on X">X<span aria-hidden="true">&#8599;</span></a>'
+        % (esc(prefix), esc(h.lower()), esc(h), esc(h), esc(h), esc(h))
         for h in voices
     )
     return '          <p class="article-voices">Voices in this story: %s</p>\n' % links
@@ -965,6 +968,7 @@ STATIC_SITEMAP = [
     ("/market-data/", "2026-11-26"),
     ("/diamond-hands/", "2026-12-09"),
     ("/sources/", "2026-12-09"),
+    ("/voices/", "2026-12-15"),
     ("/contact/", "2026-11-24"),
 ]
 
@@ -1166,6 +1170,11 @@ def main() -> int:
     removed = remove_stale({a["slug"] for a in articles})
     for slug in removed:
         print("removed stale articles/%s/" % slug)
+    import build_voices  # noqa: E402  (imports this module)
+    if build_voices.build(stacks=stacks):
+        print("wrote voices/index.html")
+    else:
+        print("unchanged voices/index.html")
     topic_written, topic_total = write_topic_pages(articles)
     topic_removed = remove_stale_topics({slug for slug, _label, _group in topic_groups(articles)})
     for slug in topic_removed:

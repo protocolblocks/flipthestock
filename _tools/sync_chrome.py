@@ -29,6 +29,7 @@ PAGES = [
     ("market-data/index.html", "../", "Market Data", "newsletter-email-market-data", "market-data"),
     ("diamond-hands/index.html", "../", "Diamond Hands", "newsletter-email-diamond-hands", "diamond-hands"),
     ("sources/index.html", "../", None, "newsletter-email-sources", "sources"),
+    ("voices/index.html", "../", None, "newsletter-email-voices", "voices"),
     ("contact/index.html", "../", None, "newsletter-email-contact", "contact"),
     ("thanks/index.html", "../", None, None, None),
     ("404.html", "/", None, None, None),
@@ -118,7 +119,7 @@ def footer(p, has_form):
         col("Sections", [a(r, "Home"), a(p + "articles/", "Articles"), a(p + "market-data/", "Market Data"),
                          a(p + "diamond-hands/", "Diamond Hands"), a(p + "events/", "Events"), a(p + "videos/", "Videos"), a(p + "memes/", "Memes"),
                          a(p + "explained/", "Explained")]),
-        col("Community", [a(p + "contact/", "Contact"), a(p + "sources/", "Sources and method"),
+        col("Community", [a(p + "contact/", "Contact"), a(p + "voices/", "Voices"), a(p + "sources/", "Sources and method"),
                            a(nl, "Newsletter"), a(p + "events/calendar.ics", "Gatherings calendar"),
                            a(p + "feed.xml", "RSS")]),
         col("SPX6900", [ext("https://spx6900.com", "Official site: spx6900.com"),
@@ -330,6 +331,10 @@ def apply_font_preloads(html: str, is_home: bool) -> str:
 def sync():
     for path, p, current, input_id, tag in all_pages():
         f = ROOT / path
+        if not f.exists():
+            # e.g. voices/index.html before its first build; build_articles.py creates it.
+            print("skipped (missing)", path)
+            continue
         html = f.read_text()
         html = strip_google_fonts(html)
         html = apply_font_preloads(html, path == "index.html")

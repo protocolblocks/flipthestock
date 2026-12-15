@@ -71,7 +71,7 @@ for (const a of articles) {
   if (voices.length) {
     withVoices += 1;
     assert(!!line && line[1].indexOf("Voices in this story: ") === 0, a.slug + ": voices line present");
-    const linked = line ? Array.from(line[1].matchAll(/href="https:\/\/x\.com\/([A-Za-z0-9_]+)" target="_blank" rel="noopener noreferrer">@([A-Za-z0-9_]+)</g)).map(m => m[1]) : [];
+    const linked = line ? Array.from(line[1].matchAll(/<a href="\.\.\/voices\/#([a-z0-9_]+)">@([A-Za-z0-9_]+)<\/a> <a class="voice-x" href="https:\/\/x\.com\/([A-Za-z0-9_]+)" target="_blank" rel="noopener noreferrer"/g)).filter(m => m[1] === m[2].toLowerCase() && m[3] === m[2]).map(m => m[2]) : [];
     assert(JSON.stringify(linked) === JSON.stringify(voices), a.slug + ": voices line links " + voices.join(", "));
     const byline = html.indexOf('<div class="byline">');
     assert(byline !== -1 && html.indexOf("article-voices") > byline, a.slug + ": voices line follows the byline");
@@ -86,7 +86,8 @@ for (const a of articles) {
   const page = staticPage(a.slug);
   if (page) {
     const staticLine = page.match(/<p class="article-voices">([\s\S]*?)<\/p>/);
-    assert(!!staticLine === !!line && (!line || staticLine[1] === line[1]), a.slug + ": voices line matches static page");
+    // Static pages live one folder deeper (articles/<slug>/), so their links use ../../voices/.
+    assert(!!staticLine === !!line && (!line || staticLine[1] === line[1].replace(/href="\.\.\/voices\//g, 'href="../../voices/')), a.slug + ": voices line matches static page");
     assert(shareTextOf(page) === text, a.slug + ": share text matches static page");
   }
 }
@@ -97,7 +98,7 @@ window.STACKS.articles.push({ slug: "zz-test-voices", title: "Test piece", kicke
   voices: ["@Alpha", "alpha", "FlipTheStock", "@flipthestock", "bad handle", "Beta_2"] });
 let html = render("zz-test-voices");
 let line = html.match(/<p class="article-voices">([\s\S]*?)<\/p>/);
-assert(line && /@Alpha<\/a>, <a [^>]*>@Beta_2<\/a>$/.test(line[1]), "leading @ stripped, duplicates and bad handles dropped, FlipTheStock dropped");
+assert(line && /@Alpha<\/a> <a class="voice-x"[^>]*>.*?<\/a>, <a href="\.\.\/voices\/#beta_2">@Beta_2<\/a> <a class="voice-x"/.test(line[1]), "leading @ stripped, duplicates and bad handles dropped, FlipTheStock dropped");
 assert(shareTextOf(html) === "Test piece — with @Alpha @Beta_2", "share text uses cleaned handles");
 
 window.STACKS.articles.push({ slug: "zz-test-many", title: "Many voices", kicker: "Community", dek: "", html: "<p>x</p>",

@@ -1017,8 +1017,10 @@
 
   function voicesHtml(voices) {
     if (!voices.length) return "";
+    // Each handle links to its entry on /voices/; a small X link beside it opens the profile.
     return '<p class="article-voices">Voices in this story: ' + voices.map(function (h) {
-      return '<a href="https://x.com/' + esc(h) + '" target="_blank" rel="noopener noreferrer">@' + esc(h) + '</a>';
+      return '<a href="../voices/#' + esc(h.toLowerCase()) + '">@' + esc(h) + '</a> ' +
+        '<a class="voice-x" href="https://x.com/' + esc(h) + '" target="_blank" rel="noopener noreferrer" aria-label="@' + esc(h) + ' on X" title="@' + esc(h) + ' on X">X<span aria-hidden="true">&#8599;</span></a>';
     }).join(", ") + '</p>';
   }
 
