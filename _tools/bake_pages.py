@@ -35,7 +35,7 @@ import calendar_feed  # noqa: E402
 # Page -> ids of the elements that get a baked block. The renderer calls for
 # each one live in bake_render.js and in the page's inline script.
 PAGES = {
-    "index.html": ["news-grid", "meme-row", "video-row"],
+    "index.html": ["news-grid", "community-voices", "meme-row", "video-row"],
     "articles/index.html": ["stack", "rail"],
     "memes/index.html": ["stack", "rail"],
     "videos/index.html": ["stack", "rail"],

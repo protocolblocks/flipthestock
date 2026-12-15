@@ -152,7 +152,7 @@ def page_html(articles: list) -> str:
         "isPartOf": {"@type": "WebSite", "name": "Flip the Stock", "url": ORIGIN + "/"},
         "inLanguage": "en",
     }
-    header = sync_chrome.header("../", None, True)
+    header = sync_chrome.header("../", "Voices", True)
     promo = sync_chrome.promo("newsletter-email-voices", "voices")
     footer = sync_chrome.footer("../", True)
     total = len(records)
@@ -227,14 +227,42 @@ def page_html(articles: list) -> str:
     return sync_chrome.bust_asset_urls(html)
 
 
+LIBRARY = ROOT / "library.js"
+LIB_START = "  /* voiceDescriptions: generated from data/voices.json by _tools/build_voices.py. Edit data/voices.json, not here. */\n"
+LIB_END = "  /* /voiceDescriptions */\n"
+
+
+def sync_library_descriptions(check: bool = False) -> bool:
+    """Copy data/voices.json into library.js (STACKS.voiceDescriptions) for the homepage strip."""
+    text = LIBRARY.read_text()
+    desc = load_descriptions()
+    body = json.dumps(desc, ensure_ascii=False, indent=2).replace("\n", "\n  ")
+    block = LIB_START + "  voiceDescriptions: " + body + ",\n" + LIB_END
+    if LIB_START in text and LIB_END in text:
+        start = text.index(LIB_START)
+        end = text.index(LIB_END) + len(LIB_END)
+        new = text[:start] + block + text[end:]
+    else:
+        anchor = "window.STACKS = {\n"
+        if anchor not in text:
+            raise SystemExit("build_voices: library.js has no window.STACKS object")
+        new = text.replace(anchor, anchor + block, 1)
+    if new == text:
+        return False
+    if not check:
+        LIBRARY.write_text(new)
+    return True
+
+
 def build(check: bool = False, stacks: dict | None = None) -> bool:
     """Write voices/index.html if needed. Returns True if it was (or would be) changed."""
-    stacks = stacks or articles_build.load_stacks()
+    lib_changed = sync_library_descriptions(check=check)
+    stacks = articles_build.load_stacks()
     articles = articles_build.valid_articles(articles_build.load_articles(stacks))
     new = page_html(articles)
     old = PAGE.read_text() if PAGE.exists() else None
     if old == new:
-        return False
+        return lib_changed
     if not check:
         PAGE.parent.mkdir(parents=True, exist_ok=True)
         PAGE.write_text(new)

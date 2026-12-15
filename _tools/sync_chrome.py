@@ -29,14 +29,14 @@ PAGES = [
     ("market-data/index.html", "../", "Market Data", "newsletter-email-market-data", "market-data"),
     ("diamond-hands/index.html", "../", "Diamond Hands", "newsletter-email-diamond-hands", "diamond-hands"),
     ("sources/index.html", "../", None, "newsletter-email-sources", "sources"),
-    ("voices/index.html", "../", None, "newsletter-email-voices", "voices"),
+    ("voices/index.html", "../", "Voices", "newsletter-email-voices", "voices"),
     ("contact/index.html", "../", None, "newsletter-email-contact", "contact"),
     ("thanks/index.html", "../", None, None, None),
     ("404.html", "/", None, None, None),
 ]
 
 NAV = [("Home", ""), ("Articles", "articles/"), ("Market Data", "market-data/"),
-       ("Diamond Hands", "diamond-hands/"), ("Events", "events/"), ("Videos", "videos/"), ("Memes", "memes/"), ("Explained", "explained/")]
+       ("Diamond Hands", "diamond-hands/"), ("Events", "events/"), ("Videos", "videos/"), ("Memes", "memes/"), ("Explained", "explained/"), ("Voices", "voices/")]
 
 
 def header(p, current, has_form, is_home=False):

@@ -77,6 +77,7 @@ function need(name) {
 const jobs = {
   "index.html": [
     ["news-grid", "renderNews", []],
+    ["community-voices", "renderCommunityVoices", []],
     ["meme-row", "renderFrontMemes", []],
     ["video-row", "renderFrontVideos", []]
   ],

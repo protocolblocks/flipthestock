@@ -16,6 +16,7 @@
     var stacks = window.STACKS || {};
     return {
       articles: Array.isArray(stacks.articles) ? stacks.articles : [],
+      voiceDescriptions: stacks.voiceDescriptions,
       memes: Array.isArray(stacks.memes) ? stacks.memes : [],
       videos: Array.isArray(stacks.videos) ? stacks.videos : [],
       events: Array.isArray(stacks.events) ? stacks.events : []
@@ -1445,5 +1446,59 @@
     var hashPage = pageForVideoHash(videos);
     var page = hashPage || clampPage(pageFromSearch(), Math.ceil(videos.length / VIDEO_PAGE_SIZE));
     draw(page, { scroll: hashPage ? "hash" : "" });
+  };
+
+
+  // Homepage "Community voices" strip, below Latest. Shows the most recently
+  // quoted voices in the same order as /voices/ (build_voices.collect), preferring
+  // handles that have a real description in data/voices.json (copied into
+  // library.js as STACKS.voiceDescriptions by _tools/build_voices.py).
+  var COMMUNITY_VOICES_COUNT = 6;
+  var COMMUNITY_VOICES_FALLBACK = "Quoted in SPX6900 community stories.";
+
+  function communityVoiceRecords() {
+    var records = [], byKey = {};
+    sortedArticles().forEach(function (article, index) {
+      articleVoices(article).forEach(function (handle) {
+        var key = handle.toLowerCase();
+        if (!byKey[key]) {
+          byKey[key] = { handle: handle, stories: [], first: index };
+          records.push(byKey[key]);
+        }
+        if (byKey[key].stories.indexOf(article) === -1) byKey[key].stories.push(article);
+      });
+    });
+    return records.sort(function (a, b) {
+      return (a.first - b.first) || (b.stories.length - a.stories.length) ||
+        (a.handle.toLowerCase() < b.handle.toLowerCase() ? -1 : a.handle.toLowerCase() > b.handle.toLowerCase() ? 1 : 0);
+    });
+  }
+
+  function voiceDescription(handle) {
+    var map = data().voiceDescriptions;
+    var text = map && typeof map === "object" ? map[String(handle).toLowerCase()] : "";
+    return typeof text === "string" && text.trim() ? text.trim() : "";
+  }
+
+  window.renderCommunityVoices = function (root) {
+    if (!root) return;
+    var records = communityVoiceRecords();
+    var described = records.filter(function (r) { return !!voiceDescription(r.handle); });
+    var picked = described.length >= COMMUNITY_VOICES_COUNT ? described.slice(0, COMMUNITY_VOICES_COUNT) : records.slice(0, COMMUNITY_VOICES_COUNT);
+    if (!picked.length) {
+      root.innerHTML = "";
+      return;
+    }
+    root.innerHTML = '<h2 class="ft-slice-head"><a href="voices/">Community voices</a></h2>' +
+      '<ul class="voices-strip-grid">' + picked.map(function (r) {
+        var anchor = r.handle.toLowerCase();
+        var story = r.stories[0];
+        var desc = voiceDescription(r.handle) || COMMUNITY_VOICES_FALLBACK;
+        return '<li class="voices-strip-item"><p class="voices-strip-handle"><a href="voices/#' + esc(anchor) + '">@' + esc(r.handle) + '</a></p>' +
+          '<p class="voices-strip-desc">' + esc(desc) + '</p>' +
+          (story ? '<p class="voices-strip-story"><a href="' + esc(pieceHref("articles/", story.slug)) + '">' + esc(story.title) + '</a></p>' : '') +
+          '</li>';
+      }).join("") + '</ul>' +
+      '<p class="ft-all voices-strip-all"><a class="more" href="voices/">All voices</a></p>';
   };
 })();

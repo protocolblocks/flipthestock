@@ -2411,3 +2411,31 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 @media (max-width: 640px) {
   .voice-handle { font-size: 21px; }
 }
+
+/* Homepage "Community voices" strip, below Latest. */
+.voices-strip-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.voices-strip-item { padding: 12px 0 14px; border-top: 1px solid var(--line); }
+.voices-strip-item:nth-child(-n+3) { border-top: 0; }
+.voices-strip-handle { margin: 0 0 4px; font-family: var(--serif); font-size: 19px; line-height: 1.2; }
+.voices-strip-handle a { color: var(--ink); text-decoration: none; }
+.voices-strip-handle a:hover { text-decoration: underline; }
+.voices-strip-desc { margin: 0 0 6px; font-size: 14px; line-height: 1.4; color: #5d5753; }
+.voices-strip-story { margin: 0; font-size: 14px; line-height: 1.35; }
+.voices-strip-story a { color: var(--ink); text-decoration: none; }
+.voices-strip-story a:hover { text-decoration: underline; }
+.voices-strip-all { text-align: right; }
+@media (max-width: 980px) {
+  .voices-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .voices-strip-item:nth-child(3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  .voices-strip-grid { grid-template-columns: minmax(0, 1fr); }
+  .voices-strip-item:nth-child(2) { border-top: 1px solid var(--line); }
+}
