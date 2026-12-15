@@ -63,7 +63,7 @@ class NavTests(unittest.TestCase):
 
     def test_nav_order_keeps_existing_sections(self):
         labels = re.findall(r">([^<]+)</a>", nav((ROOT / "index.html").read_text()))
-        self.assertEqual(labels, ["Home", "Articles", "Market Data", "Diamond Hands", "Events", "Videos", "Memes", "Explained", "Voices"])
+        self.assertEqual(labels, ["Home", "Articles", "Voices", "Events", "Memes", "Videos", "Diamond Hands", "Market Data", "Explained"])
 
 
 class HomeStripTests(unittest.TestCase):

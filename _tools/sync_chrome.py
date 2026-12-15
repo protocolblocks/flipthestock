@@ -35,8 +35,9 @@ PAGES = [
     ("404.html", "/", None, None, None),
 ]
 
-NAV = [("Home", ""), ("Articles", "articles/"), ("Market Data", "market-data/"),
-       ("Diamond Hands", "diamond-hands/"), ("Events", "events/"), ("Videos", "videos/"), ("Memes", "memes/"), ("Explained", "explained/"), ("Voices", "voices/")]
+NAV = [("Home", ""), ("Articles", "articles/"), ("Voices", "voices/"), ("Events", "events/"),
+       ("Memes", "memes/"), ("Videos", "videos/"), ("Diamond Hands", "diamond-hands/"),
+       ("Market Data", "market-data/"), ("Explained", "explained/")]
 
 
 def header(p, current, has_form, is_home=False):
