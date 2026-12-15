@@ -1295,10 +1295,108 @@
     return items;
   }
 
+  /* Homepage Market snapshot (approved 15 Dec 2026), under Next gathering in
+     the hero's right column. Figures come from STACKS.heroSnapshot, which
+     _tools/hero_snapshot.py copies from data/market.json, data/holders.json
+     and data/holding-periods.json. Formatting matches /market-data/. */
+  function snapPrice(n) {
+    if (typeof n !== "number" || !isFinite(n) || n < 0) return "—";
+    var text = Number(n).toPrecision(4);
+    if (/e/i.test(text)) {
+      var exp = Math.floor(Math.log(Math.abs(n)) / Math.LN10);
+      text = n.toFixed(Math.max(0, 3 - exp));
+    }
+    return "$" + text;
+  }
+
+  function snapChange(n) {
+    if (typeof n !== "number" || !isFinite(n)) return "";
+    var arrow = n > 0 ? "▲" : n < 0 ? "▼" : "–";
+    return arrow + " " + Math.abs(n).toFixed(1) + "%";
+  }
+
+  function snapTrim(value, decimals) {
+    var text = Number(value).toFixed(decimals);
+    if (text.indexOf(".") !== -1) text = text.replace(/0+$/, "").replace(/\.$/, "");
+    return text;
+  }
+
+  function snapUsdCompact(n) {
+    if (typeof n !== "number" || !isFinite(n) || n < 0) return "—";
+    if (n >= 1e9) return "$" + snapTrim(n / 1e9, 2) + "bn";
+    if (n >= 1e6) return "$" + snapTrim(n / 1e6, n >= 1e8 ? 1 : 2) + "m";
+    if (n >= 1e3) return "$" + snapTrim(n / 1e3, 1) + "k";
+    return "$" + snapTrim(n, 2);
+  }
+
+  function snapDay(iso, withTime) {
+    if (!iso) return "";
+    var d = /^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? new Date(String(iso) + "T12:00:00Z") : new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var opts = { timeZone: "America/Edmonton", day: "numeric", month: "long", year: "numeric" };
+    if (withTime) { opts.hour = "numeric"; opts.minute = "2-digit"; opts.hour12 = true; }
+    var parts = new Intl.DateTimeFormat("en-GB", opts).formatToParts(d);
+    var get = function (type) {
+      var part = parts.find(function (p) { return p.type === type; });
+      return part ? part.value : "";
+    };
+    var out = get("day") + " " + get("month") + " " + get("year");
+    if (withTime) {
+      var period = (get("dayPeriod") || "").toLowerCase().replace(/\./g, "") === "pm" ? "p.m." : "a.m.";
+      out += ", " + get("hour") + ":" + get("minute") + " " + period + " MT";
+    }
+    return out;
+  }
+
+  function snapRow(key, value, href) {
+    var inner = '<span class="hm-k">' + esc(key) + '</span><span class="hm-v">' + esc(value) + '</span>';
+    return href ? '<a class="hm-row" href="' + esc(href) + '">' + inner + '</a>'
+      : '<span class="hm-row">' + inner + '</span>';
+  }
+
+  function marketSnapshotHtml() {
+    var snap = (window.STACKS && window.STACKS.heroSnapshot) || null;
+    if (!snap || typeof snap !== "object") return "";
+    var hasPrice = typeof snap.price_usd === "number";
+    var change = snap.change_24h_pct;
+    var changeCls = typeof change !== "number" || !isFinite(change) || change === 0 ? "md-change"
+      : change > 0 ? "md-change is-up" : "md-change is-down";
+    var rows = "";
+    if (typeof snap.unmoved_1y_pct === "number") {
+      rows += snapRow("Unmoved 1 year+", snap.unmoved_1y_pct.toFixed(1) + "%", "diamond-hands/");
+    }
+    if (typeof snap.holders_total === "number") {
+      rows += snapRow("Total holders", snap.holders_total.toLocaleString("en-CA"));
+    }
+    if (typeof snap.market_cap_usd === "number") {
+      rows += snapRow("Market cap", snapUsdCompact(snap.market_cap_usd));
+    }
+    if (!hasPrice && !rows) return "";
+    var notes = "";
+    if (typeof snap.unmoved_1y_pct === "number" && snap.unmoved_as_of) {
+      var src = [snap.unmoved_source, snap.unmoved_via ? "via " + snap.unmoved_via : ""].filter(Boolean).join(", ");
+      notes += '<span class="hero-market-asof">Unmoved 1 year+: share of SPX6900 supply on ' +
+        esc(snap.unmoved_chain || "Ethereum") + ', as of ' + esc(snapDay(snap.unmoved_as_of, false)) +
+        (src ? " · " + esc(src) : "") + '</span>';
+    }
+    if (snap.market_as_of) {
+      notes += '<span class="hero-market-asof">Price, holders and market cap as of ' +
+        esc(snapDay(snap.market_as_of, true)) + ' · ' + esc(snap.market_source || "CoinGecko") + '</span>';
+    }
+    return '<div class="hero-extra hero-market"><p class="ft-label"><a href="market-data/">Market snapshot</a></p>' +
+      (hasPrice ? '<a class="hero-market-price" href="market-data/"><span class="hm-price">' + esc(snapPrice(snap.price_usd)) +
+        '</span>' + (snapChange(change) ? ' <span class="' + changeCls + '">' + esc(snapChange(change)) + '</span>' : '') + '</a>' : '') +
+      (rows ? '<span class="hero-market-rows">' + rows + '</span>' : '') +
+      notes +
+      '<p class="ft-all hero-market-links"><a class="more" href="market-data/">Market data</a>' +
+      '<a class="more" href="diamond-hands/">Diamond hands</a></p></div>';
+  }
+
   function frontGatheringHtml(eventsHref) {
     return '<aside class="ft-picks next-box" aria-label="Next gathering">' +
       '<p class="ft-label"><a href="' + esc(eventsHref) + '">Next gathering</a></p>' + nextGatheringCards(2) +
-      '<p class="ft-all"><a class="more" href="' + esc(eventsHref) + '">All gatherings</a></p></aside>';
+      '<p class="ft-all"><a class="more" href="' + esc(eventsHref) + '">All gatherings</a></p>' +
+      marketSnapshotHtml() + '</aside>';
   }
 
   function teaserHtml(article, withDek) {
@@ -1321,10 +1419,11 @@
     }
     var lead = articles[0];
     var leadHref = pieceHref("articles/", lead.slug);
-    /* Homepage hero (approved 11 Dec 2026): the lead story plus one related
-       headline on the left, the large 16:9 lead photo on its own in the
-       middle, and Next gathering on the right. The next stories follow in
-       Top stories, so nothing repeats. */
+    /* Homepage hero (contained, approved 15 Dec 2026): a tan box holding the
+       16:9 lead photo on the left with the lead story (dek outside the
+       headline link) under it, and Next gathering plus the Market snapshot
+       on the right. The next stories follow in Top stories, so nothing
+       repeats. */
     var related = articles.slice(1, 2);
     var photoRelated = [];
     function relatedListHtml(list) {
@@ -1335,8 +1434,8 @@
     var leadHtml = '<div class="ft-lead">' +
       '<a href="' + leadHref + '">' +
       '<p class="ft-tag">' + esc(lead.kicker || "Cover") + '</p>' +
-      '<h2>' + esc(lead.title) + '</h2>' +
-      '<p class="ft-dek">' + esc(lead.dek) + '</p></a>' +
+      '<h2>' + esc(lead.title) + '</h2></a>' +
+      (lead.dek ? '<p class="ft-dek">' + esc(lead.dek) + '</p>' : '') +
       stampHtml(lead.date) +
       relatedListHtml(related) +
       '</div>';

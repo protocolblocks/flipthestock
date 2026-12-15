@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RENDER = Path(__file__).resolve().parent / "bake_render.js"
 import media_pages  # noqa: E402
 import calendar_feed  # noqa: E402
+import hero_snapshot  # noqa: E402
 
 # Page -> ids of the elements that get a baked block. The renderer calls for
 # each one live in bake_render.js and in the page's inline script.
@@ -128,6 +129,9 @@ def bake(check: bool = False) -> list[str]:
         videos, memes, media_pages.video_slugs(videos), media_pages.meme_slugs(memes)
     )
     changed = []
+    # Homepage Market snapshot figures, copied from data/*.json into library.js.
+    if hero_snapshot.sync(check=check):
+        changed.append("library.js (heroSnapshot)")
     for page, ids in all_pages().items():
         path = ROOT / page
         if not path.exists():

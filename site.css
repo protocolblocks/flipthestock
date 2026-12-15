@@ -2347,14 +2347,103 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .event-cal-label, .event-cal-links { display: block; }
 }
 
-/* Homepage hero, approved 11 Dec 2026: the homepage uses the same
-   container width as every other page. The side columns keep their usual
-   width and the lead photo takes the middle. The middle column stretches
-   so its divider runs the full height of the row. */
+/* Homepage hero, contained (approved 15 Dec 2026): a tan box (the "A monthly
+   letter" promo colour, --wheat) inside the shared 1180px container. The 16:9
+   lead photo sits on top of the left column with the lead story under it, and
+   Next gathering plus the Market snapshot sit in a 300px right column. */
 @media (min-width: 981px) {
-  body.home .ft-hero { grid-template-columns: 355px minmax(0, 1fr) 213px; }
-  body.home .ft-feature-fill { align-self: stretch; }
+  body.home .front { padding-top: 0; }
+  body.home .ft-hero {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto auto;
+    column-gap: 40px;
+    row-gap: 0;
+    align-items: start;
+    margin-top: 26px;
+    padding: 28px 28px 30px;
+    background: var(--wheat);
+  }
+  body.home .ft-hero > .ft-feature { grid-column: 1; grid-row: 1; align-self: start; }
+  body.home .ft-hero > .ft-lead { grid-column: 1; grid-row: 2; padding-top: 18px; }
+  body.home .ft-hero > .next-box { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
+
+  /* Vertical divider between the story and Next gathering, full height of the box. */
+  body.home .ft-hero > * + *::before { display: none; }
+  body.home .ft-hero > .next-box::before {
+    display: block; left: -20px; border-left: 1px solid #cdbfb0;
+  }
+
+  /* 16:9 photo, centred crop of taller sources. */
+  body.home .ft-feature-fill .ft-feature-pic { aspect-ratio: 16 / 9; }
+
+  /* Lead text below the photo: headline left, dek + related headline right. */
+  body.home .ft-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 36px;
+    align-items: start;
+  }
+  body.home .ft-lead > a { grid-column: 1; grid-row: 1 / span 3; display: block; }
+  body.home .ft-lead h2 { font-size: 40px; margin-bottom: 0; }
+  body.home .ft-lead .ft-stamp { grid-column: 1; margin-top: 12px; }
+  body.home .ft-lead .ft-dek { grid-column: 2; grid-row: 1; font-size: 17px; padding-top: 4px; }
+  body.home .ft-lead .ft-related { grid-column: 2; grid-row: 2; margin-top: 14px; }
+  body.home .ft-lead .ft-related li { border-top-color: #cdbfb0; }
+
+  body.home .next-box .event-compact + .event-compact { border-top-color: #cdbfb0; }
+  body.home .next-box > .ft-all { border-top-color: #cdbfb0; }
+
+  body.home .ft-hero + .ft-slice { margin-top: 26px; }
 }
+
+/* Phones and tablets: stacked inside the tan box, photo first, still 16:9. */
+@media (max-width: 980px) {
+  body.home .front { padding-top: 0; }
+  body.home .ft-hero {
+    display: flex;
+    flex-direction: column;
+    margin-top: 18px;
+    padding: 16px 16px 20px;
+    background: var(--wheat);
+  }
+  /* The photo's <img> is absolutely positioned, so as a flex item it needs an explicit width. */
+  body.home .ft-hero > .ft-feature { order: 1; margin: 0; width: 100%; align-self: stretch; }
+  body.home .ft-hero > .ft-lead,
+  body.home .ft-hero > .next-box { width: 100%; }
+  body.home .ft-lead { display: block; }
+  body.home .ft-hero > .ft-lead { order: 2; padding-top: 14px; }
+  body.home .ft-hero > .next-box {
+    order: 3;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #cdbfb0;
+  }
+  body.home .ft-feature-fill .ft-feature-pic { aspect-ratio: 16 / 9; }
+  body.home .ft-lead h2 { font-size: 28px; }
+  body.home .ft-hero + .ft-slice { margin-top: 22px; }
+}
+
+/* Market snapshot under Next gathering in the hero's right column. */
+body.home .hero-extra { margin-top: 18px; padding-top: 14px; border-top: 1px solid #cdbfb0; }
+body.home .hero-extra .ft-label { margin: 0 0 10px; }
+body.home .hero-extra .ft-label a { color: inherit; text-decoration: none; }
+body.home .hero-extra .ft-label a:hover { text-decoration: underline; }
+body.home .hero-market-price { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; color: inherit; text-decoration: none; }
+body.home .hm-price { font-family: var(--serif); font-size: 32px; font-weight: 500; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
+body.home .hero-market-price:hover .hm-price { color: var(--claret); }
+body.home .hero-market .md-change { font-size: 15px; font-weight: 600; }
+body.home .hero-market-rows { display: block; }
+body.home .hm-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #cdbfb0; font-size: 14px; color: inherit; text-decoration: none; }
+body.home a.hm-row:hover .hm-v { color: var(--claret); }
+body.home .hm-k { color: #5d5753; }
+body.home .hm-v { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+body.home .hero-market-asof { display: block; margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+body.home .hero-market-asof + .hero-market-asof { margin-top: 4px; }
+body.home .hero-market .ft-all.hero-market-links { border-top: 0; padding-top: 0; margin-top: 10px; display: flex; gap: 18px; }
+
+/* Redundant single rule under the Community voices strip (the Memes double rule follows). */
+body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
 
 /* Small X link beside a handle in "Voices in this story" and on /voices/. */
 .voice-x {

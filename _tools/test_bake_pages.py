@@ -370,10 +370,11 @@ class BakedPages(unittest.TestCase):
         self.assertNotIn("ft-related", feature)
         css = (ROOT / "site.css").read_text()
         self.assertNotIn(".ft-feature .ft-related", css)
-        wide = re.search(r"@media \(min-width: 981px\) \{\s*body\.home \.ft-hero \{(.*?)\}\s*body\.home \.ft-feature-fill \{(.*?)\}", css, re.S)
+        # Contained hero since 15 Dec 2026: photo and lead story left, 300px right column.
+        wide = re.search(r"@media \(min-width: 981px\) \{\s*body\.home \.front \{ padding-top: 0; \}\s*body\.home \.ft-hero \{(.*?)\}", css, re.S)
         self.assertIsNotNone(wide)
-        self.assertIn("grid-template-columns: 355px minmax(0, 1fr) 213px", wide.group(1))
-        self.assertIn("align-self: stretch", wide.group(2))
+        self.assertIn("grid-template-columns: minmax(0, 1fr) 300px", wide.group(1))
+        self.assertIn("background: var(--wheat)", wide.group(1))
         # The homepage shares the site-wide container width: no homepage override.
         self.assertNotIn("1360px", css)
         self.assertIsNone(re.search(r"body\.home[^{]*\.wrap\s*\{", css))
