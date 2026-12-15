@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.flipthestock.com/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
@@ -142,7 +142,11 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/memes/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/memes/2026-12-15-flip-it-together/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/memes/2026-12-14-lisbon-sticker/</loc>

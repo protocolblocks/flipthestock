@@ -445,6 +445,16 @@ window.STACKS = {
   ],
   memes: [
     {
+      src: "wall/2026-12-15-flip-it-together.jpg",
+      date: "2026-12-15",
+      width: 1000,
+      height: 978,
+      alt: "A grainy digital painting of a young woman with half-white, half-black hair, gold cross-stitch clips in her hair, wearing a black T-shirt against a dark red background. She reaches one open hand towards the viewer. White text across the middle reads: “let’s flip the stock market together”.",
+      caption: "An open hand and a plain offer. The target needs company.",
+      credit: "Post on X · @maddox00000",
+      href: "https://x.com/maddox00000/status/2132535666344902856"
+    },
+    {
       src: "wall/2026-12-14-lisbon-sticker.jpg",
       date: "2026-12-14",
       width: 1000,
