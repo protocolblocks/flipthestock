@@ -68,5 +68,20 @@ class ContainedHero(unittest.TestCase):
         self.assertIn("body.home .ft-lead h2 { font-size: 28px; }", self.css)
 
 
+    def test_article_lead_image_is_16x9_within_article_column(self):
+        css = (ROOT / "site.css").read_text()
+        rule = re.search(r"\.article:not\(\.media-item\) \.article-pic img \{(.*?)\}", css, re.S)
+        self.assertIsNotNone(rule, "article lead image 16:9 rule missing")
+        self.assertIn("aspect-ratio: 16 / 9", rule.group(1))
+        self.assertIn("object-fit: cover", rule.group(1))
+        self.assertIn("object-position: center", rule.group(1))
+        self.assertNotRegex(rule.group(1), r"(?<![-a-z])width:")
+        page = (ROOT / "articles" / "back-to-holding" / "index.html").read_text()
+        self.assertIn('<article class="article">', page)
+        self.assertIn('<figure class="article-pic">', page)
+        # Share image keeps the file's own size.
+        self.assertRegex(page, r'og:image:width" content="\d+"')
+
+
 if __name__ == "__main__":
     unittest.main()

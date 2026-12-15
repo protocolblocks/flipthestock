@@ -1178,10 +1178,18 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   display: block;
   width: 100%;
   height: auto;
-  /* Show each article image at its own shape (16:9, or 4:3 for the
-     homepage lead photo), never cropped. */
   object-fit: cover;
   background: var(--wheat);
+}
+/* Article lead image (15 Dec 2026): the same 16:9 horizontal shape as the
+   homepage hero, at the article column's own width. Taller (4:3) images are
+   cropped evenly top and bottom; 16:9 images are unchanged. Meme pages reuse
+   .article-pic outside article.article and keep their own shape. */
+.article:not(.media-item) .article-pic img {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: cover;
+  object-position: center;
 }
 .byline {
   display: flex;
