@@ -412,7 +412,8 @@ class BakedPages(unittest.TestCase):
         self.assertIsNotNone(rule)
         self.assertIn("display: none", rule.group(1))
         events = (ROOT / "events" / "index.html").read_text()
-        self.assertIn('class="when-hint"', events)
+        # Since the Dec 15, 2026 redesign, /events/ shows each gathering's own local time and zone.
+        self.assertIn('class="ev-next-time"', events)
 
 
 class TopicPagesAndArticleFoot(unittest.TestCase):
@@ -488,7 +489,7 @@ class EventExpiry(unittest.TestCase):
         self.assertIn("Nothing dated is on the calendar just now", later)
         now = render("2026-11-26T12:00:00Z")["events/index.html"]["stack"]
         self.assertIn("Art Basel Miami", now)
-        self.assertIn("MT", now)
+        self.assertRegex(now, r'class="ev-(next-time|when)"')
 
     def test_austin_meetup_is_listed_and_cross_linked(self):
         events = render("2026-12-03T18:00:00Z")["events/index.html"]["stack"]

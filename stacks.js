@@ -17,6 +17,7 @@
     return {
       articles: Array.isArray(stacks.articles) ? stacks.articles : [],
       voiceDescriptions: stacks.voiceDescriptions,
+      voiceHeadshots: stacks.voiceHeadshots,
       memes: Array.isArray(stacks.memes) ? stacks.memes : [],
       videos: Array.isArray(stacks.videos) ? stacks.videos : [],
       events: Array.isArray(stacks.events) ? stacks.events : []
@@ -348,37 +349,229 @@
       '</article>';
   }
 
+  // /events/ redesign (Dec 15, 2026): a "Next up" hero for the next gathering,
+  // the other upcoming gatherings as date-block cards grouped by month, the
+  // regulars, and a quieter "Recent gatherings" section. The homepage Next
+  // gathering box keeps eventItemHtml({ compact: true }) and is not affected.
+  function zoneOf(event) {
+    return (event && event.timezone) || "UTC";
+  }
+
+  function eventDayParts(event) {
+    var start = parseStamp(event && event.start);
+    if (isNaN(start)) return null;
+    var d = new Date(start);
+    var tz = zoneOf(event);
+    function part(opts) {
+      try { return d.toLocaleDateString("en-GB", Object.assign({ timeZone: tz }, opts)); }
+      catch (e) { return d.toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, opts)); }
+    }
+    return {
+      key: localDayKey(start, tz),
+      day: part({ day: "numeric" }),
+      mon: part({ month: "short" }).replace(".", ""),
+      weekday: part({ weekday: "long" }),
+      monthYear: part({ month: "long", year: "numeric" }),
+      full: part({ weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    };
+  }
+
+  function zoneShortName(date, tz) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, timeZoneName: "short", hour: "numeric" }).formatToParts(date);
+      for (var i = 0; i < parts.length; i++) if (parts[i].type === "timeZoneName") return parts[i].value;
+    } catch (e) {}
+    return "";
+  }
+
+  // "7:30 p.m. Central European Time" style, in the gathering's own time zone.
+  function eventLocalTime(event) {
+    var start = parseStamp(event && event.start);
+    if (isNaN(start) || event.when_label) return "";
+    var d = new Date(start);
+    var tz = zoneOf(event);
+    var time = clockInZone(d, tz);
+    var name = zoneAbbrev(d, tz);
+    return time + (name ? " " + name : "");
+  }
+
+  // Short time-zone label: "EST", "CET". Falls back to the GMT offset form
+  // ("GMT+1") for zones without a known abbreviation.
+  var ZONE_ABBR = {
+    "America/New_York": ["EST", "EDT"],
+    "America/Chicago": ["CST", "CDT"],
+    "America/Denver": ["MST", "MDT"],
+    "America/Los_Angeles": ["PST", "PDT"],
+    "America/Toronto": ["EST", "EDT"],
+    "America/Edmonton": ["MST", "MDT"],
+    "America/Vancouver": ["PST", "PDT"],
+    "Europe/Amsterdam": ["CET", "CEST"],
+    "Europe/Madrid": ["CET", "CEST"],
+    "Europe/Paris": ["CET", "CEST"],
+    "Europe/Berlin": ["CET", "CEST"],
+    "Europe/London": ["GMT", "BST"],
+    "UTC": ["UTC", "UTC"]
+  };
+
+  function zoneOffsetMinutes(date, tz) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      }).formatToParts(date);
+      var v = {};
+      parts.forEach(function (p) { v[p.type] = p.value; });
+      var asUtc = Date.UTC(+v.year, +v.month - 1, +v.day, +v.hour % 24, +v.minute);
+      return Math.round((asUtc - date.getTime()) / 60000);
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function zoneAbbrev(date, tz) {
+    var pair = ZONE_ABBR[tz];
+    if (pair) {
+      var year = date.getUTCFullYear();
+      var jan = zoneOffsetMinutes(new Date(Date.UTC(year, 0, 15)), tz);
+      var jul = zoneOffsetMinutes(new Date(Date.UTC(year, 6, 15)), tz);
+      var standard = Math.min(jan, jul);
+      return zoneOffsetMinutes(date, tz) > standard ? pair[1] : pair[0];
+    }
+    return zoneShortName(date, tz);
+  }
+
+  function dayNumber(key) {
+    return Date.UTC(+key.slice(0, 4), +key.slice(4, 6) - 1, +key.slice(6, 8)) / 86400000;
+  }
+
+  // Countdown line for the hero. While baking, and without JavaScript, the
+  // static date is shown; in the browser it becomes Today / Tomorrow / In N days.
+  function countdownText(event, now) {
+    var parts = eventDayParts(event);
+    if (!parts) return "";
+    if (BAKING) return "";
+    var start = parseStamp(event.start);
+    var todayKey = localDayKey(now || Date.now(), zoneOf(event));
+    var diff = Math.round(dayNumber(parts.key) - dayNumber(todayKey));
+    if ((now || Date.now()) >= start && isUpcoming(event, now)) return "Happening now";
+    if (diff <= 0) return "Today";
+    if (diff === 1) return "Tomorrow";
+    return "In " + diff + " days";
+  }
+
+  function dateBlockHtml(event) {
+    var parts = eventDayParts(event);
+    if (!parts) return "";
+    return '<div class="ev-date" aria-hidden="true"><span class="ev-date-day">' + esc(parts.day) + '</span>' +
+      '<span class="ev-date-mon">' + esc(parts.mon) + '</span></div>';
+  }
+
+  function eventCardHtml(event, quiet) {
+    var host = hostHtml(event);
+    var links = eventLinks(event);
+    var parts = eventDayParts(event);
+    var flag = event.inferred ? '<span class="flag">Expected</span>' : "";
+    var whenBits = [];
+    if (parts) whenBits.push(esc(parts.weekday));
+    if (event.when_label) {
+      whenBits.push(esc(String(event.when_label).replace(/^[^,]+,\s*/, "").replace(/^\d{1,2} [A-Z][a-z]+ \d{4}\s*·\s*/, "")));
+    } else {
+      var t = eventLocalTime(event);
+      if (t) whenBits.push(esc(t));
+    }
+    var place = event.location ? esc(event.location) : (event.type === "online" ? "Online on X" : "");
+    return '<article class="ev-card' + (quiet ? " ev-card-quiet" : "") + '" data-event="' + esc(event.id || "") + '">' +
+      dateBlockHtml(event) +
+      '<div class="ev-card-body">' +
+      '<p class="kicker">' + flag + esc(typeLabel(event)) + '</p>' +
+      '<h3 class="ev-card-title">' + esc(event.title || "Gathering") + '</h3>' +
+      (whenBits.length ? '<p class="ev-when"><time datetime="' + esc(event.start || "") + '">' + whenBits.join(" · ") + '</time></p>' : "") +
+      (place ? '<p class="event-place">' + place + '</p>' : "") +
+      (host ? '<p class="credit">Hosted by ' + host + '</p>' : "") +
+      (!quiet && event.note ? '<p class="event-note">' + esc(event.note) + '</p>' : "") +
+      (links ? '<p class="event-links">' + links + '</p>' : "") +
+      calendarHtml(event) +
+      '</div></article>';
+  }
+
+  function nextUpHtml(event) {
+    var host = hostHtml(event);
+    var links = eventLinks(event);
+    var parts = eventDayParts(event);
+    var flag = event.inferred ? '<span class="flag">Expected</span>' : "";
+    var t = event.when_label ? esc(String(event.when_label).replace(/^[^,]+,\s*/, "")) : esc(eventLocalTime(event));
+    var place = event.location ? esc(event.location) : (event.type === "online" ? "Online on X" : "");
+    return '<section class="ev-next" aria-label="Next up">' +
+      '<div class="ev-next-when">' +
+      '<p class="ft-tag">Next up</p>' +
+      '<p class="ev-countdown" data-start="' + esc(event.start || "") + '">' + esc(countdownText(event)) + '</p>' +
+      (parts ? '<p class="ev-next-date">' + esc(parts.full) + '</p>' : "") +
+      (t ? '<p class="ev-next-time">' + t + '</p>' : "") +
+      '</div>' +
+      '<div class="ev-next-body">' +
+      '<p class="kicker">' + flag + esc(typeLabel(event)) + '</p>' +
+      '<h2 class="ev-next-title">' + esc(event.title || "Gathering") + '</h2>' +
+      (place ? '<p class="event-place">' + place + '</p>' : "") +
+      (host ? '<p class="credit">Hosted by ' + host + '</p>' : "") +
+      (event.note ? '<p class="event-note">' + esc(event.note) + '</p>' : "") +
+      (links ? '<p class="event-links">' + links + '</p>' : "") +
+      calendarHtml(event) +
+      '</div></section>';
+  }
+
   window.renderEvents = function (root) {
     if (!root) return;
     var upcoming = upcomingEvents();
     var regulars = standingEvents();
     var recent = recentEvents();
     var html = "";
-    html += '<section class="event-band" aria-label="Upcoming">' +
-      '<h2 class="col-head">Upcoming</h2>';
     if (upcoming.length) {
-      html += upcoming.map(function (event) { return eventItemHtml(event, {}); }).join("");
+      html += nextUpHtml(upcoming[0]);
+      var rest = upcoming.slice(1);
+      html += '<section class="event-band ev-upcoming" aria-label="Upcoming">';
+      if (rest.length) {
+        html += '<h2 class="col-head">Coming up</h2>';
+        var month = "";
+        rest.forEach(function (event) {
+          var parts = eventDayParts(event);
+          var label = parts ? parts.monthYear : "";
+          if (label !== month) {
+            if (month) html += '</div>';
+            month = label;
+            html += '<h3 class="ev-month">' + esc(label) + '</h3><div class="ev-cards">';
+          }
+          html += eventCardHtml(event, false);
+        });
+        if (month) html += '</div>';
+      }
+      html += '</section>';
     } else {
-      html += '<p class="event-empty">Nothing dated is on the calendar just now. The regulars below still stand.</p>';
+      html += '<section class="event-band" aria-label="Upcoming">' +
+        '<h2 class="col-head">Upcoming</h2>' +
+        '<p class="event-empty">Nothing dated is on the calendar just now. The regulars below still stand.</p>' +
+        '</section>';
     }
-    html += '</section>';
     html += '<section class="event-band" aria-label="Regulars">' +
       '<h2 class="col-head">Regulars</h2>';
     if (regulars.length) {
-      html += regulars.map(standingItemHtml).join("");
+      html += '<div class="ev-regulars">' + regulars.map(standingItemHtml).join("") + '</div>';
     } else {
       html += '<p class="event-empty">No regular gatherings are listed.</p>';
     }
     html += '</section>';
-    html += '<section class="event-band" aria-label="Recent">' +
-      '<h2 class="col-head">Recent</h2>';
+    html += '<section class="event-band ev-recent" aria-label="Recent gatherings">' +
+      '<h2 class="col-head">Recent gatherings</h2>';
     if (recent.length) {
-      html += recent.map(function (event) { return eventItemHtml(event, {}); }).join("");
+      html += '<div class="ev-cards ev-cards-quiet">' + recent.map(function (event) { return eventCardHtml(event, true); }).join("") + '</div>';
     } else {
       html += '<p class="event-empty">No recent gatherings are listed.</p>';
     }
     html += '</section>';
     root.innerHTML = html;
+    if (!BAKING && upcoming.length) {
+      var line = root.querySelector(".ev-countdown");
+      if (line) line.textContent = countdownText(upcoming[0]);
+    }
   };
 
   function pieceHref(prefix, slug) {
@@ -1480,6 +1673,21 @@
     return typeof text === "string" && text.trim() ? text.trim() : "";
   }
 
+
+  // Round headshot from assets/voices/<handle>.jpg (listed in STACKS.voiceHeadshots
+  // by _tools/build_voices.py), or an initials monogram when there is no file.
+  // Kept in step with avatar_html / monogram in _tools/build_voices.py.
+  function voiceAvatarHtml(handle, size, prefix) {
+    var key = String(handle || "").toLowerCase();
+    var shots = data().voiceHeadshots;
+    var has = Array.isArray(shots) && shots.indexOf(key) !== -1 && /^[a-z0-9_]+$/.test(key);
+    if (!has) {
+      var letters = String(handle || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
+      return '<span class="voice-avatar voice-monogram" aria-hidden="true">' + esc(letters) + '</span>';
+    }
+    return '<img class="voice-avatar" src="' + (prefix || "") + 'assets/voices/' + esc(key) + '.jpg" alt="" width="' + size + '" height="' + size + '" loading="lazy" decoding="async">';
+  }
+
   window.renderCommunityVoices = function (root) {
     if (!root) return;
     var records = communityVoiceRecords();
@@ -1494,10 +1702,11 @@
         var anchor = r.handle.toLowerCase();
         var story = r.stories[0];
         var desc = voiceDescription(r.handle) || COMMUNITY_VOICES_FALLBACK;
-        return '<li class="voices-strip-item"><p class="voices-strip-handle"><a href="voices/#' + esc(anchor) + '">@' + esc(r.handle) + '</a></p>' +
+        return '<li class="voices-strip-item">' + voiceAvatarHtml(r.handle, 48, "") +
+          '<div class="voices-strip-text"><p class="voices-strip-handle"><a href="voices/#' + esc(anchor) + '">@' + esc(r.handle) + '</a></p>' +
           '<p class="voices-strip-desc">' + esc(desc) + '</p>' +
           (story ? '<p class="voices-strip-story"><a href="' + esc(pieceHref("articles/", story.slug)) + '">' + esc(story.title) + '</a></p>' : '') +
-          '</li>';
+          '</div></li>';
       }).join("") + '</ul>' +
       '<p class="ft-all voices-strip-all"><a class="more" href="voices/">All voices</a></p>';
   };

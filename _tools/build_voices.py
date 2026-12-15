@@ -9,6 +9,15 @@ The page is built from the "voices" arrays on article entries in library.js
 (window.STACKS.articles): one entry per X handle, never FlipTheStock, with a
 one-line description from data/voices.json and the stories the handle appears
 in, newest first. Entries are ordered by most recent appearance.
+
+Redesign (Dec 15, 2026): a featured voice at the top (the most recently quoted
+person who has both a description and a verified verbatim quote in
+data/voices.json), then profile cards in a grid with a round headshot from
+assets/voices/<handle>.jpg (or an initials monogram when there is no file),
+and optional sort tabs (Newest / Most quoted / A to Z) that need JavaScript.
+The list of handles that have a headshot is copied into library.js as
+STACKS.voiceHeadshots so the homepage Community voices strip can show the same
+headshots.
 build_articles.py calls build() on every run, so the daily article build keeps
 the page current without manual work. A handle with no description in
 data/voices.json gets the fallback line below, and the build prints a note.
@@ -17,6 +26,7 @@ Jekyll skips folders starting with "_", so this file is not published.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -43,21 +53,89 @@ def voice_anchor(handle: str) -> str:
     return str(handle).lower()
 
 
-def load_descriptions() -> dict[str, str]:
+HEADSHOTS = ROOT / "assets" / "voices"
+
+
+def load_data() -> dict:
     if not DESCRIPTIONS.exists():
         return {}
     try:
         raw = json.loads(DESCRIPTIONS.read_text())
     except (OSError, ValueError):
         return {}
-    if not isinstance(raw, dict):
-        return {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def _key(key) -> str:
+    return str(key).strip().lstrip("@").lower()
+
+
+def load_descriptions() -> dict[str, str]:
     out = {}
-    for key, value in raw.items():
-        if str(key) == "_note" or not isinstance(value, str) or not value.strip():
+    for key, value in load_data().items():
+        if str(key) == "_note":
             continue
-        out[str(key).strip().lstrip("@").lower()] = value.strip()
+        if isinstance(value, dict):
+            value = value.get("description")
+        if not isinstance(value, str) or not value.strip():
+            continue
+        out[_key(key)] = value.strip()
     return out
+
+
+def load_quotes() -> dict[str, dict]:
+    """{handle: {"quote": str, "quote_slug": str}} for entries stored as objects with a quote."""
+    out = {}
+    for key, value in load_data().items():
+        if str(key) == "_note" or not isinstance(value, dict):
+            continue
+        quote = value.get("quote")
+        if isinstance(quote, str) and quote.strip():
+            out[_key(key)] = {"quote": quote.strip(), "quote_slug": str(value.get("quote_slug") or "").strip()}
+    return out
+
+
+def plain_text(markup) -> str:
+    import html as _html
+    if isinstance(markup, list):
+        markup = " ".join(str(x) for x in markup)
+    text = re.sub(r"<[^>]+>", "", str(markup or ""))
+    return re.sub(r"\s+", " ", _html.unescape(text))
+
+
+def verified_quote(rec: dict, quotes: dict[str, dict]):
+    """(quote, article) if the stored quote appears verbatim in one of the handle's stories."""
+    q = quotes.get(rec["handle"].lower())
+    if not q:
+        return None
+    for article in rec["stories"]:
+        if q["quote_slug"] and article.get("slug") != q["quote_slug"]:
+            continue
+        if q["quote"] in plain_text(article.get("html")):
+            return q["quote"], article
+    return None
+
+
+def headshot_handles() -> list[str]:
+    if not HEADSHOTS.is_dir():
+        return []
+    return sorted(p.stem.lower() for p in HEADSHOTS.glob("*.jpg") if p.is_file())
+
+
+def monogram(handle: str) -> str:
+    letters = [c for c in str(handle) if c.isalnum()]
+    return "".join(letters[:2]).upper() or "?"
+
+
+def avatar_html(handle: str, size: int, shots: set, prefix: str = "../") -> str:
+    e = articles_build.esc
+    key = str(handle).lower()
+    if key not in shots or not re.fullmatch(r"[a-z0-9_]+", key):
+        return '<span class="voice-avatar voice-monogram" aria-hidden="true">%s</span>' % e(monogram(handle))
+    return (
+        '<img class="voice-avatar" src="%sassets/voices/%s.jpg" alt="" width="%d" height="%d" loading="lazy" decoding="async">'
+        % (prefix, e(key), size, size)
+    )
 
 
 def collect(articles: list) -> list[dict]:
@@ -96,52 +174,193 @@ def x_link(handle: str, prefix_class: str = "voice-x") -> str:
     )
 
 
-def entries_html(records: list[dict], descriptions: dict[str, str]) -> str:
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def short_date(iso) -> str:
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", str(iso or ""))
+    if not m:
+        return ""
+    return "%d %s %s" % (int(m.group(3)), MONTHS[int(m.group(2)) - 1], m.group(1))
+
+
+def stories_html(rec: dict) -> str:
+    e = articles_build.esc
+    stories = []
+    for article in rec["stories"]:
+        date = str(article.get("date") or "")
+        label = articles_build.format_date(date) if date else ""
+        stamp = (
+            ' <time class="voice-date" datetime="%s">%s</time>' % (e(date), e(label)) if label else ""
+        )
+        stories.append(
+            '              <li><a href="../articles/%s/">%s</a>%s</li>'
+            % (e(article["slug"]), e(article.get("title") or ""), stamp)
+        )
+    latest = rec["stories"][0]
+    out = (
+        '          <p class="voice-latest"><span class="voice-latest-label">Latest story</span>'
+        '<a href="../articles/%s/">%s</a></p>\n'
+        % (e(latest["slug"]), e(latest.get("title") or ""))
+    )
+    count = len(rec["stories"])
+    if count > 1:
+        out += (
+            '          <details class="voice-more"><summary>All %d stories</summary>\n'
+            '            <ul class="voice-stories">\n%s\n            </ul>\n'
+            '          </details>\n' % (count, "\n".join(stories))
+        )
+    else:
+        # Keep the dated story list in the markup (hidden) so the order stays checkable.
+        out += (
+            '          <ul class="voice-stories" hidden>\n%s\n          </ul>\n' % "\n".join(stories)
+        )
+    return out
+
+
+def entries_html(records: list[dict], descriptions: dict[str, str], shots: set) -> str:
     e = articles_build.esc
     out = []
-    for rec in records:
+    for index, rec in enumerate(records):
         handle = rec["handle"]
         anchor = voice_anchor(handle)
         desc = descriptions.get(handle.lower(), FALLBACK)
-        stories = []
-        for article in rec["stories"]:
-            date = str(article.get("date") or "")
-            label = articles_build.format_date(date) if date else ""
-            stamp = (
-                ' <time class="voice-date" datetime="%s">%s</time>' % (e(date), e(label)) if label else ""
-            )
-            stories.append(
-                '            <li><a href="../articles/%s/">%s</a>%s</li>'
-                % (e(article["slug"]), e(article.get("title") or ""), stamp)
-            )
         count = len(rec["stories"])
+        newest = str(rec["stories"][0].get("date") or "")
+        oldest = str(rec["stories"][-1].get("date") or "")
+        badges = '<span class="voice-badge">%s</span>' % ("Quoted in 1 story" if count == 1 else "Quoted in %d stories" % count)
+        if short_date(oldest):
+            badges += ' <span class="voice-badge voice-badge-soft">First quoted %s</span>' % e(short_date(oldest))
         out.append(
-            '        <li class="voice-entry" id="%s">\n'
-            '          <h2 class="voice-handle"><a class="voice-self" href="#%s">@%s</a> %s</h2>\n'
+            '        <li class="voice-entry" id="%s" data-newest="%d" data-count="%d" data-name="%s" data-date="%s">\n'
+            '          <div class="voice-top">%s\n'
+            '            <h2 class="voice-handle"><a class="voice-self" href="#%s">@%s</a> %s</h2>\n'
+            '          </div>\n'
             '          <p class="voice-desc">%s</p>\n'
-            '          <p class="voice-count">%s</p>\n'
-            '          <ul class="voice-stories">\n%s\n          </ul>\n'
+            '%s'
+            '          <p class="voice-badges">%s</p>\n'
             "        </li>"
             % (
                 e(anchor),
+                index,
+                count,
+                e(anchor),
+                e(newest),
+                avatar_html(handle, 64, shots),
                 e(anchor),
                 e(handle),
                 x_link(handle),
                 e(desc),
-                "1 story" if count == 1 else "%d stories" % count,
-                "\n".join(stories),
+                stories_html(rec),
+                badges,
             )
         )
     return "\n".join(out)
 
 
+def featured_html(records: list[dict], descriptions: dict[str, str], quotes: dict, shots: set) -> str:
+    e = articles_build.esc
+    for rec in records:
+        handle = rec["handle"]
+        if handle.lower() not in descriptions:
+            continue
+        found = verified_quote(rec, quotes)
+        if not found:
+            if handle.lower() in quotes:
+                print("voices: stored quote for @%s is not verbatim in its story; skipped for the featured card" % handle)
+            continue
+        quote, article = found
+        return (
+            '      <section class="voice-featured" aria-label="Featured voice">\n'
+            '        <p class="ft-tag">Featured voice</p>\n'
+            '        <div class="voice-featured-grid">\n'
+            '          <div class="voice-featured-who">%s\n'
+            '            <h2 class="voice-featured-handle"><a href="#%s">@%s</a> %s</h2>\n'
+            '            <p class="voice-desc">%s</p>\n'
+            '          </div>\n'
+            '          <figure class="voice-featured-quote">\n'
+            '            <blockquote><p>&#8220;%s&#8221;</p></blockquote>\n'
+            '            <figcaption>From <a href="../articles/%s/">%s</a></figcaption>\n'
+            '          </figure>\n'
+            '        </div>\n'
+            '      </section>\n'
+            % (
+                avatar_html(handle, 112, shots).replace('loading="lazy"', 'loading="eager"'),
+                e(voice_anchor(handle)),
+                e(handle),
+                x_link(handle),
+                e(descriptions[handle.lower()]),
+                e(quote),
+                e(article["slug"]),
+                e(article.get("title") or ""),
+            )
+        )
+    return ""
+
+
+SORT_HTML = (
+    '      <div class="voices-sort" role="group" aria-label="Sort voices" hidden>\n'
+    '        <span class="voices-sort-label">Sort by</span>\n'
+    '        <button type="button" data-sort="newest" aria-pressed="true">Newest</button>\n'
+    '        <button type="button" data-sort="most" aria-pressed="false">Most quoted</button>\n'
+    '        <button type="button" data-sort="az" aria-pressed="false">A&#8211;Z</button>\n'
+    '      </div>\n'
+)
+
+SORT_SCRIPT = """  <script>
+  (function () {
+    var bar = document.querySelector(".voices-sort");
+    var list = document.querySelector(".voices-grid");
+    if (!bar || !list) return;
+    bar.hidden = false;
+    var buttons = bar.querySelectorAll("button[data-sort]");
+    function num(el, name) { return parseInt(el.getAttribute(name), 10) || 0; }
+    function sort(mode) {
+      var items = Array.prototype.slice.call(list.children);
+      items.sort(function (a, b) {
+        if (mode === "most") {
+          return (num(b, "data-count") - num(a, "data-count")) || (num(a, "data-newest") - num(b, "data-newest"));
+        }
+        if (mode === "az") {
+          var an = a.getAttribute("data-name") || "", bn = b.getAttribute("data-name") || "";
+          return an < bn ? -1 : an > bn ? 1 : 0;
+        }
+        return num(a, "data-newest") - num(b, "data-newest");
+      });
+      items.forEach(function (item) { list.appendChild(item); });
+      Array.prototype.forEach.call(buttons, function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-sort") === mode ? "true" : "false");
+      });
+    }
+    bar.addEventListener("click", function (event) {
+      var button = event.target.closest("button[data-sort]");
+      if (button) sort(button.getAttribute("data-sort"));
+    });
+    // A link to /voices/#handle must land on that card even after re-sorting.
+    function revealHash() {
+      var id = String(location.hash || "").slice(1).toLowerCase();
+      if (!id) return;
+      var target = document.getElementById(id);
+      if (target && target.classList.contains("voice-entry")) target.scrollIntoView();
+    }
+    window.addEventListener("hashchange", revealHash);
+  })();
+  </script>
+"""
+
+
 def page_html(articles: list) -> str:
     e = articles_build.esc
     descriptions = load_descriptions()
+    quotes = load_quotes()
+    shots = set(headshot_handles())
     records = collect(articles)
     missing = [r["handle"] for r in records if r["handle"].lower() not in descriptions]
     if missing:
         print("voices: no description in data/voices.json (fallback line used): %s" % ", ".join(missing))
+    no_shot = [r["handle"] for r in records if r["handle"].lower() not in shots]
+    if no_shot:
+        print("voices: no headshot in assets/voices (monogram used): %s" % ", ".join(no_shot))
     url = ORIGIN + "/voices/"
     ld = {
         "@context": "https://schema.org",
@@ -195,8 +414,11 @@ def page_html(articles: list) -> str:
       <p class="dek">%(dek)s</p>
       </header>
 
+%(featured)s
+      <div class="voices-bar">
       <p class="voices-total">%(total)s</p>
-      <ol class="voices-list">
+%(sort)s      </div>
+      <ol class="voices-list voices-grid">
 %(entries)s
       </ol>
       <!-- /generated:voices -->
@@ -207,7 +429,7 @@ def page_html(articles: list) -> str:
   %(footer)s
   <script src="../edition.js"></script>
   <script src="../ticker.js"></script>
-  <script data-goatcounter="https://flipthestock.goatcounter.com/count"
+%(script)s  <script data-goatcounter="https://flipthestock.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
@@ -220,9 +442,12 @@ def page_html(articles: list) -> str:
         "header": header,
         "dek": e(DEK),
         "total": ("%d voice" % total) if total == 1 else ("%d voices" % total),
-        "entries": entries_html(records, descriptions),
+        "featured": featured_html(records, descriptions, quotes, shots),
+        "sort": SORT_HTML,
+        "entries": entries_html(records, descriptions, shots),
         "promo": promo,
         "footer": footer,
+        "script": SORT_SCRIPT,
     }
     return sync_chrome.bust_asset_urls(html)
 
@@ -237,7 +462,12 @@ def sync_library_descriptions(check: bool = False) -> bool:
     text = LIBRARY.read_text()
     desc = load_descriptions()
     body = json.dumps(desc, ensure_ascii=False, indent=2).replace("\n", "\n  ")
-    block = LIB_START + "  voiceDescriptions: " + body + ",\n" + LIB_END
+    shots = json.dumps(headshot_handles(), ensure_ascii=False)
+    block = (
+        LIB_START + "  voiceDescriptions: " + body + ",\n"
+        + "  /* voiceHeadshots: handles with a file in assets/voices/, generated by _tools/build_voices.py. */\n"
+        + "  voiceHeadshots: " + shots + ",\n" + LIB_END
+    )
     if LIB_START in text and LIB_END in text:
         start = text.index(LIB_START)
         end = text.index(LIB_END) + len(LIB_END)

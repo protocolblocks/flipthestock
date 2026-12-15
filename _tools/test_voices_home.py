@@ -75,8 +75,9 @@ class HomeStripTests(unittest.TestCase):
         assert m, "no community-voices section"
         cls.strip = m.group(1)
         cls.items = re.findall(
-            r'<li class="voices-strip-item"><p class="voices-strip-handle"><a href="voices/#([^"]+)">@([^<]+)</a></p>'
-            r'<p class="voices-strip-desc">(.*?)</p><p class="voices-strip-story"><a href="articles/([^/"]+)/">(.*?)</a></p></li>',
+            r'<li class="voices-strip-item">(?:<img class="voice-avatar"[^>]*>|<span class="voice-avatar voice-monogram"[^>]*>[^<]*</span>)'
+            r'<div class="voices-strip-text"><p class="voices-strip-handle"><a href="voices/#([^"]+)">@([^<]+)</a></p>'
+            r'<p class="voices-strip-desc">(.*?)</p><p class="voices-strip-story"><a href="articles/([^/"]+)/">(.*?)</a></p></div></li>',
             cls.strip,
             re.S,
         )
@@ -120,7 +121,7 @@ class HomeStripTests(unittest.TestCase):
         voices_page = (ROOT / "voices" / "index.html").read_text()
         for anchor, handle, description, slug, title in self.items:
             self.assertEqual(anchor, handle.lower())
-            self.assertIn('<li class="voice-entry" id="%s">' % anchor, voices_page)
+            self.assertIn('<li class="voice-entry" id="%s"' % anchor, voices_page)
             self.assertEqual(html.unescape(description), desc.get(anchor, build_voices.FALLBACK), anchor)
             latest = records[anchor]["stories"][0]
             self.assertEqual(slug, latest["slug"], anchor)

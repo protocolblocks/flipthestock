@@ -1,6 +1,10 @@
 {
-  "_note": "One-line descriptions for the Voices page (/voices/), keyed by lowercase X handle. Written only from what the articles on this site say about each person. A handle with no entry shows the fallback line: \"Quoted in SPX6900 community stories.\"",
-  "gg1nvestments": "A crypto community builder and adviser with about 54,000 followers on X, who said he had become a long-term SPX6900 holder.",
+  "_note": "Voices for /voices/, keyed by lowercase X handle. Each value is either a one-line description, or an object {\"description\": ..., \"quote\": ..., \"quote_slug\": ...}. Written only from what the articles on this site say about each person. A handle with no entry shows the fallback line: \"Quoted in SPX6900 community stories.\" \"quote\" is a line the person actually said, copied verbatim from the article \"quote_slug\"; the build checks it and the featured voice at the top of /voices/ uses it. Headshots live in assets/voices/<handle>.jpg (see _tools/voice_headshots.py); a handle without one gets an initials monogram.",
+  "gg1nvestments": {
+    "description": "A crypto community builder and adviser with about 54,000 followers on X, who said he had become a long-term SPX6900 holder.",
+    "quote": "I'm officially a #SPX6900 hodler. We don't need more traders, we need more believers.",
+    "quote_slug": "back-to-holding"
+  },
   "szelesmarton": "An account that tracks long-term holding.",
   "0xsnipp0": "An SPX6900 holder and author who published the book SPX6900: Beyond the Meme.",
   "spxreigns": "A holder account on X.",

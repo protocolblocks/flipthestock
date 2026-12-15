@@ -47,7 +47,7 @@ class VoicesPageTests(unittest.TestCase):
         cls.page = PAGE.read_text()
         cls.expected = expected_handles(cls.articles)
         cls.entries = re.findall(
-            r'<li class="voice-entry" id="([^"]+)">(.*?)</li>\s*(?=<li class="voice-entry"|</ol>)',
+            r'<li class="voice-entry" id="([^"]+)"[^>]*>(.*?)(?=<li class="voice-entry"|</ol>)',
             cls.page,
             re.S,
         )
