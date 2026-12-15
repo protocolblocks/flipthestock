@@ -28,6 +28,28 @@
 window.STACKS = {
   articles: [
     {
+      "slug": "back-to-holding",
+      "kicker": "Community",
+      "title": "A crypto community builder became an SPX6900 holder and called for a return to holding",
+      "date": "2026-12-15",
+      "dek": "@GG1nvestments, a crypto adviser with about 54,000 followers on X, said he will hold SPX6900 for the long term, arguing that crypto has come to reward traders and fee-takers over the people who hold.",
+      "image": "articles/images/back-to-holding.jpg",
+      "image_alt": "A man in a corduroy jacket switches off the last glowing screen in a row of old trading monitors, with a young potted tree in a sunlit window behind him.",
+      "image_width": 1152,
+      "image_height": 864,
+      "voices": [
+        "GG1nvestments",
+        "SzelesMarton"
+      ],
+      "html": [
+        "<p>On Monday, 14 December, a well-known crypto account told its followers it had become a long-term SPX6900 holder. It argued that crypto now rewards traders, though holders are the ones who make it grow. For Aeons, as SPX6900 holders call themselves, it was a public vote for the idea their community is built on.</p>",
+        "<p>The account is <a href=\"https://x.com/GG1nvestments\">@GG1nvestments</a>. Its profile describes a crypto community builder and adviser. It has about 54,000 followers. In <a href=\"https://x.com/GG1nvestments/status/2132489289636163927\">a long post</a>, he wrote: “I'm officially a #SPX6900 hodler. We don't need more traders, we need more believers.” A “hodler” is crypto slang for someone who buys and holds instead of trading.</p>",
+        "<p>He said crypto had drifted towards constant trading and switching between coins. In his view, the people making money are often those “collecting fees from launches, launchpads and trading.” Launchpads are websites that let anyone create a new token in minutes. Holders, he wrote, are “left gambling against each other.” He called SPX6900 “the strongest example” of a different path. He said he would keep buying small amounts on a regular schedule, a habit known as dollar-cost averaging.</p>",
+        "<p>By Tuesday morning the post had nearly 600 likes and 115 reposts. Many replies welcomed him to the “Cognisphere”, a name holders use for their wider community. <a href=\"https://x.com/SzelesMarton/status/2132466074700386650\">@SzelesMarton</a>, an account that tracks long-term holding, replied: “Let's flip the stock market together!” Earlier this month, this site reported that <a href=\"../../articles/held-for-a-year/\">more than half of SPX6900 had not moved in a year</a>.</p>",
+        "<p>One account changing course does not move a market, and he did not say how much he holds. What stands out is the reason he gave. He ended his post with a phrase Aeons use to say the price is not the point: “There is no chart.”</p>"
+      ]
+    },
+    {
       "slug": "beyond-the-meme",
       "kicker": "Community",
       "title": "An Aeon has published a book about SPX6900 and the belief behind it",
