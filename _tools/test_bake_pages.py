@@ -127,9 +127,9 @@ class BakedPages(unittest.TestCase):
 
     def test_homepage_latest_skips_stories_already_on_the_page(self):
         articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
-        # Lead, one related headline under it, three Top stories.
-        featured = [a["slug"] for a in articles[:5]]
-        next_five = [a["slug"] for a in articles[5:10]]
+        # Lead, two related headlines under it, three Top stories.
+        featured = [a["slug"] for a in articles[:6]]
+        next_five = [a["slug"] for a in articles[6:11]]
         block = re.search(
             r'<aside class="ft-most" id="most-read-slot".*?</aside>', self.home, re.S
         ).group(0)
@@ -356,7 +356,7 @@ class BakedPages(unittest.TestCase):
         self.assertNotIn("height: 100%", pic)
 
 
-    def test_homepage_hero_has_one_related_headline_and_photo_alone(self):
+    def test_homepage_hero_has_two_related_headlines_and_photo_alone(self):
         grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
         lead = re.search(r'<div class="ft-lead">.*?</ul></div>|<div class="ft-lead">.*?</div>', grid, re.S).group(0)
         feature = re.search(r'<div class="ft-feature[^"]*">.*?</ul></div>|<div class="ft-feature[^"]*">.*?</div>', grid, re.S).group(0)
@@ -364,8 +364,10 @@ class BakedPages(unittest.TestCase):
         if len(articles) >= 2:
             lead_list = re.search(r'<ul class="ft-related">(.*?)</ul>', lead, re.S)
             self.assertIsNotNone(lead_list, lead)
-            self.assertEqual(lead_list.group(1).count("<li>"), 1)
-            self.assertIn("articles/%s/" % articles[1]["slug"], lead_list.group(1))
+            self.assertEqual(lead_list.group(1).count("<li>"), min(2, len(articles) - 1))
+            for a in articles[1:3]:
+                self.assertIn("articles/%s/" % a["slug"], lead_list.group(1))
+            self.assertNotIn("ft-stamp", lead_list.group(1))
             self.assertLess(lead.index("ft-stamp"), lead.index("ft-related"))
         self.assertNotIn("ft-related", feature)
         css = (ROOT / "site.css").read_text()
@@ -401,11 +403,11 @@ class BakedPages(unittest.TestCase):
                 seen[slug] = name
         articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
         if len(articles) >= 2:
-            self.assertEqual(set(groups["hero"]), {a["slug"] for a in articles[:2]})
-        if len(articles) >= 5:
-            self.assertEqual(set(groups["top"]), {a["slug"] for a in articles[2:5]})
-        if len(articles) >= 10:
-            self.assertEqual(set(groups["latest"]), {a["slug"] for a in articles[5:10]})
+            self.assertEqual(set(groups["hero"]), {a["slug"] for a in articles[:3]})
+        if len(articles) >= 6:
+            self.assertEqual(set(groups["top"]), {a["slug"] for a in articles[3:6]})
+        if len(articles) >= 11:
+            self.assertEqual(set(groups["latest"]), {a["slug"] for a in articles[6:11]})
 
     def test_homepage_next_gathering_hides_time_zone_hint(self):
         css = (ROOT / "site.css").read_text()

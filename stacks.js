@@ -1424,7 +1424,8 @@
        headline link) under it, and Next gathering plus the Market snapshot
        on the right. The next stories follow in Top stories, so nothing
        repeats. */
-    var related = articles.slice(1, 2);
+    /* Two related headlines under the lead dek (15 Dec 2026): the next two newest. */
+    var related = articles.slice(1, 3);
     var photoRelated = [];
     function relatedListHtml(list) {
       return list.length ? '<ul class="ft-related">' + list.map(function (article) {
@@ -1475,7 +1476,7 @@
       featureHtml = featureHtml.replace(/<\/div>$/, relatedHtml + '</div>');
     }
 
-    var top = articles.slice(2, 5);
+    var top = articles.slice(3, 6);
     var topHtml = top.length
       ? '<section class="ft-slice" aria-label="Top stories">' +
         '<h2 class="ft-slice-head"><a href="articles/">Top stories</a></h2>' +
