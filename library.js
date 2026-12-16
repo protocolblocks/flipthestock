@@ -754,6 +754,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/CountryBitcoin/status/2132898392862818370",
+      poster: "videos/posters/2026-12-15-a-hall-of-spx6900-clones.jpg",
+      date: "2026-12-16",
+      width: 1200,
+      height: 675,
+      title: "A hall of SPX6900 clones, one standing still",
+      note: "CountryBitcoin, 15 December 2026. About thirty seconds. An AI-generated edit in which a man with “spx6900” written across his forehead turns to face a cavernous hall of identical clones, who headbang in unison when the beat drops while one in the centre stays perfectly still.",
+      credit: "Post on X · @CountryBitcoin"
+    },
+    {
       x: "https://x.com/Azurik27/status/2132648843695239309",
       poster: "videos/posters/2026-12-14-bitcoin-pins-warren-buffett-then-a-leap-of-faith.jpg",
       date: "2026-12-15",
