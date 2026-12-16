@@ -71,6 +71,28 @@ window.STACKS = {
   /* /heroSnapshot */
   articles: [
     {
+      "slug": "selling-to-survive",
+      "kicker": "Community",
+      "title": "An Aeon who sold all his SPX6900 to get through hard times is buying back in",
+      "date": "2026-12-16",
+      "dek": "@ridewithlimi said illness forced him to sell his tokens to pay for basic needs. His story came on the same day Murad urged holders to keep a steady income so they never have to sell.",
+      "image": "articles/images/selling-to-survive.jpg",
+      "image_alt": "A worn canvas tent stands empty in a misty pine forest at sunrise, with a packed rucksack and folded blanket beside it and a path leading out of the clearing.",
+      "image_width": 1280,
+      "image_height": 720,
+      "voices": [
+        "ridewithlimi",
+        "MustStopMurad"
+      ],
+      "html": [
+        "<p>On Tuesday, 15 December, an SPX6900 holder told how he lost all his tokens, and how he is buying them back. It was one of the most-liked posts about SPX6900 that day. It showed the real-life side of the community's advice to never sell.</p>",
+        "<p>The holder posts on X as <a href=\"https://x.com/ridewithlimi\">@ridewithlimi</a>. In <a href=\"https://x.com/ridewithlimi/status/2132899477791072503\">his post</a>, he wrote that the past two years cost him his health, his home and his marriage. A mouldy rented house made him so sick that he lived in a tent in the woods. In 2024 he held 20,000 SPX6900 tokens. He “had to sell it all to pay for basic necessities,” selling a little at a time from summer 2025.</p>",
+        "<p>Now, he wrote, he is buying again in small, regular amounts, a habit called dollar-cost averaging. He holds 5,000 tokens. He said he shared his story “to give everyone encouragement to persist forever.” Aeons, as holders call themselves, use that phrase to mean holding on through hard times. By Wednesday it had nearly 200 likes. Most replies offered support, though a few mocked him.</p>",
+        "<p>Earlier that day, <a href=\"https://x.com/MustStopMurad\">@MustStopMurad</a> posted <a href=\"https://x.com/MustStopMurad/status/2132858999607320722\">five rules</a> for winning in crypto. The account belongs to Murad Mahmudov, a crypto investor and one of SPX6900's best-known supporters. He said to hold for years, never trade, and buy little by little. He also said to keep a job that covers the bills, so you do “not have to sell your crypto.” The post drew more than 1,600 likes but did not mention him.</p>",
+        "<p>Together, the two posts tell one lesson from two sides. Holding for years only works if daily life does not force a sale. The story rests on @ridewithlimi's own words and could not be checked further. He closed it with the community's best-known line: “Stop Trading and Believe in Something!”</p>"
+      ]
+    },
+    {
       "slug": "back-to-holding",
       "kicker": "Community",
       "title": "A crypto community builder became an SPX6900 holder and called for a return to holding",

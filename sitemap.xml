@@ -6,7 +6,11 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/articles/selling-to-survive/</loc>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/back-to-holding/</loc>
@@ -106,7 +110,7 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/topic/community/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/topic/ecosystem/</loc>
@@ -358,6 +362,6 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/feed.xml</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
 </urlset>

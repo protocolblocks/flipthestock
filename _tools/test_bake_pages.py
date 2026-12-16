@@ -428,6 +428,7 @@ class TopicPagesAndArticleFoot(unittest.TestCase):
     def test_each_kicker_has_a_topic_page_in_the_sitemap(self):
         xml = (ROOT / "sitemap.xml").read_text()
         slugs = set()
+        per_topic = {}
         for article in self.articles:
             kicker = str(article.get("kicker") or "").strip()
             slug = re.sub(r"[^a-z0-9]+", "-", kicker.lower()).strip("-")
@@ -438,7 +439,11 @@ class TopicPagesAndArticleFoot(unittest.TestCase):
             html = page.read_text()
             self.assertIn("<!-- generated:topic", html)
             self.assertIn("<h1>%s</h1>" % kicker, html)
-            self.assertIn(article["slug"] + "/", html)
+            # The baked page holds the topic's first page (ARTICLE_PAGE_SIZE in
+            # stacks.js); older pieces are reached through the pager.
+            per_topic[slug] = per_topic.get(slug, 0) + 1
+            if per_topic[slug] <= 10:
+                self.assertIn(article["slug"] + "/", html)
             self.assertIn("https://www.flipthestock.com/articles/topic/%s/" % slug, xml)
             # Headings stay at the existing section size, below the masthead.
             self.assertIn('class="sec-head"', html)
