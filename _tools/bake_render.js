@@ -58,6 +58,10 @@ global.document = {
   querySelector() { return null; },
   addEventListener() {}
 };
+// Mirror the newsletter flag that sync_chrome.py stamps on <html>.
+const chromeSrc = fs.readFileSync(path.join(__dirname, "sync_chrome.py"), "utf8");
+const nlOff = /^NEWSLETTER_ENABLED\s*=\s*False\b/m.test(chromeSrc);
+global.document.documentElement = { getAttribute(name) { return name === "data-newsletter" && nlOff ? "off" : null; } };
 global.location = { search: "", hash: "", href: "https://www.flipthestock.com/", pathname: "/" };
 global.history = { replaceState() {} };
 

@@ -1520,7 +1520,11 @@
       html += '<section class="rail-block ft-picks" aria-label="Next gathering"><h2 class="rail-head"><a href="' + esc(prefix) + 'events/">Next gathering</a></h2>' +
         nextGatheringCards() + '</section>';
     }
-    html += '<section class="rail-block rail-letter" aria-label="Newsletter"><h2 class="rail-head">The monthly letter</h2>' +
+    // Newsletter paused (December 16, 2026): sync_chrome.py stamps
+    // data-newsletter="off" on <html> while NEWSLETTER_ENABLED is False.
+    var newsletterOff = document.documentElement && typeof document.documentElement.getAttribute === "function" &&
+      document.documentElement.getAttribute("data-newsletter") === "off";
+    if (!newsletterOff) html += '<section class="rail-block rail-letter" aria-label="Newsletter"><h2 class="rail-head">The monthly letter</h2>' +
       '<p>The writing, the memes, and the videos, once a month.</p>' +
       '<p><a class="btn" href="#newsletter">Sign up</a></p></section>';
     root.innerHTML = html;

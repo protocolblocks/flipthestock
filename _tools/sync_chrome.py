@@ -35,6 +35,13 @@ PAGES = [
     ("404.html", "/", None, None, None),
 ]
 
+# Newsletter subscribe feature (masthead Subscribe button, footer signup form,
+# footer Newsletter link, and the side-rail "The monthly letter" Sign up block in
+# stacks.js, which reads data-newsletter on <html>). John paused it on
+# December 16, 2026 and will say when to bring it back. To restore: set True here,
+# then run sync_chrome.py, build_articles.py and bake_pages.py and update tests.
+NEWSLETTER_ENABLED = False
+
 NAV = [("Home", ""), ("Articles", "articles/"), ("Voices", "voices/"), ("Events", "events/"),
        ("Memes", "memes/"), ("Videos", "videos/"), ("Diamond Hands", "diamond-hands/"),
        ("Market Data", "market-data/"), ("Explained", "explained/")]
@@ -45,6 +52,7 @@ def header(p, current, has_form, is_home=False):
         '          <a href="%s"%s>%s</a>' % ((p + href) or "./", ' aria-current="page"' if label == current else "", label)
         for label, href in NAV)
     sub = "#newsletter" if has_form else ("/" if p == "/" else p) + "#newsletter"
+    cta = '\n      <a class="brand-cta" href="%s">Subscribe</a>' % sub if NEWSLETTER_ENABLED else ""
     # The homepage has no other page title, so the wordmark is its h1, as the
     # site name heads the front page. Other pages keep it a plain link.
     logo = '<a class="logo" href="%s">Flip the Stock</a>' % (p or "./")
@@ -65,8 +73,7 @@ def header(p, current, has_form, is_home=False):
       </div>
     </div>
     <div class="wrap brand">
-      %s
-      <a class="brand-cta" href="%s">Subscribe</a>
+      %s%s
     </div>
     <div class="nav-bar">
       <div class="wrap">
@@ -76,7 +83,7 @@ def header(p, current, has_form, is_home=False):
       </div>
     </div>
   </header>
-  <!-- /chrome:header -->''' % (logo, sub, nav)
+  <!-- /chrome:header -->''' % (logo, cta, nav)
 
 
 DM_URL = "https://x.com/BankerHQ"
@@ -134,14 +141,14 @@ def footer(p, has_form):
                          a(p + "diamond-hands/", "Diamond Hands"), a(p + "events/", "Events"), a(p + "videos/", "Videos"), a(p + "memes/", "Memes"),
                          a(p + "explained/", "Explained")]),
         col("Community", [a(p + "contact/", "Contact"), a(p + "voices/", "Voices"), a(p + "sources/", "Sources and method"),
-                           a(nl, "Newsletter"), a(p + "events/calendar.ics", "Gatherings calendar"),
+                           *( [a(nl, "Newsletter")] if NEWSLETTER_ENABLED else [] ), a(p + "events/calendar.ics", "Gatherings calendar"),
                            a(p + "feed.xml", "RSS")]),
         col("SPX6900", [ext("https://spx6900.com", "Official site: spx6900.com"),
                         a(p + "explained/#addresses", "Contract addresses"),
                         ext("https://www.coingecko.com/en/coins/spx6900", "Live price on CoinGecko")]),
     ])
     signup = ""
-    if has_form:
+    if has_form and NEWSLETTER_ENABLED:
         signup = '''<div class="foot-signup" id="newsletter">
         <p class="foot-signup-label"><strong>Monthly letter</strong> <span>The writing, the memes and the videos, once a month.</span></p>
         <form class="foot-signup-form embeddable-buttondown-form" action="https://buttondown.com/api/emails/embed-subscribe/flipthestock" method="post">
@@ -326,6 +333,7 @@ def file_version(name: str) -> str:
 
 def bust_asset_urls(html: str) -> str:
     """Append a content-hash query to local CSS and JS so browsers pick up changes."""
+    html = apply_newsletter_flag(html)
     for name in ASSET_FILES:
         ver = file_version(name)
         basename = name.split("/")[-1]
@@ -355,6 +363,14 @@ def apply_font_preloads(html: str, is_home: bool) -> str:
     )
 
 
+def apply_newsletter_flag(html: str) -> str:
+    """Stamp data-newsletter="off" on <html> while the newsletter is paused."""
+    html = re.sub(r'<html lang="en"(?: data-newsletter="off")?>', '<html lang="en">', html, count=1)
+    if not NEWSLETTER_ENABLED:
+        html = html.replace('<html lang="en">', '<html lang="en" data-newsletter="off">', 1)
+    return html
+
+
 def sync():
     for path, p, current, input_id, tag in all_pages():
         f = ROOT / path
@@ -381,6 +397,7 @@ def sync():
             html = marked.sub("", html, count=1)
         if "<!-- chrome:footer -->" in html and '<body class="home">' not in html and path == "index.html":
             pass
+        html = apply_newsletter_flag(html)
         html = bust_asset_urls(html)
         f.write_text(html)
         print("synced", path)

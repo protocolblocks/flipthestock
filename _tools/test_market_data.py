@@ -832,13 +832,19 @@ class HoldingPeriodTests(unittest.TestCase):
             sorted(positions, key=positions.get),
             ["snapshot", "holders", "holding", "comparison"],
         )
-        self.assertLess(positions["comparison"], page.find('id="newsletter"'))
+        if 'id="newsletter"' in page:
+            self.assertLess(positions["comparison"], page.find('id="newsletter"'))
+        else:
+            self.assertLess(positions["comparison"], page.find("<!-- chrome:footer -->"))
         start = page.find('<p class="dek">')
         dek = page[start:page.find("</p>", start)]
         self.assertIn("holder counts by chain", dek)
         self.assertLess(dek.find("holder counts"), dek.find("how long holders have kept"))
         self.assertLess(dek.find("how long holders have kept"), dek.find("S&amp;P 500"))
-        self.assertIn('href="#newsletter"', page)
+        if 'class="brand-cta"' in page:
+            self.assertIn('href="#newsletter"', page)
+        else:
+            self.assertNotIn('href="#newsletter"', page)
 
 
 class ShowsTests(unittest.TestCase):

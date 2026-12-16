@@ -7,10 +7,13 @@ Run from the repo root:
 from __future__ import annotations
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "_tools"))
+import sync_chrome  # noqa: E402
 DM = "https://x.com/BankerHQ"
 
 
@@ -54,6 +57,8 @@ class StoryInviteTests(unittest.TestCase):
         self.assertLess(page.index("story-invite-panel"), page.index('class="voices-bar"'))
 
     def test_footer_signup_on_every_page_with_one_anchor(self):
+        if not sync_chrome.NEWSLETTER_ENABLED:
+            self.skipTest("newsletter paused; see test_no_subscribe_ui_while_paused")
         seen = 0
         for name, text in pages():
             with self.subTest(page=name):
@@ -80,6 +85,39 @@ class StoryInviteTests(unittest.TestCase):
         page = (ROOT / "voices" / "index.html").read_text()
         featured = page[page.index('class="voice-featured"'):]
         self.assertIn('href="#ridewithlimi"', featured[:600])
+
+
+class NewsletterPausedTests(unittest.TestCase):
+    """While NEWSLETTER_ENABLED is False, no subscribe UI may render anywhere."""
+
+    def test_no_subscribe_ui_while_paused(self):
+        if sync_chrome.NEWSLETTER_ENABLED:
+            self.skipTest("newsletter enabled")
+        banned = ["brand-cta", "foot-signup", 'id="newsletter"', "#newsletter",
+                  "embed-subscribe", "rail-letter", ">Subscribe<", ">Sign up<", ">Newsletter<"]
+        checked = 0
+        for p in sorted(ROOT.rglob("*.html")):
+            if ".github" in p.parts:
+                continue
+            text = p.read_text()
+            checked += 1
+            with self.subTest(page=p.relative_to(ROOT).as_posix()):
+                # /thanks/ stays deployed (noindex, unlinked) and keeps its own "Newsletter" tag.
+                for b in banned:
+                    if b == ">Newsletter<" and p.relative_to(ROOT).as_posix() == "thanks/index.html":
+                        continue
+                    self.assertNotIn(b, text)
+                if "<!-- chrome:footer -->" in text:
+                    self.assertIn('<html lang="en" data-newsletter="off">', text)
+        self.assertGreater(checked, 50)
+        # The side rail is drawn by stacks.js, which honours the flag on <html>.
+        stacks = (ROOT / "stacks.js").read_text()
+        self.assertIn('getAttribute("data-newsletter") === "off"', stacks)
+        self.assertRegex(stacks, r"if \(!newsletterOff\) html \+= '<section class=\"rail-block rail-letter\"")
+        # Header and footer templates themselves omit the subscribe UI.
+        self.assertNotIn("brand-cta", sync_chrome.header("", "Home", True, True))
+        foot = sync_chrome.footer("", True)
+        self.assertNotIn("newsletter", foot.lower())
 
 
 if __name__ == "__main__":
