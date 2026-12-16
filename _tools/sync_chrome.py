@@ -83,16 +83,16 @@ DM_URL = "https://x.com/BankerHQ"
 
 
 def story_invite(p, panel=False):
-    """'Tell us your SPX6900 story' invite. Full-width tan band on the homepage
+    """'Share your SPX6900 story' invite. Full-width tan band on the homepage
     (in the old newsletter promo's spot); a contained tan panel on Voices."""
     voices = p + "voices/"
     body = '''<div class="promo-copy">
         <p class="ft-tag">Community</p>
-        <h2 id="story-invite-heading">Tell us your SPX6900 story</h2>
-        <p class="dek">How did you find SPX6900, and why do you hold? Send your story by direct message to <a class="text-link" href="%s" target="_blank" rel="noopener noreferrer">@BankerHQ</a> on X. We review every story before anything is published, and yours may be featured on Voices.</p>
+        <h2 id="story-invite-heading">Share your SPX6900 story</h2>
+        <p class="dek">SPX6900 grows through what believers give back: the memes, art, meetups and stories they share. If you’d like to add yours, send your story by DM to <a class="text-link" href="%s" target="_blank" rel="noopener noreferrer">@BankerHQ</a> on X. We review every story before it’s published, and yours may be featured on Voices.</p>
       </div>
       <p class="story-invite-actions">
-        <a class="btn" href="%s" target="_blank" rel="noopener noreferrer">Send your story</a>
+        <a class="btn" href="%s" target="_blank" rel="noopener noreferrer">Share your story</a>
         <a class="text-link" href="%s">Read community voices</a>
       </p>''' % (DM_URL, DM_URL, voices)
     if panel:

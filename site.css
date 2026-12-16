@@ -723,7 +723,7 @@ dialog button {
 .newsletter-form .btn { min-height: 40px; }
 .newsletter-help { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 
-/* "Tell us your SPX6900 story" invite, in the old homepage newsletter spot (tan band). */
+/* "Share your SPX6900 story" invite, in the old homepage newsletter spot (tan band). */
 .story-invite-actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the 'Tell us your SPX6900 story' invite and the footer newsletter signup.
+"""Checks the 'Share your SPX6900 story' invite and the footer newsletter signup.
 
 Run from the repo root:
     python3 _tools/test_story_invite.py
@@ -29,9 +29,14 @@ class StoryInviteTests(unittest.TestCase):
         m = re.search(r"<!-- chrome:newsletter -->(.*?)<!-- /chrome:newsletter -->", home, re.S)
         self.assertIsNotNone(m)
         block = m.group(1)
-        self.assertIn("Tell us your SPX6900 story", block)
+        self.assertIn("Share your SPX6900 story", block)
         self.assertIn('class="promo story-invite"', block)
-        self.assertIn("Send your story", block)
+        self.assertIn(">Share your story</a>", block)
+        self.assertIn("SPX6900 grows through what believers give back: the memes, art, meetups and stories they share.", block)
+        self.assertIn("send your story by DM to", block)
+        self.assertIn('<p class="ft-tag">Community</p>', block)
+        self.assertNotIn("Tell us your SPX6900 story", block)
+        self.assertNotIn(">Send your story</a>", block)
         self.assertIn('href="%s"' % DM, block)
         self.assertIn('href="voices/">Read community voices</a>', block)
         self.assertNotIn("embed-subscribe", block)
@@ -40,6 +45,9 @@ class StoryInviteTests(unittest.TestCase):
 
     def test_voices_page_has_invite_under_featured(self):
         page = (ROOT / "voices" / "index.html").read_text()
+        self.assertIn('<h2 id="story-invite-heading">Share your SPX6900 story</h2>', page)
+        self.assertIn(">Share your story</a>", page)
+        self.assertNotIn("Tell us your SPX6900 story", page)
         self.assertIn("story-invite-panel", page)
         self.assertIn('href="../voices/">Read community voices</a>', page)
         self.assertLess(page.index('class="voice-featured"'), page.index("story-invite-panel"))
