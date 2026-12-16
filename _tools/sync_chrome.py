@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Single source for the site chrome (FT-style header, newsletter promo, footer).
+"""Single source for the site chrome (FT-style header, story invite, footer with newsletter signup).
 
 Run from the repo root after editing the templates below:
     python3 _tools/sync_chrome.py
-It rewrites the <header class="mast">, the newsletter promo and the <footer>
+It rewrites the <header class="mast">, the homepage story invite, any old newsletter promo and the <footer>
 on every page so they never drift. Jekyll skips folders starting with "_",
 so this file is not published.
 """
@@ -79,28 +79,41 @@ def header(p, current, has_form, is_home=False):
   <!-- /chrome:header -->''' % (logo, sub, nav)
 
 
-def promo(input_id, tag):
+DM_URL = "https://x.com/BankerHQ"
+
+
+def story_invite(p, panel=False):
+    """'Tell us your SPX6900 story' invite. Full-width tan band on the homepage
+    (in the old newsletter promo's spot); a contained tan panel on Voices."""
+    voices = p + "voices/"
+    body = '''<div class="promo-copy">
+        <p class="ft-tag">Community</p>
+        <h2 id="story-invite-heading">Tell us your SPX6900 story</h2>
+        <p class="dek">How did you find SPX6900, and why do you hold? Send your story by direct message to <a class="text-link" href="%s" target="_blank" rel="noopener noreferrer">@BankerHQ</a> on X. We review every story before anything is published, and yours may be featured on Voices.</p>
+      </div>
+      <p class="story-invite-actions">
+        <a class="btn" href="%s" target="_blank" rel="noopener noreferrer">Send your story</a>
+        <a class="text-link" href="%s">Read community voices</a>
+      </p>''' % (DM_URL, DM_URL, voices)
+    if panel:
+        return '''<aside class="promo story-invite story-invite-panel" aria-labelledby="story-invite-heading">
+        <div class="promo-inner">
+      %s
+        </div>
+      </aside>''' % body
     return '''<!-- chrome:newsletter -->
-  <section class="promo" id="newsletter" aria-label="Newsletter">
+  <section class="promo story-invite" aria-labelledby="story-invite-heading">
     <div class="wrap promo-inner">
-      <div class="promo-copy">
-        <p class="ft-tag">Newsletter</p>
-        <h2>A monthly letter</h2>
-        <p class="dek">Keep up with the latest happenings in the SPX6900 community — the writing, the memes, and the videos.</p>
-      </div>
-      <div class="newsletter">
-        <form class="newsletter-form embeddable-buttondown-form" action="https://buttondown.com/api/emails/embed-subscribe/flipthestock" method="post">
-          <label for="%s">Email address</label>
-          <input id="%s" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
-          <input type="hidden" name="embed" value="1">
-          <input type="hidden" name="tag" value="%s">
-          <button class="btn" type="submit">Subscribe</button>
-        </form>
-        <p class="newsletter-help">One email a month. We’ll send a confirmation link first.</p>
-      </div>
+      %s
     </div>
   </section>
-  <!-- /chrome:newsletter -->''' % (input_id, input_id, tag)
+  <!-- /chrome:newsletter -->''' % body
+
+
+def promo(input_id=None, tag=None):
+    """The old newsletter promo above the footer is gone (December 16, 2026);
+    the signup now lives in the footer. Builders still call this and get nothing."""
+    return ""
 
 
 def footer(p, has_form):
@@ -127,10 +140,23 @@ def footer(p, has_form):
                         a(p + "explained/#addresses", "Contract addresses"),
                         ext("https://www.coingecko.com/en/coins/spx6900", "Live price on CoinGecko")]),
     ])
+    signup = ""
+    if has_form:
+        signup = '''<div class="foot-signup" id="newsletter">
+        <p class="foot-signup-label"><strong>Monthly letter</strong> <span>The writing, the memes and the videos, once a month.</span></p>
+        <form class="foot-signup-form embeddable-buttondown-form" action="https://buttondown.com/api/emails/embed-subscribe/flipthestock" method="post">
+          <label for="newsletter-email-footer">Email address</label>
+          <input id="newsletter-email-footer" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          <input type="hidden" name="embed" value="1">
+          <input type="hidden" name="tag" value="footer">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+      </div>
+      '''
     return '''<!-- chrome:footer -->
   <footer class="site-foot">
     <div class="wrap">
-      <nav class="foot-cols" aria-label="Footer">
+      %s<nav class="foot-cols" aria-label="Footer">
 %s
       </nav>
       <div class="foot-print">
@@ -144,7 +170,7 @@ def footer(p, has_form):
       </div>
     </div>
   </footer>
-  <!-- /chrome:footer -->''' % (cols, r)
+  <!-- /chrome:footer -->''' % (signup, cols, r)
 
 
 def replace(html, pattern, marker, new):
@@ -343,10 +369,16 @@ def sync():
         has_form = input_id is not None
         html = replace(html, r'<header class="mast">.*?</header>', "header", header(p, current, has_form, path == "index.html"))
         html = replace(html, r'<footer>.*?</footer>', "footer", footer(p, has_form))
-        if has_form and "<!-- chrome:newsletter -->" not in html:
-            html = html.replace("<!-- chrome:footer -->", promo(input_id, tag) + "\n\n  <!-- chrome:footer -->", 1)
-        elif has_form:
-            html = replace(html, None, "newsletter", promo(input_id, tag))
+        marked = re.compile(r"<!-- chrome:newsletter -->.*?<!-- /chrome:newsletter -->\n*", re.S)
+        if path == "index.html":
+            invite = story_invite(p)
+            if marked.search(html):
+                html = marked.sub(lambda m: invite + "\n\n", html, count=1)
+            else:
+                html = html.replace("<!-- chrome:footer -->", invite + "\n\n  <!-- chrome:footer -->", 1)
+        elif marked.search(html):
+            # Other pages no longer carry the newsletter promo; the footer signup replaces it.
+            html = marked.sub("", html, count=1)
         if "<!-- chrome:footer -->" in html and '<body class="home">' not in html and path == "index.html":
             pass
         html = bust_asset_urls(html)

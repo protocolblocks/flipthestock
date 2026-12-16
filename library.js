@@ -29,6 +29,7 @@ window.STACKS = {
   /* voiceDescriptions: generated from data/voices.json by _tools/build_voices.py. Edit data/voices.json, not here. */
   voiceDescriptions: {
     "gg1nvestments": "A crypto community builder and adviser with about 54,000 followers on X, who said he had become a long-term SPX6900 holder.",
+    "ridewithlimi": "An SPX6900 holder who sold all his tokens after illness and hardship, and is now buying back in.",
     "szelesmarton": "An account that tracks long-term holding.",
     "0xsnipp0": "An SPX6900 holder and author who published the book SPX6900: Beyond the Meme.",
     "spxreigns": "A holder account on X.",

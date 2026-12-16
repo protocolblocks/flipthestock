@@ -414,7 +414,7 @@ def page_html(articles: list) -> str:
       <p class="dek">%(dek)s</p>
       </header>
 
-%(featured)s
+%(featured)s%(story)s
       <div class="voices-bar">
       <p class="voices-total">%(total)s</p>
 %(sort)s      </div>
@@ -443,6 +443,7 @@ def page_html(articles: list) -> str:
         "dek": e(DEK),
         "total": ("%d voice" % total) if total == 1 else ("%d voices" % total),
         "featured": featured_html(records, descriptions, quotes, shots),
+        "story": ("\n      " + sync_chrome.story_invite("../", panel=True) + "\n") if featured_html(records, descriptions, quotes, shots) else "",
         "sort": SORT_HTML,
         "entries": entries_html(records, descriptions, shots),
         "promo": promo,

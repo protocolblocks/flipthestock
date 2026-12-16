@@ -723,6 +723,55 @@ dialog button {
 .newsletter-form .btn { min-height: 40px; }
 .newsletter-help { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 
+/* "Tell us your SPX6900 story" invite, in the old homepage newsletter spot (tan band). */
+.story-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0;
+}
+.story-invite .dek a { color: var(--teal); }
+.story-invite-panel {
+  margin: 0 0 32px;
+  padding: 0 28px;
+}
+.story-invite-panel .promo-inner { padding: 24px 0; }
+
+/* Compact newsletter signup at the top of the footer. */
+.foot-signup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid #4a4e57;
+  scroll-margin-top: 16px;
+}
+.foot-signup-label { margin: 0; color: #c9c3bd; }
+.foot-signup-label strong { color: #fff; margin-right: 6px; }
+.foot-signup-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.foot-signup-form label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.foot-signup-form input[type="email"] {
+  min-height: 36px;
+  width: 240px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid #c9c3bd;
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.foot-signup-form input[type="email"]:focus { outline: 2px solid var(--teal); outline-offset: 0; }
+.foot-signup-form .btn { min-height: 36px; background: var(--paper); color: var(--navy); }
+.foot-signup-form .btn:hover { background: #fff; color: var(--navy); }
+
 /* Footer, modelled on ft.com: slate columns of links, small print, black strip. */
 .site-foot { margin-top: 0; background: var(--navy); color: #c9c3bd; font-size: 14px; }
 .promo + .site-foot { margin-top: 0; }
@@ -2740,4 +2789,11 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
   .ev-cards, .ev-regulars { grid-template-columns: minmax(0, 1fr); }
   .ev-countdown { font-size: 32px; }
   .ev-next-title { font-size: 26px; }
+}
+
+@media (max-width: 600px) {
+  .story-invite-panel { padding: 0 18px; }
+  .foot-signup-form { width: 100%; }
+  .foot-signup-form input[type="email"] { flex: 1 1 160px; width: auto; min-height: 44px; }
+  .foot-signup-form .btn { min-height: 44px; }
 }
