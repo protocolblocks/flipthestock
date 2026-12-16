@@ -55,13 +55,13 @@ window.STACKS = {
   /* /voiceDescriptions */
   /* heroSnapshot: generated from data/market.json, data/holders.json and data/holding-periods.json by _tools/hero_snapshot.py. Edit the data files, not here. */
   heroSnapshot: {
-    "price_usd": 0.230384,
-    "change_24h_pct": -1.87377,
-    "market_cap_usd": 214484827.0,
-    "market_as_of": "2026-12-15T10:41:55+00:00",
+    "price_usd": 0.237364,
+    "change_24h_pct": 3.09631,
+    "market_cap_usd": 220983167.0,
+    "market_as_of": "2026-12-16T10:57:44+00:00",
     "market_source": "CoinGecko",
-    "holders_total": 241828,
-    "holders_as_of": "2026-12-15T04:42:27-06:00",
+    "holders_total": 241796,
+    "holders_as_of": "2026-12-16T04:58:38-06:00",
     "unmoved_1y_pct": 55.1,
     "unmoved_as_of": "2026-12-03",
     "unmoved_chain": "Ethereum",
@@ -509,6 +509,16 @@ window.STACKS = {
     }
   ],
   memes: [
+    {
+      src: "wall/2026-12-16-bitcoin-or-spx6900.jpg",
+      date: "2026-12-16",
+      width: 1000,
+      height: 1000,
+      alt: "A close-up anime illustration of a girl with pale blue hair and wide pink eyes with star-shaped pupils, against a grey wall. She holds a gold Bitcoin coin in one hand and a gold SPX6900 coin in the other, both raised in front of her mouth.",
+      caption: "Two gold coins, one decision. The eyes give nothing away.",
+      credit: "Post on X · @Matthew_C_Beck",
+      href: "https://x.com/Matthew_C_Beck/status/2132857385035374834"
+    },
     {
       src: "wall/2026-12-15-flip-it-together.jpg",
       date: "2026-12-15",
