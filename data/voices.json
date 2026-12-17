@@ -29,5 +29,12 @@
   "sebstrail": "The host of Mondaeon, the weekly Monday SPX6900 Space, who also hosts London chapter meetups.",
   "wallstreetbets": "The WallStreetBets account on X, which has about 2.15 million followers.",
   "blknoiz06": "The trader known as Ansem.",
-  "bullpenfi": "The account of Bullpen, a trading platform."
+  "bullpenfi": "The account of Bullpen, a trading platform.",
+  "daponsy": {
+    "description": "An SPX6900 holder who answered DEXTools’ write-up of the token on X.",
+    "quote": "A memecoin named like the new index",
+    "quote_slug": "the-index-that-never-closes"
+  },
+  "itscommuni6900": "An SPX6900 holder who pointed out that DEXTools’ holder count covered Ethereum only.",
+  "dextoolsapp": "DEXTools, a website and app that shows live charts for tokens traded on decentralised exchanges."
 }

@@ -81,10 +81,20 @@ class StoryInviteTests(unittest.TestCase):
                 self.assertIn("embed-subscribe/flipthestock", foot)
         self.assertGreater(seen, 50)
 
-    def test_voices_features_ridewithlimi(self):
+    def test_voices_features_latest_quoted_voice(self):
+        # The featured voice changes with each day's article: it is the most
+        # recently quoted handle that has a verified quote in data/voices.json.
+        import json, subprocess
+        voices = json.loads((ROOT / "data" / "voices.json").read_text())
+        arts = json.loads(subprocess.check_output(
+            ["node", "-e", "global.window={};require('./library.js');"
+             "console.log(JSON.stringify(window.STACKS.articles.map(a=>a.voices||[])))"],
+            cwd=ROOT, text=True))
+        expected = next(h.lower() for vs in arts for h in vs
+                        if isinstance(voices.get(h.lower()), dict) and voices[h.lower()].get("quote"))
         page = (ROOT / "voices" / "index.html").read_text()
         featured = page[page.index('class="voice-featured"'):]
-        self.assertIn('href="#ridewithlimi"', featured[:600])
+        self.assertIn('href="#%s"' % expected, featured[:600])
 
 
 class NewsletterPausedTests(unittest.TestCase):
