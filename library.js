@@ -791,6 +791,16 @@ window.STACKS = {
   ],
   videos: [
     {
+      x: "https://x.com/gem_insider/status/2133234213306425567",
+      poster: "videos/posters/2026-12-16-the-stock-market-is-very-cooked.jpg",
+      date: "2026-12-17",
+      width: 1200,
+      height: 861,
+      title: "The stock market is very cooked, sung over a red heatmap",
+      note: "GEM INSIDER, 16 December 2026. About fifteen seconds. A retro, CRT-filtered meme in which a dancing chibi anime singer bounces in front of a heatmap of falling tech stocks to a synthesised chorus of “the stock market is very cooked”, before the screen turns pink and flashes “we will win, of course we win”.",
+      credit: "Post on X · @gem_insider"
+    },
+    {
       x: "https://x.com/CountryBitcoin/status/2132898392862818370",
       poster: "videos/posters/2026-12-15-a-hall-of-spx6900-clones.jpg",
       date: "2026-12-16",
