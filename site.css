@@ -2797,3 +2797,68 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
   .foot-signup-form input[type="email"] { flex: 1 1 160px; width: auto; min-height: 44px; }
   .foot-signup-form .btn { min-height: 44px; }
 }
+
+/* "Join the discussion" box at the end of articles that carry discussion fields. */
+.article-discussion {
+  margin: 24px 0 4px;
+  padding: 18px 20px 20px;
+  background: var(--wheat);
+  border-top: 4px solid var(--claret);
+}
+.article-discussion h2 {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.article-discussion-question {
+  margin: 0 0 16px;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.article-discussion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin: 0;
+  font-family: var(--sans);
+}
+.article-discussion-reply.btn { min-height: 38px; padding: 0 16px; font-size: 14px; }
+.article-discussion-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.article-discussion-link:hover { color: var(--claret); }
+.article-discussion-link span { margin-left: 3px; font-size: 12px; text-decoration: none; }
+.article-discussion-replies {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--sans);
+}
+.article-discussion-replies h3 {
+  margin: 0 0 6px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.article-discussion-replies ul { margin: 0; padding: 0; list-style: none; }
+.article-discussion-replies li { margin: 0 0 6px; font-family: var(--serif); font-size: 17px; line-height: 1.45; }
+.article-discussion-replies li:last-child { margin-bottom: 0; }
+.article-discussion-replies a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.article-discussion-replies a:hover { color: var(--claret); }
+@media (max-width: 520px) {
+  .article-discussion { padding: 16px 16px 18px; }
+  .article-discussion h2 { font-size: 22px; }
+  .article-discussion-question { font-size: 19px; }
+}

@@ -89,6 +89,8 @@ window.STACKS = {
         "DaPonsy",
         "itsCommuni6900"
       ],
+      "discussion_question": "Which older token do you think has lasted best, and why?",
+      "discussion_url": "https://x.com/DEXToolsApp/status/2133205130044412187",
       "html": [
         "<p>On Wednesday, 16 December, a popular trading site put SPX6900 in a series about tokens that have lasted. The site is DEXTools. Its X account has about 176,000 followers, so the post reached far beyond the usual crowd.</p>",
         "<p>DEXTools is a website and app that shows live charts for tokens traded on decentralised exchanges. These are markets where people swap coins straight from their own wallets. Its “OG check” series picks older tokens that are still active and sums each one up in a short checklist. Earlier entries this month covered other long-running tokens on Ethereum and Solana.</p>",

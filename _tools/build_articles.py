@@ -569,6 +569,101 @@ def voices_html(voices: list[str], prefix: str = "../../") -> str:
     return '          <p class="article-voices">Voices in this story: %s</p>\n' % links
 
 
+
+def _discussion_text(value) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _discussion_https(value) -> str:
+    url = _discussion_text(value)
+    return url if HTTPS_RE.match(url) else ""
+
+
+def known_voice_anchors(articles) -> set[str]:
+    """Lowercase handles that have an entry (id) on /voices/."""
+    known: set[str] = set()
+    for other in articles or []:
+        for handle in article_voices(other):
+            known.add(handle.lower())
+    return known
+
+
+def reader_replies(article) -> list[dict]:
+    """Clean reader_replies: [{"handle", "quote", "url"}], never FlipTheStock."""
+    raw = article.get("reader_replies") if isinstance(article, dict) else None
+    if not isinstance(raw, list):
+        return []
+    out: list[dict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        handle = _discussion_text(item.get("handle")).lstrip("@").strip()
+        quote = _discussion_text(item.get("quote"))
+        if not HANDLE_RE.fullmatch(handle) or handle.lower() in EXCLUDED_VOICES or not quote:
+            continue
+        out.append({"handle": handle, "quote": quote, "url": _discussion_https(item.get("url"))})
+    return out
+
+
+def discussion_reply_intent(slug: str) -> str:
+    """X composer pre-filled with @BankerHQ and the article's canonical URL."""
+    prefill = "@BankerHQ %s/articles/%s/ " % (ORIGIN, slug)
+    return "https://x.com/intent/tweet?text=" + _q(prefill)
+
+
+def discussion_html(article, known_voices=None, prefix: str = "../../") -> str:
+    """"Join the discussion" box, only for articles with discussion_question or discussion_url.
+
+    Returns "" when neither field is set, so older articles stay unchanged.
+    """
+    if not isinstance(article, dict):
+        return ""
+    question = _discussion_text(article.get("discussion_question"))
+    thread = _discussion_https(article.get("discussion_url"))
+    if not question and not thread:
+        return ""
+    slug = article["slug"]
+    lines = [
+        '          <section class="article-discussion" aria-labelledby="discussion-heading">',
+        '            <h2 id="discussion-heading">Join the discussion</h2>',
+    ]
+    if question:
+        lines.append('            <p class="article-discussion-question">%s</p>' % esc(question))
+    actions = []
+    if thread:
+        actions.append(
+            '<a class="article-discussion-link" href="%s" target="_blank" rel="noopener noreferrer">'
+            'See the conversation on X<span aria-hidden="true">&#8599;</span></a>' % esc(thread)
+        )
+    actions.append(
+        '<a class="btn article-discussion-reply" href="%s" target="_blank" rel="noopener noreferrer">'
+        "Reply with your view</a>" % esc(discussion_reply_intent(slug))
+    )
+    lines.append('            <p class="article-discussion-actions">%s</p>' % " ".join(actions))
+    replies = reader_replies(article)
+    if replies:
+        known = known_voices if known_voices is not None else set()
+        items = []
+        for reply in replies:
+            key = reply["handle"].lower()
+            href = "%svoices/#%s" % (prefix, key) if key in known else "%svoices/" % prefix
+            quote = reply["quote"]
+            if not quote.startswith(("\u201c", '"')):
+                quote = "\u201c" + quote
+            if not quote.endswith(("\u201d", '"')):
+                quote = quote + "\u201d"
+            items.append(
+                '<li><span class="article-discussion-quote">%s</span> '
+                '<a href="%s">@%s</a></li>' % (esc(quote), esc(href), esc(reply["handle"]))
+            )
+        lines.append('            <div class="article-discussion-replies">')
+        lines.append('              <h3>What readers said</h3>')
+        lines.append("              <ul>\n                %s\n              </ul>" % "\n                ".join(items))
+        lines.append("            </div>")
+    lines.append("          </section>")
+    return "\n".join(lines) + "\n"
+
+
 def page_html(article, articles, related_index=None) -> str:
     slug = article["slug"]
     title = str(article.get("title") or "")
@@ -686,7 +781,7 @@ def page_html(article, articles, related_index=None) -> str:
           %s
           %s
           <p class="article-correction">Spotted an error? <a href="../../contact/">Send a correction</a></p>
-        </article>
+%s        </article>
         <aside class="rail" id="article-rail" aria-label="More on this site"></aside>
       </div>
       %s
@@ -752,6 +847,7 @@ def page_html(article, articles, related_index=None) -> str:
         body,
         sources,
         article_foot,
+        discussion_html(article, known_voice_anchors(articles)),
         related_html(article, articles, index=related_index),
         chrome_promo,
         chrome_footer,
