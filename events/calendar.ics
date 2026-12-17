@@ -141,6 +141,19 @@ DESCRIPTION:Usually 4:15 p.m. Eastern\, 9:15 p.m. UTC\, with @sebstrail. Th
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
+UID:spx-movie-talk-ep-9@flipthestock.com
+DTSTAMP:20261218T010000Z
+DTSTART:20261218T010000Z
+SUMMARY:SPX Movie Talk – Ep. 9: The Creative Process
+LOCATION:https://x.com/i/spaces/1VNzzYLQjNABEX
+DESCRIPTION:An X Space on art\, stories and the creative process\, 8 p.m. E
+ astern on Thursday. Announced by the host\, @devibrule\, who said @leongab
+ an may co-host.\nHosted by @devibrule\nX Space: https://x.com/i/spaces/1VN
+ zzYLQjNABEX\nAnnounced here: https://x.com/devibrule/status/21332951769026
+ 72645\nAll gatherings: https://www.flipthestock.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
 UID:amsterdam-crypto-curious-2026-12-18@flipthestock.com
 DTSTAMP:20261218T183000Z
 DTSTART:20261218T183000Z

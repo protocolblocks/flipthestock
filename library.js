@@ -56,13 +56,13 @@ window.STACKS = {
   /* /voiceDescriptions */
   /* heroSnapshot: generated from data/market.json, data/holders.json and data/holding-periods.json by _tools/hero_snapshot.py. Edit the data files, not here. */
   heroSnapshot: {
-    "price_usd": 0.237364,
-    "change_24h_pct": 3.09631,
-    "market_cap_usd": 220983167.0,
-    "market_as_of": "2026-12-16T10:57:44+00:00",
+    "price_usd": 0.236467,
+    "change_24h_pct": -0.39783,
+    "market_cap_usd": 220147884.0,
+    "market_as_of": "2026-12-17T10:58:53+00:00",
     "market_source": "CoinGecko",
-    "holders_total": 241796,
-    "holders_as_of": "2026-12-16T04:58:38-06:00",
+    "holders_total": 241781,
+    "holders_as_of": "2026-12-17T04:59:55-06:00",
     "unmoved_1y_pct": 55.1,
     "unmoved_as_of": "2026-12-03",
     "unmoved_chain": "Ethereum",
@@ -532,6 +532,16 @@ window.STACKS = {
     }
   ],
   memes: [
+    {
+      src: "wall/2026-12-17-birthday-invitation.jpg",
+      date: "2026-12-17",
+      width: 1000,
+      height: 750,
+      alt: "A cartoon drawing of a bearded man with long dreadlocks and glasses taking a selfie with his phone. Behind him, a bald cartoon figure tapes a poster to a striped wall. The poster reads “(birthday) INVITATION” above a drawing of a party-hatted face blowing a party horn, with the lines “Date: Dec 16th”, “Time: Midnight”, “Place: Wojak’s house” and “RSVP:”. A gold SPX6900 coin hangs on the wall to the left.",
+      caption: "A birthday invitation goes up on the wall. The coin keeps its place beside it.",
+      credit: "Post on X · @wojakcto",
+      href: "https://x.com/wojakcto/status/2133203502453178583"
+    },
     {
       src: "wall/2026-12-16-bitcoin-or-spx6900.jpg",
       date: "2026-12-16",
@@ -1057,6 +1067,22 @@ window.STACKS = {
       inferred: true,
       standing: false,
       note: "Usually 4:15 p.m. Eastern, 9:15 p.m. UTC, with @sebstrail. The link is typically posted the same day."
+    },
+    {
+      id: "spx-movie-talk-ep-9",
+      type: "online",
+      title: "SPX Movie Talk – Ep. 9: The Creative Process",
+      host: "@devibrule",
+      start: "2026-12-18T01:00:00Z",
+      end: null,
+      timezone: "America/New_York",
+      location: null,
+      url: "https://x.com/i/spaces/1VNzzYLQjNABEX",
+      source: "https://x.com/devibrule/status/2133295176902672645",
+      recurring: null,
+      inferred: false,
+      standing: false,
+      note: "An X Space on art, stories and the creative process, 8 p.m. Eastern on Thursday. Announced by the host, @devibrule, who said @leongaban may co-host."
     },
     {
       id: "volleyball-vol-28",
