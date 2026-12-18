@@ -19,7 +19,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="../site.css?v=8cf7e0db">
+  <link rel="stylesheet" href="../site.css?v=b6317b23">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -118,14 +118,12 @@
         <button type="button" data-sort="most" aria-pressed="false">Most quoted</button>
         <button type="button" data-sort="az" aria-pressed="false">A&#8211;Z</button>
       </div>
+      <div class="voices-search" role="search" hidden>
+        <label class="voices-search-label" for="voices-search">Search voices</label>
+        <input class="voices-search-input" id="voices-search" type="search" placeholder="Search voices by handle or topic&#8230;" autocomplete="off" spellcheck="false">
       </div>
-      <div class="voices-tools" hidden>
-        <div class="voices-search" role="search">
-          <label class="voices-search-label" for="voices-search">Search voices</label>
-          <input class="voices-search-input" id="voices-search" type="search" placeholder="Search voices by handle or topic&#8230;" autocomplete="off" spellcheck="false">
-        </div>
-        <p class="voices-status" role="status" aria-live="polite"></p>
       </div>
+      <p class="voices-status" role="status" aria-live="polite" hidden></p>
       <ol class="voices-list voices-grid">
         <li class="voice-entry" id="daponsy" data-newest="0" data-count="1" data-name="daponsy" data-date="2026-12-17" data-search="@daponsy daponsy an spx6900 holder who answered dextools’ write-up of the token on x. a memecoin named like the new index a popular trading site named spx6900 as one of the tokens that has lasted">
           <div class="voice-top"><img class="voice-avatar" src="../assets/voices/daponsy.jpg" alt="" width="64" height="64" loading="lazy" decoding="async">
@@ -726,15 +724,16 @@
     if (!bar || !list) return;
     bar.hidden = false;
     var buttons = bar.querySelectorAll("button[data-sort]");
-    var tools = document.querySelector(".voices-tools");
+    var tools = document.querySelector(".voices-bar");
+    var search = document.querySelector(".voices-search");
     var input = document.getElementById("voices-search");
-    var status = tools ? tools.querySelector(".voices-status") : null;
+    var status = document.querySelector(".voices-status");
     var pager = document.querySelector(".voices-pager");
     var totalEl = document.querySelector(".voices-total");
     var PAGE_SIZE = 20;
     var page = 1;
     var query = "";
-    var paged = !!(tools && input && status && pager);
+    var paged = !!(tools && search && input && status && pager);
 
     function num(el, name) { return parseInt(el.getAttribute(name), 10) || 0; }
     function entries() {
@@ -801,7 +800,7 @@
     }
 
     function scrollToList() {
-      var top = tools && !tools.hidden ? tools : list;
+      var top = tools || list;
       top.scrollIntoView({ block: "start", behavior: "instant" });
     }
 
@@ -830,7 +829,8 @@
     });
 
     if (paged) {
-      tools.hidden = false;
+      search.hidden = false;
+      status.hidden = false;
       input.addEventListener("input", function () {
         query = norm(input.value);
         page = 1;

@@ -2863,29 +2863,30 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
   .article-discussion-question { font-size: 19px; }
 }
 
-/* Voices directory: search and pagination (Dec 17, 2026). */
-.voices-tools[hidden], .voices-pager[hidden], .voices-total[hidden] { display: none; }
+/* Voices directory: search and pagination (Dec 17, 2026). Search sits on the
+   right of the Sort by row on desktop and wraps below it on narrow screens. */
+.voices-search[hidden], .voices-status[hidden], .voices-pager[hidden], .voices-total[hidden] { display: none; }
 .voices-grid .voice-entry[hidden] { display: none; }
-.voices-tools {
+.voices-bar { align-items: center; padding-top: 12px; border-top: 1px solid var(--ink); scroll-margin-top: 16px; }
+.voices-search {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 24px;
-  flex-wrap: wrap;
-  margin: 14px 0 6px;
-  padding: 14px 0 12px;
-  border-top: 1px solid var(--ink);
-  scroll-margin-top: 16px;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 440px;
+  margin-left: auto;
 }
-.voices-search { display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px; max-width: 460px; }
 .voices-search-label {
+  flex: none;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+  white-space: nowrap;
 }
 .voices-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   min-height: 40px;
   padding: 0 12px;
@@ -2898,7 +2899,7 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
 }
 .voices-search-input:focus { outline: 2px solid var(--teal); outline-offset: 0; }
 .voices-search-input::placeholder { color: var(--muted); }
-.voices-status { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.voices-status { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
 .voices-pager {
   display: flex;
   flex-wrap: wrap;
@@ -2927,7 +2928,6 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
 .voices-page-next { margin-left: 8px; }
 .voices-page:disabled { color: #a39a93; cursor: default; }
 @media (max-width: 600px) {
-  .voices-search { flex-basis: 100%; max-width: none; }
-  .voices-status { margin: 0; }
+  .voices-search { flex: 1 1 100%; margin-left: 0; }
   .voices-page { min-width: 34px; padding: 0 8px; }
 }

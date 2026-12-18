@@ -92,13 +92,29 @@ async function runWidth(port, cdpPort, width, label) {
     check(s.ids.join() === ids.slice(0, 20).join(), tag + "initial load shows entries 1-20");
     check(!s.overflow, tag + "no horizontal overflow");
     check(s.featured, tag + "featured voice card is shown");
+    const lay = await ev(`(() => {
+      const R = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; };
+      return { sort: R(".voices-sort"), label: R(".voices-search-label"), input: R("#voices-search"), status: R(".voices-status"),
+        list: R(".voices-grid"), wrap: R("main .wrap"), width: window.innerWidth };
+    })()`);
+    const mid = (r) => (r.t + r.b) / 2;
+    if (width >= 1000) {
+      const sameRow = lay.sort.t < lay.input.b && lay.input.t < lay.sort.b && Math.abs(mid(lay.sort) - mid(lay.input)) < 12;
+      check(sameRow, tag + "Sort by and Search voices share one row");
+      check(lay.input.l > lay.sort.r && lay.label.l > lay.sort.r, tag + "search sits to the right of Sort by");
+      check(Math.abs(lay.input.r - lay.wrap.r) < 2, tag + "search input is aligned to the right edge");
+    } else {
+      check(lay.input.t >= lay.sort.b - 1, tag + "search wraps onto a second line below Sort by");
+      check(lay.input.w >= 200, tag + "search input stays comfortably wide (" + Math.round(lay.input.w) + " px)");
+    }
+    check(lay.status.t >= Math.max(lay.input.b, lay.sort.b) - 1 && lay.status.b <= lay.list.t + 1, tag + "status line sits below the toolbar and above the list");
     if (pages > 1) {
       check(s.pagerShown && /^Previous\(d\) 1\*/.test(s.pagerText) && / Next$/.test(s.pagerText), tag + "page buttons on load: " + s.pagerText);
       check(s.status === "Showing 1–20 of " + s.total + " voices", tag + "status line: " + s.status);
       await ev("[...document.querySelectorAll('.voices-pager button')].find(b => b.getAttribute('data-page') === '2').click()"); await sleep(500);
       s = await state();
       check(s.current === "2" && s.ids.join() === ids.slice(20, 40).join(), tag + "page 2 shows entries 21-40");
-      const top = await ev("Math.round(document.querySelector('.voices-tools').getBoundingClientRect().top)");
+      const top = await ev("Math.round(document.querySelector('.voices-bar').getBoundingClientRect().top)");
       check(top > -5 && top < 200, tag + "page change scrolls to the top of the directory (top " + top + ")");
     }
 

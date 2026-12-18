@@ -314,15 +314,14 @@ SORT_HTML = (
 )
 
 TOOLS_HTML = (
-    '      <div class="voices-tools" hidden>\n'
-    '        <div class="voices-search" role="search">\n'
-    '          <label class="voices-search-label" for="voices-search">Search voices</label>\n'
-    '          <input class="voices-search-input" id="voices-search" type="search" '
+    '      <div class="voices-search" role="search" hidden>\n'
+    '        <label class="voices-search-label" for="voices-search">Search voices</label>\n'
+    '        <input class="voices-search-input" id="voices-search" type="search" '
     'placeholder="Search voices by handle or topic&#8230;" autocomplete="off" spellcheck="false">\n'
-    '        </div>\n'
-    '        <p class="voices-status" role="status" aria-live="polite"></p>\n'
     '      </div>\n'
 )
+
+STATUS_HTML = '      <p class="voices-status" role="status" aria-live="polite" hidden></p>\n'
 
 PAGER_HTML = '      <nav class="voices-pager" aria-label="Voices pages" hidden></nav>\n'
 
@@ -333,15 +332,16 @@ SORT_SCRIPT = """  <script>
     if (!bar || !list) return;
     bar.hidden = false;
     var buttons = bar.querySelectorAll("button[data-sort]");
-    var tools = document.querySelector(".voices-tools");
+    var tools = document.querySelector(".voices-bar");
+    var search = document.querySelector(".voices-search");
     var input = document.getElementById("voices-search");
-    var status = tools ? tools.querySelector(".voices-status") : null;
+    var status = document.querySelector(".voices-status");
     var pager = document.querySelector(".voices-pager");
     var totalEl = document.querySelector(".voices-total");
     var PAGE_SIZE = 20;
     var page = 1;
     var query = "";
-    var paged = !!(tools && input && status && pager);
+    var paged = !!(tools && search && input && status && pager);
 
     function num(el, name) { return parseInt(el.getAttribute(name), 10) || 0; }
     function entries() {
@@ -408,7 +408,7 @@ SORT_SCRIPT = """  <script>
     }
 
     function scrollToList() {
-      var top = tools && !tools.hidden ? tools : list;
+      var top = tools || list;
       top.scrollIntoView({ block: "start", behavior: "instant" });
     }
 
@@ -437,7 +437,8 @@ SORT_SCRIPT = """  <script>
     });
 
     if (paged) {
-      tools.hidden = false;
+      search.hidden = false;
+      status.hidden = false;
       input.addEventListener("input", function () {
         query = norm(input.value);
         page = 1;
@@ -562,8 +563,8 @@ def page_html(articles: list) -> str:
 %(featured)s%(story)s
       <div class="voices-bar">
       <p class="voices-total">%(total)s</p>
-%(sort)s      </div>
-%(tools)s      <ol class="voices-list voices-grid">
+%(sort)s%(tools)s      </div>
+%(status)s      <ol class="voices-list voices-grid">
 %(entries)s
       </ol>
 %(pager)s      <!-- /generated:voices -->
@@ -592,6 +593,7 @@ def page_html(articles: list) -> str:
         "sort": SORT_HTML,
         "entries": entries_html(records, descriptions, shots, quotes),
         "tools": TOOLS_HTML,
+        "status": STATUS_HTML,
         "pager": PAGER_HTML,
         "promo": promo,
         "footer": footer,

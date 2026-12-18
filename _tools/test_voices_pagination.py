@@ -23,11 +23,18 @@ class VoicesPaginationMarkupTests(unittest.TestCase):
         cls.gen = GEN.read_text()
 
     def test_search_input_present_and_labelled(self):
-        self.assertRegex(self.page, r'<div class="voices-tools" hidden>')
+        self.assertRegex(self.page, r'<div class="voices-search" role="search" hidden>')
+        # Search sits inside the Sort by toolbar row, to its right.
+        bar = self.page.index('<div class="voices-bar">')
+        self.assertLess(bar, self.page.index('class="voices-sort"'))
+        self.assertLess(self.page.index('class="voices-sort"'), self.page.index('id="voices-search"'))
+        self.assertLess(self.page.index('id="voices-search"'), self.page.index('</div>', self.page.index('id="voices-search"') + 200))
+        # Status line sits below the toolbar and above the list.
+        self.assertLess(self.page.index('<div class="voices-bar">'), self.page.index('class="voices-status"'))
         self.assertRegex(self.page, r'<input class="voices-search-input" id="voices-search" type="search"')
         self.assertIn('<label class="voices-search-label" for="voices-search">Search voices</label>', self.page)
         self.assertIn('placeholder="Search voices by handle or topic&#8230;"', self.page)
-        self.assertRegex(self.page, r'<p class="voices-status" role="status"')
+        self.assertRegex(self.page, r'<p class="voices-status" role="status" aria-live="polite" hidden>')
         # The search box sits above the directory list.
         self.assertLess(self.page.index('id="voices-search"'), self.page.index('<ol class="voices-list voices-grid">'))
 
