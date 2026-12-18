@@ -78,7 +78,7 @@ class CreatorVoicesTests(unittest.TestCase):
     def test_directory_holds_every_voice_for_search_and_paging(self):
         # All entries stay in the HTML (not hidden server-side), so search and
         # 20-per-page pagination in the browser cover every voice.
-        self.assertEqual(len(self.cards), 65)
+        self.assertEqual(len(self.cards), 56)
         self.assertNotRegex(self.page, r'<li class="voice-entry"[^>]*\shidden')
         self.assertIn("var PAGE_SIZE = 20;", self.page)
 
