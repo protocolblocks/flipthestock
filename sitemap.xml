@@ -2,11 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.flipthestock.com/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/articles/reincarnation-of-bitcoin/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/the-index-that-never-closes/</loc>
@@ -113,12 +117,12 @@
     <lastmod>2026-11-09</lastmod>
   </url>
   <url>
-    <loc>https://www.flipthestock.com/articles/topic/ecosystem/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://www.flipthestock.com/articles/topic/community/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
-    <loc>https://www.flipthestock.com/articles/topic/community/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <loc>https://www.flipthestock.com/articles/topic/ecosystem/</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/topic/event/</loc>
@@ -154,7 +158,11 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/memes/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/memes/2026-12-18-stop-trading-angel/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/memes/2026-12-17-birthday-invitation/</loc>
@@ -254,7 +262,11 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/videos/an-anime-angel-and-a-tattooed-holder-perform-under-a-hanging-studio-mic/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/videos/the-stock-market-is-very-cooked-sung-over-a-red-heatmap/</loc>
@@ -378,6 +390,6 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/feed.xml</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-18</lastmod>
   </url>
 </urlset>

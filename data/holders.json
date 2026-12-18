@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T04:59:55-06:00",
-  "total": 241781,
+  "updated_at": "2026-12-18T05:19:58-06:00",
+  "total": 241806,
   "label": "Wallets holding SPX",
   "note": "This counts wallets with a non-zero balance, including exchange and contract wallets. Wallets are counted per chain, so someone holding on more than one chain is counted more than once. The total adds the Ethereum token to the bridged copies on Base and Solana. Bridged copies on BNB Chain and Sui are omitted because no reliable free source returned a current figure.",
   "chains": [
@@ -8,7 +8,7 @@
       "id": "ethereum",
       "name": "Ethereum",
       "contract": "0xE0f63A424a4439cBE457D80E4f4b51aD25b2c56C",
-      "holders": 49874,
+      "holders": 49896,
       "source": "Ethplorer",
       "source_url": "https://ethplorer.io/address/0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c"
     },
@@ -16,7 +16,7 @@
       "id": "base",
       "name": "Base",
       "contract": "0x50dA645f148798F68EF2d7dB7C1CB22A6819bb2C",
-      "holders": 113757,
+      "holders": 113753,
       "source": "GeckoTerminal",
       "source_url": "https://www.geckoterminal.com/base/tokens/0x50da645f148798f68ef2d7db7c1cb22a6819bb2c"
     },
@@ -24,7 +24,7 @@
       "id": "solana",
       "name": "Solana",
       "contract": "J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr",
-      "holders": 78150,
+      "holders": 78157,
       "source": "GeckoTerminal",
       "source_url": "https://www.geckoterminal.com/solana/tokens/J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr"
     }
@@ -213,6 +213,15 @@
         "ethereum": 49874,
         "base": 113757,
         "solana": 78150
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "total": 241806,
+      "chains": {
+        "ethereum": 49896,
+        "base": 113753,
+        "solana": 78157
       }
     }
   ],
