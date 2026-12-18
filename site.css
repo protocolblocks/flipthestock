@@ -2862,3 +2862,72 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
   .article-discussion h2 { font-size: 22px; }
   .article-discussion-question { font-size: 19px; }
 }
+
+/* Voices directory: search and pagination (Dec 17, 2026). */
+.voices-tools[hidden], .voices-pager[hidden], .voices-total[hidden] { display: none; }
+.voices-grid .voice-entry[hidden] { display: none; }
+.voices-tools {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin: 14px 0 6px;
+  padding: 14px 0 12px;
+  border-top: 1px solid var(--ink);
+  scroll-margin-top: 16px;
+}
+.voices-search { display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px; max-width: 460px; }
+.voices-search-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.voices-search-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.voices-search-input:focus { outline: 2px solid var(--teal); outline-offset: 0; }
+.voices-search-input::placeholder { color: var(--muted); }
+.voices-status { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.voices-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 18px 0 6px;
+  border-top: 1px solid var(--ink);
+}
+.voices-page {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.voices-page:hover { color: var(--claret); }
+.voices-page[aria-current="page"] { color: var(--claret); font-weight: 600; box-shadow: inset 0 -2px 0 var(--claret); cursor: default; }
+.voices-page-prev, .voices-page-next { font-weight: 600; }
+.voices-page-prev { margin-right: 8px; }
+.voices-page-next { margin-left: 8px; }
+.voices-page:disabled { color: #a39a93; cursor: default; }
+@media (max-width: 600px) {
+  .voices-search { flex-basis: 100%; max-width: none; }
+  .voices-status { margin: 0; }
+  .voices-page { min-width: 34px; padding: 0 8px; }
+}

@@ -218,7 +218,7 @@ def stories_html(rec: dict) -> str:
     return out
 
 
-def entries_html(records: list[dict], descriptions: dict[str, str], shots: set) -> str:
+def entries_html(records: list[dict], descriptions: dict[str, str], shots: set, quotes: dict | None = None) -> str:
     e = articles_build.esc
     out = []
     for index, rec in enumerate(records):
@@ -228,11 +228,16 @@ def entries_html(records: list[dict], descriptions: dict[str, str], shots: set) 
         count = len(rec["stories"])
         newest = str(rec["stories"][0].get("date") or "")
         oldest = str(rec["stories"][-1].get("date") or "")
+        quote = str(((quotes or {}).get(handle.lower()) or {}).get("quote") or "")
+        search = " ".join(
+            ["@" + handle, handle, desc, quote] + [str(a.get("title") or "") for a in rec["stories"]]
+        )
+        search = re.sub(r"\s+", " ", search).strip().lower()
         badges = '<span class="voice-badge">%s</span>' % ("Quoted in 1 story" if count == 1 else "Quoted in %d stories" % count)
         if short_date(oldest):
             badges += ' <span class="voice-badge voice-badge-soft">First quoted %s</span>' % e(short_date(oldest))
         out.append(
-            '        <li class="voice-entry" id="%s" data-newest="%d" data-count="%d" data-name="%s" data-date="%s">\n'
+            '        <li class="voice-entry" id="%s" data-newest="%d" data-count="%d" data-name="%s" data-date="%s" data-search="%s">\n'
             '          <div class="voice-top">%s\n'
             '            <h2 class="voice-handle"><a class="voice-self" href="#%s">@%s</a> %s</h2>\n'
             '          </div>\n'
@@ -246,6 +251,7 @@ def entries_html(records: list[dict], descriptions: dict[str, str], shots: set) 
                 count,
                 e(anchor),
                 e(newest),
+                e(search),
                 avatar_html(handle, 64, shots),
                 e(anchor),
                 e(handle),
@@ -307,6 +313,19 @@ SORT_HTML = (
     '      </div>\n'
 )
 
+TOOLS_HTML = (
+    '      <div class="voices-tools" hidden>\n'
+    '        <div class="voices-search" role="search">\n'
+    '          <label class="voices-search-label" for="voices-search">Search voices</label>\n'
+    '          <input class="voices-search-input" id="voices-search" type="search" '
+    'placeholder="Search voices by handle or topic&#8230;" autocomplete="off" spellcheck="false">\n'
+    '        </div>\n'
+    '        <p class="voices-status" role="status" aria-live="polite"></p>\n'
+    '      </div>\n'
+)
+
+PAGER_HTML = '      <nav class="voices-pager" aria-label="Voices pages" hidden></nav>\n'
+
 SORT_SCRIPT = """  <script>
   (function () {
     var bar = document.querySelector(".voices-sort");
@@ -314,7 +333,85 @@ SORT_SCRIPT = """  <script>
     if (!bar || !list) return;
     bar.hidden = false;
     var buttons = bar.querySelectorAll("button[data-sort]");
+    var tools = document.querySelector(".voices-tools");
+    var input = document.getElementById("voices-search");
+    var status = tools ? tools.querySelector(".voices-status") : null;
+    var pager = document.querySelector(".voices-pager");
+    var totalEl = document.querySelector(".voices-total");
+    var PAGE_SIZE = 20;
+    var page = 1;
+    var query = "";
+    var paged = !!(tools && input && status && pager);
+
     function num(el, name) { return parseInt(el.getAttribute(name), 10) || 0; }
+    function entries() {
+      return Array.prototype.filter.call(list.children, function (el) {
+        return el.classList.contains("voice-entry");
+      });
+    }
+    function norm(s) { return String(s || "").toLowerCase().replace(/\\s+/g, " ").trim(); }
+    function matches(el) {
+      if (!query) return true;
+      var hay = el.getAttribute("data-search") || norm(el.textContent);
+      var words = query.split(" ");
+      for (var i = 0; i < words.length; i++) {
+        if (hay.indexOf(words[i]) === -1) return false;
+      }
+      return true;
+    }
+    function plural(n) { return n === 1 ? " voice" : " voices"; }
+
+    function renderPager(pages) {
+      pager.innerHTML = "";
+      if (pages <= 1) { pager.hidden = true; return; }
+      pager.hidden = false;
+      function button(label, target, opts) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "voices-page" + (opts.cls ? " " + opts.cls : "");
+        b.textContent = label;
+        b.setAttribute("data-page", String(target));
+        if (opts.current) b.setAttribute("aria-current", "page");
+        if (opts.disabled) b.disabled = true;
+        if (opts.label) b.setAttribute("aria-label", opts.label);
+        pager.appendChild(b);
+      }
+      button("Previous", page - 1, { cls: "voices-page-prev", disabled: page <= 1, label: "Previous page" });
+      for (var n = 1; n <= pages; n++) {
+        button(String(n), n, { current: n === page, label: "Page " + n });
+      }
+      button("Next", page + 1, { cls: "voices-page-next", disabled: page >= pages, label: "Next page" });
+    }
+
+    function render() {
+      if (!paged) return;
+      var all = entries();
+      var total = all.length;
+      var shown = all.filter(matches);
+      var pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+      if (page > pages) page = pages;
+      if (page < 1) page = 1;
+      var start = (page - 1) * PAGE_SIZE;
+      var end = Math.min(start + PAGE_SIZE, shown.length);
+      all.forEach(function (el) { el.hidden = true; });
+      shown.slice(start, end).forEach(function (el) { el.hidden = false; });
+      if (!shown.length) {
+        status.textContent = "No voices match \\u201c" + input.value.trim() + "\\u201d";
+      } else if (query && shown.length <= PAGE_SIZE) {
+        status.textContent = "Showing " + shown.length + " of " + total + plural(total);
+      } else {
+        status.textContent = "Showing " + (start + 1) + "\\u2013" + end + " of " + shown.length + plural(shown.length)
+          + (query ? " matching \\u201c" + input.value.trim() + "\\u201d" : "");
+      }
+      if (totalEl) totalEl.hidden = true;
+      renderPager(pages);
+    }
+
+    function scrollToList() {
+      var top = tools && !tools.hidden ? tools : list;
+      top.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+
     function sort(mode) {
       var items = Array.prototype.slice.call(list.children);
       items.sort(function (a, b) {
@@ -331,19 +428,67 @@ SORT_SCRIPT = """  <script>
       Array.prototype.forEach.call(buttons, function (b) {
         b.setAttribute("aria-pressed", b.getAttribute("data-sort") === mode ? "true" : "false");
       });
+      page = 1;
+      render();
     }
     bar.addEventListener("click", function (event) {
       var button = event.target.closest("button[data-sort]");
       if (button) sort(button.getAttribute("data-sort"));
     });
-    // A link to /voices/#handle must land on that card even after re-sorting.
+
+    if (paged) {
+      tools.hidden = false;
+      input.addEventListener("input", function () {
+        query = norm(input.value);
+        page = 1;
+        render();
+      });
+      input.addEventListener("search", function () {
+        query = norm(input.value);
+        page = 1;
+        render();
+      });
+      pager.addEventListener("click", function (event) {
+        var button = event.target.closest("button[data-page]");
+        if (!button || button.disabled) return;
+        var target = parseInt(button.getAttribute("data-page"), 10);
+        if (!target || target === page) return;
+        page = target;
+        render();
+        scrollToList();
+        var current = pager.querySelector('[aria-current="page"]');
+        if (current && document.activeElement === document.body) current.focus({ preventScroll: true });
+      });
+    }
+
+    // A link to /voices/#handle must land on that card, even on a later page, after
+    // re-sorting, or while a search hides it.
     function revealHash() {
-      var id = String(location.hash || "").slice(1).toLowerCase();
+      var id = String(location.hash || "").slice(1);
+      try { id = decodeURIComponent(id); } catch (err) {}
+      id = id.toLowerCase();
       if (!id) return;
       var target = document.getElementById(id);
-      if (target && target.classList.contains("voice-entry")) target.scrollIntoView();
+      if (!target || !target.classList.contains("voice-entry")) return;
+      if (paged) {
+        if (query && !matches(target)) {
+          query = "";
+          input.value = "";
+        }
+        var shown = entries().filter(matches);
+        var index = shown.indexOf(target);
+        if (index !== -1) page = Math.floor(index / PAGE_SIZE) + 1;
+        render();
+      }
+      target.scrollIntoView();
     }
     window.addEventListener("hashchange", revealHash);
+    render();
+    if (location.hash) {
+      // Wait for images and late layout so the scroll lands on the card.
+      if (document.readyState === "complete") setTimeout(revealHash, 0);
+      else window.addEventListener("load", function () { setTimeout(revealHash, 0); });
+    }
   })();
   </script>
 """
@@ -418,10 +563,10 @@ def page_html(articles: list) -> str:
       <div class="voices-bar">
       <p class="voices-total">%(total)s</p>
 %(sort)s      </div>
-      <ol class="voices-list voices-grid">
+%(tools)s      <ol class="voices-list voices-grid">
 %(entries)s
       </ol>
-      <!-- /generated:voices -->
+%(pager)s      <!-- /generated:voices -->
     </div>
   </main>
   %(promo)s
@@ -445,7 +590,9 @@ def page_html(articles: list) -> str:
         "featured": featured_html(records, descriptions, quotes, shots),
         "story": ("\n      " + sync_chrome.story_invite("../", panel=True) + "\n") if featured_html(records, descriptions, quotes, shots) else "",
         "sort": SORT_HTML,
-        "entries": entries_html(records, descriptions, shots),
+        "entries": entries_html(records, descriptions, shots, quotes),
+        "tools": TOOLS_HTML,
+        "pager": PAGER_HTML,
         "promo": promo,
         "footer": footer,
         "script": SORT_SCRIPT,
