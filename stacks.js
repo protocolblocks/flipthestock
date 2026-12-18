@@ -42,6 +42,20 @@
   // Optional library.js field "nominated_by" (older name: "nominator"): the X
   // handle of the reader who nominated a picked meme or video. Renders
   // "Reader’s pick · nominated by @handle". Empty when absent or not a valid handle.
+  // A credit like "Post on X · @handle": the post link keeps "Post on X", and the
+  // @handle links to that creator's card on /voices/ (never FlipTheStock).
+  function creditWithVoice(label, href) {
+    var text = String(label || "");
+    var link = function (inner) {
+      return '<a class="credit" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>';
+    };
+    if (/@flipthestock\b/i.test(text)) return link(esc(text));
+    var m = text.match(/^(.*?)\s*\u00b7\s*@([A-Za-z0-9_]{1,15})\s*$/);
+    if (!m || !m[1].trim()) return link(esc(text));
+    return link(esc(m[1].trim())) + ' <span class="credit-sep">\u00b7</span> ' +
+      '<a class="credit credit-voice" href="../voices/#' + esc(m[2].toLowerCase()) + '">@' + esc(m[2]) + '</a>';
+  }
+
   function nominatorHtml(item) {
     if (!item) return "";
     var value = item.nominated_by;
@@ -1628,7 +1642,7 @@
         if (!src) return "";
         var href = safePostUrl(meme.href);
         var credit = href
-          ? '<a class="credit" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(meme.credit || "Source on X") + '</a>'
+          ? (meme.credit ? creditWithVoice(meme.credit, href) : '<a class="credit" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Source on X</a>')
           : "";
         credit += nominatorHtml(meme);
         var id = memeAnchor(src);
@@ -1703,7 +1717,7 @@
               '<span class="x-fallback-label">Watch on X</span></a>'
             : "";
           var credit = video.credit
-            ? '<a class="credit" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer">' + esc(video.credit) + '</a>'
+            ? creditWithVoice(video.credit, x.href)
             : "";
           credit += nominatorHtml(video);
           return '<article class="video' + (lead ? ' video-lead' : '') + '" id="v-' + x.id + '">' +

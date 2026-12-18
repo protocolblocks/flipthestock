@@ -60,7 +60,8 @@ class VoicesPageTests(unittest.TestCase):
     def test_every_handle_listed_once(self):
         ids = [e[0] for e in self.entries]
         self.assertEqual(len(ids), len(set(ids)), "duplicate entries")
-        self.assertEqual(set(ids), set(self.expected), "entries should be exactly the handles in library.js voices")
+        want = set(self.expected) | {i["handle"].lower() for i in build_voices.media_items(stacks())}
+        self.assertEqual(set(ids), want, "entries should be the handles quoted in articles plus credited meme/video creators")
         self.assertGreater(len(ids), 0)
 
     def test_entries_ordered_by_most_recent_appearance(self):
@@ -73,7 +74,10 @@ class VoicesPageTests(unittest.TestCase):
     def test_stories_newest_first_and_complete(self):
         for anchor, body in self.entries:
             links = re.findall(r'<li><a href="\.\./articles/([^/"]+)/">([^<]+)</a> <time class="voice-date" datetime="([^"]+)"', body)
-            want = self.expected[anchor]
+            want = self.expected.get(anchor, [])
+            if not want:
+                self.assertEqual(links, [], anchor)
+                continue
             self.assertEqual([l[0] for l in links], [a["slug"] for a in want], anchor)
             dates = [l[2] for l in links]
             self.assertEqual(dates, sorted(dates, reverse=True), anchor)
@@ -92,7 +96,12 @@ class VoicesPageTests(unittest.TestCase):
         desc = build_voices.load_descriptions()
         for anchor, body in self.entries:
             m = re.search(r'<p class="voice-desc">([^<]+)</p>', body)
-            self.assertEqual(html.unescape(m.group(1)), desc.get(anchor, build_voices.FALLBACK), anchor)
+            if anchor in desc:
+                fallback = desc[anchor]
+            else:
+                rec = next(r for r in build_voices.collect(build_articles.valid_articles(self.articles)) if r["handle"].lower() == anchor)
+                fallback = build_voices.fallback_description(rec)
+            self.assertEqual(html.unescape(m.group(1)), fallback, anchor)
 
     def test_flipthestock_never_appears(self):
         ids = [e[0] for e in self.entries]

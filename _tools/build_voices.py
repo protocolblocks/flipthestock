@@ -37,15 +37,23 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "voices" / "index.html"
 DESCRIPTIONS = ROOT / "data" / "voices.json"
 FALLBACK = "Quoted in SPX6900 community stories."
+FALLBACK_MEME = "Featured SPX6900 meme creator."
+FALLBACK_VIDEO = "Featured SPX6900 video creator."
+FALLBACK_MEME_VIDEO = "Featured SPX6900 meme and video creator."
+# A YouTube video has no credit field; its note may name the creator's X account,
+# for example "on X as @leongaban".
+NOTE_X_RE = re.compile(r"\bon X as @([A-Za-z0-9_]{1,15})\b")
+CREDIT_HANDLE_RE = re.compile(r"@([A-Za-z0-9_]{1,15})\b")
 ORIGIN = articles_build.ORIGIN
 TITLE = "Voices — Flip the Stock"
 DESCRIPTION = (
-    "The community members quoted in Flip the Stock stories, with the stories each one appears in. "
+    "The community members quoted in Flip the Stock stories and the creators of its featured memes and videos, "
+    "with the stories, memes and videos each one appears in. "
     "A community site. Not financial advice."
 )
 DEK = (
-    "These are the community members quoted in Flip the Stock stories. "
-    "Each entry links to the stories they appear in, newest first."
+    "These are the community members quoted in Flip the Stock stories, and the creators of its featured memes and videos. "
+    "Each entry links to the stories, memes and videos they appear in, newest first."
 )
 
 
@@ -138,18 +146,119 @@ def avatar_html(handle: str, size: int, shots: set, prefix: str = "../") -> str:
     )
 
 
-def collect(articles: list) -> list[dict]:
-    """One record per handle: {handle, stories: [article...]}, newest story first.
+def _date_rank(iso: str) -> int:
+    digits = re.sub(r"\D", "", str(iso or ""))[:8]
+    return int(digits) if len(digits) == 8 else 0
 
-    Records are ordered by most recent appearance, then by number of stories,
-    then alphabetically. Handles are matched case-insensitively; the spelling
-    from the newest appearance is shown.
+
+def media_items(stacks: dict | None = None) -> list[dict]:
+    """Featured memes and videos with a credited X handle.
+
+    Each item: {kind: "meme"|"video", handle, slug, title, date}. Slugs and dates
+    follow _tools/media_pages.py, so links match the generated detail pages.
+    Never FlipTheStock; YouTube videos count only when the note names an X account.
     """
-    order = sorted(
-        articles,
-        key=lambda a: str(a.get("date") or ""),
-        reverse=True,
+    import media_pages
+
+    stacks = stacks if stacks is not None else articles_build.load_stacks()
+    out: list[dict] = []
+    memes = media_pages.valid_memes(stacks)
+    mslugs = media_pages.meme_slugs(memes)
+    for meme in memes:
+        slug = mslugs.get(media_pages.meme_key(meme))
+        if not slug:
+            continue
+        handles = CREDIT_HANDLE_RE.findall(str(meme.get("credit") or ""))
+        for handle in handles[:1]:
+            if handle.lower() in articles_build.EXCLUDED_VOICES:
+                continue
+            out.append({
+                "kind": "meme", "handle": handle, "slug": slug,
+                "title": str(meme.get("caption") or "").strip(),
+                "date": media_pages.entry_date(meme, "meme"),
+            })
+    videos = media_pages.valid_videos(stacks)
+    vslugs = media_pages.video_slugs(videos)
+    for video in videos:
+        slug = vslugs.get(media_pages.video_key(video))
+        if not slug:
+            continue
+        credit = str(video.get("credit") or "")
+        handles = CREDIT_HANDLE_RE.findall(credit)
+        if not handles and not credit and not media_pages.x_post(video):
+            handles = NOTE_X_RE.findall(str(video.get("note") or ""))
+        for handle in handles[:1]:
+            if handle.lower() in articles_build.EXCLUDED_VOICES:
+                continue
+            out.append({
+                "kind": "video", "handle": handle, "slug": slug,
+                "title": str(video.get("title") or "").strip(),
+                "date": media_pages.entry_date(video, "video"),
+            })
+    return out
+
+
+def collect(articles: list, stacks: dict | None = None) -> list[dict]:
+    """One record per handle: {handle, stories, memes, videos, ...}, newest first.
+
+    stories are article dicts, newest story first; memes and videos are media
+    items ({kind, handle, slug, title, date}), newest first. Records are ordered
+    by most recent appearance across stories, memes and videos, then by total
+    appearances, then alphabetically. Handles are matched case-insensitively;
+    the spelling from the newest appearance is shown (a story's spelling wins a
+    tie on the same day).
+    """
+    if stacks is None:
+        stacks = articles_build.load_stacks()
+    appearances = []  # (date, source_rank, seq, handle, kind, item)
+    order = sorted(articles, key=lambda a: str(a.get("date") or ""), reverse=True)
+    for seq, article in enumerate(order):
+        for handle in articles_build.article_voices(article):
+            appearances.append((str(article.get("date") or ""), 0, seq, handle, "story", article))
+    for seq, item in enumerate(media_items(stacks)):
+        appearances.append((str(item["date"] or ""), 1, seq, item["handle"], item["kind"], item))
+    # Newest first; stable so same-day items keep their source order.
+    appearances = sorted(
+        enumerate(appearances),
+        key=lambda ia: (-_date_rank(ia[1][0]), ia[1][1], ia[1][2], ia[0]),
     )
+    appearances = [a for _i, a in appearances]
+    records: dict[str, dict] = {}
+    for date, _rank, _seq, handle, kind, item in appearances:
+        key = handle.lower()
+        rec = records.get(key)
+        if rec is None:
+            rec = records[key] = {
+                "handle": handle, "stories": [], "memes": [], "videos": [],
+                "newest": date, "_seen": set(),
+            }
+        bucket = {"story": "stories", "meme": "memes", "video": "videos"}[kind]
+        ident = (kind, item["slug"] if kind == "story" else item["slug"])
+        if ident in rec["_seen"]:
+            continue
+        rec["_seen"].add(ident)
+        rec[bucket].append(item)
+    out = []
+    for rec in records.values():
+        rec.pop("_seen", None)
+        rec["count"] = len(rec["stories"]) + len(rec["memes"]) + len(rec["videos"])
+        dates = (
+            [str(a.get("date") or "") for a in rec["stories"]]
+            + [str(m["date"] or "") for m in rec["memes"]]
+            + [str(v["date"] or "") for v in rec["videos"]]
+        )
+        dates = [d for d in dates if d]
+        rec["oldest"] = min(dates) if dates else ""
+        out.append(rec)
+    out.sort(key=lambda r: r["handle"].lower())
+    out.sort(key=lambda r: r["count"], reverse=True)
+    out.sort(key=lambda r: r["newest"], reverse=True)
+    return out
+
+
+def quoted_records(articles: list) -> list[dict]:
+    """Article-only records in the original most-recently-quoted order, for the featured voice."""
+    order = sorted(articles, key=lambda a: str(a.get("date") or ""), reverse=True)
     records: dict[str, dict] = {}
     for index, article in enumerate(order):
         for handle in articles_build.article_voices(article):
@@ -163,6 +272,16 @@ def collect(articles: list) -> list[dict]:
         records.values(),
         key=lambda r: (r["first"], -len(r["stories"]), r["handle"].lower()),
     )
+
+
+def fallback_description(rec: dict) -> str:
+    if rec["stories"]:
+        return FALLBACK
+    if rec["memes"] and rec["videos"]:
+        return FALLBACK_MEME_VIDEO
+    if rec["videos"]:
+        return FALLBACK_VIDEO
+    return FALLBACK_MEME
 
 
 def x_link(handle: str, prefix_class: str = "voice-x") -> str:
@@ -218,24 +337,81 @@ def stories_html(rec: dict) -> str:
     return out
 
 
+MEDIA_LABELS = {"meme": ("Featured meme", "memes"), "video": ("Featured video", "videos")}
+
+
+def media_html(rec: dict, kind: str) -> str:
+    """Featured memes or videos on a card: newest first, linking to the detail pages."""
+    e = articles_build.esc
+    items = rec[kind + "s"]
+    if not items:
+        return ""
+    label, folder = MEDIA_LABELS[kind]
+    rows = []
+    for item in items:
+        date = str(item.get("date") or "")
+        stamp_label = articles_build.format_date(date) if date else ""
+        stamp = (
+            ' <time class="voice-date" datetime="%s">%s</time>' % (e(date), e(stamp_label)) if stamp_label else ""
+        )
+        rows.append(
+            '              <li><a href="../%s/%s/">%s</a>%s</li>'
+            % (folder, e(item["slug"]), e(item.get("title") or ""), stamp)
+        )
+    head_label = label if len(items) == 1 else ("Featured %s" % folder)
+    out = (
+        '          <p class="voice-latest voice-media"><span class="voice-latest-label">%s</span>'
+        '<a href="../%s/%s/">%s</a></p>\n'
+        % (head_label, folder, e(items[0]["slug"]), e(items[0].get("title") or ""))
+    )
+    if len(items) > 1:
+        out += (
+            '          <details class="voice-more"><summary>All %d %s</summary>\n'
+            '            <ul class="voice-stories voice-%s">\n%s\n            </ul>\n'
+            '          </details>\n' % (len(items), folder, folder, "\n".join(rows))
+        )
+    else:
+        out += (
+            '          <ul class="voice-stories voice-%s" hidden>\n%s\n          </ul>\n' % (folder, "\n".join(rows))
+        )
+    return out
+
+
 def entries_html(records: list[dict], descriptions: dict[str, str], shots: set, quotes: dict | None = None) -> str:
     e = articles_build.esc
     out = []
     for index, rec in enumerate(records):
         handle = rec["handle"]
         anchor = voice_anchor(handle)
-        desc = descriptions.get(handle.lower(), FALLBACK)
-        count = len(rec["stories"])
-        newest = str(rec["stories"][0].get("date") or "")
-        oldest = str(rec["stories"][-1].get("date") or "")
+        desc = descriptions.get(handle.lower()) or fallback_description(rec)
+        stories = len(rec["stories"])
+        count = rec["count"]
+        newest = str(rec["newest"] or "")
+        oldest = str(rec["oldest"] or "")
         quote = str(((quotes or {}).get(handle.lower()) or {}).get("quote") or "")
         search = " ".join(
-            ["@" + handle, handle, desc, quote] + [str(a.get("title") or "") for a in rec["stories"]]
+            ["@" + handle, handle, desc, quote]
+            + [str(a.get("title") or "") for a in rec["stories"]]
+            + [str(m.get("title") or "") for m in rec["memes"]]
+            + [str(v.get("title") or "") for v in rec["videos"]]
         )
         search = re.sub(r"\s+", " ", search).strip().lower()
-        badges = '<span class="voice-badge">%s</span>' % ("Quoted in 1 story" if count == 1 else "Quoted in %d stories" % count)
+        badge_bits = []
+        if stories:
+            badge_bits.append("Quoted in 1 story" if stories == 1 else "Quoted in %d stories" % stories)
+        if rec["memes"]:
+            n = len(rec["memes"])
+            badge_bits.append("Featured in 1 meme" if n == 1 else "Featured in %d memes" % n)
+        if rec["videos"]:
+            n = len(rec["videos"])
+            badge_bits.append("Featured in 1 video" if n == 1 else "Featured in %d videos" % n)
+        badges = " ".join('<span class="voice-badge">%s</span>' % b for b in badge_bits)
         if short_date(oldest):
-            badges += ' <span class="voice-badge voice-badge-soft">First quoted %s</span>' % e(short_date(oldest))
+            badges += ' <span class="voice-badge voice-badge-soft">%s %s</span>' % (
+                "First quoted" if stories else "First featured", e(short_date(oldest))
+            )
+        body = stories_html(rec) if stories else ""
+        body += media_html(rec, "meme") + media_html(rec, "video")
         out.append(
             '        <li class="voice-entry" id="%s" data-newest="%d" data-count="%d" data-name="%s" data-date="%s" data-search="%s">\n'
             '          <div class="voice-top">%s\n'
@@ -257,7 +433,7 @@ def entries_html(records: list[dict], descriptions: dict[str, str], shots: set, 
                 e(handle),
                 x_link(handle),
                 e(desc),
-                stories_html(rec),
+                body,
                 badges,
             )
         )
@@ -588,8 +764,8 @@ def page_html(articles: list) -> str:
         "header": header,
         "dek": e(DEK),
         "total": ("%d voice" % total) if total == 1 else ("%d voices" % total),
-        "featured": featured_html(records, descriptions, quotes, shots),
-        "story": ("\n      " + sync_chrome.story_invite("../", panel=True) + "\n") if featured_html(records, descriptions, quotes, shots) else "",
+        "featured": featured_html(quoted_records(articles), descriptions, quotes, shots),
+        "story": ("\n      " + sync_chrome.story_invite("../", panel=True) + "\n") if featured_html(quoted_records(articles), descriptions, quotes, shots) else "",
         "sort": SORT_HTML,
         "entries": entries_html(records, descriptions, shots, quotes),
         "tools": TOOLS_HTML,

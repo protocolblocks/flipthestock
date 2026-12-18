@@ -60,8 +60,12 @@ class VoicesRedesign(unittest.TestCase):
     def test_cards_have_avatar_badges_and_latest_story(self):
         for anchor, body in self.cards:
             self.assertRegex(body, r'class="voice-avatar', anchor)
-            self.assertRegex(body, r'<span class="voice-badge">Quoted in \d+ stor(y|ies)</span>', anchor)
-            self.assertIn('<p class="voice-latest">', body, anchor)
+            self.assertRegex(
+                body,
+                r'<span class="voice-badge">(Quoted in \d+ stor(y|ies)|Featured in \d+ (meme|memes|video|videos))</span>',
+                anchor,
+            )
+            self.assertRegex(body, r'<p class="voice-latest( voice-media)?">', anchor)
             if anchor in set(build_voices.headshot_handles()):
                 self.assertIn('src="../assets/voices/%s.jpg"' % anchor, body, anchor)
                 self.assertTrue((ROOT / "assets" / "voices" / ("%s.jpg" % anchor)).exists(), anchor)

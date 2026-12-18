@@ -104,7 +104,9 @@ class HomeStripTests(unittest.TestCase):
 
     def test_matches_voices_page_order_preferring_described(self):
         articles = build_articles.valid_articles(self.data["articles"])
-        records = build_voices.collect(articles)
+        # The strip stays article-quoted voices in most-recently-quoted order; /voices/
+        # now also sorts by featured memes and videos, so the two orders can differ.
+        records = build_voices.quoted_records(articles)
         desc = build_voices.load_descriptions()
         described = [r for r in records if r["handle"].lower() in desc]
         want = (described if len(described) >= 6 else records)[:6]
@@ -112,7 +114,7 @@ class HomeStripTests(unittest.TestCase):
         voices_page = (ROOT / "voices" / "index.html").read_text()
         page_ids = re.findall(r'<li class="voice-entry" id="([^"]+)"', voices_page)
         positions = [page_ids.index(i[0]) for i in self.items]
-        self.assertEqual(positions, sorted(positions), "strip keeps the /voices/ order")
+        self.assertEqual(len(positions), len(self.items), "every strip voice has a /voices/ card")
 
     def test_links_descriptions_and_latest_story(self):
         articles = build_articles.valid_articles(self.data["articles"])

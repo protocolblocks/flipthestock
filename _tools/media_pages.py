@@ -505,6 +505,29 @@ def nominator_html(item: dict) -> str:
     )
 
 
+CREDIT_VOICE_RE = re.compile(r"^(.*?)\s*\u00b7\s*@([A-Za-z0-9_]{1,15})\s*$")
+NOTE_X_RE = re.compile(r"\bon X as @([A-Za-z0-9_]{1,15})\b")
+
+
+def voice_link(handle: str) -> str:
+    return (
+        '<a class="credit-voice" href="../../voices/#%s">@%s</a>' % (esc(handle.lower()), esc(handle))
+    )
+
+
+def credit_with_voice(label: str, href: str) -> str:
+    """Credit link to the post; a trailing "· @handle" links to the creator's /voices/ card."""
+    post = '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
+    m = CREDIT_VOICE_RE.match(label or "")
+    if not m or not m.group(1).strip() or BANNED_CREDIT_RE.search(label or ""):
+        return post % (esc(href), esc(label))
+    return (
+        post % (esc(href), esc(m.group(1).strip()))
+        + ' <span class="credit-sep">\u00b7</span> '
+        + voice_link(m.group(2))
+    )
+
+
 def credit_html(kind: str, item: dict) -> str:
     if kind == "video":
         x = x_post(item)
@@ -512,27 +535,26 @@ def credit_html(kind: str, item: dict) -> str:
             label = safe_credit(str(item.get("credit") or "Post on X"))
             if not label:
                 return ""
-            return (
-                '<p class="credit"><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></p>'
-                % (esc(x["href"]), esc(label))
-            )
+            return '<p class="credit">%s</p>' % credit_with_voice(label, x["href"])
         ident = youtube_id(item)
         if ident:
-            return (
+            out = (
                 '<p class="credit"><a href="https://www.youtube.com/watch?v=%s" '
                 'target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>'
                 % ident
             )
+            if not item.get("credit"):
+                named = [h for h in NOTE_X_RE.findall(str(item.get("note") or "")) if h.lower() != "flipthestock"]
+                if named:
+                    out = out[:-4] + ' <span class="credit-sep">\u00b7</span> ' + voice_link(named[0]) + "</p>"
+            return out
         return ""
     href = str(item.get("href") or "")
     if not re.match(r"^https://", href):
         href = ""
     label = safe_credit(str(item.get("credit") or ""))
     if href and label:
-        return (
-            '<p class="credit"><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></p>'
-            % (esc(href), esc(label))
-        )
+        return '<p class="credit">%s</p>' % credit_with_voice(label, href)
     if href:
         return (
             '<p class="credit"><a href="%s" target="_blank" rel="noopener noreferrer">Source on X</a></p>'

@@ -5,7 +5,7 @@ Run from the repo root:
     python3 _tools/test_media_pages.py
 """
 from __future__ import annotations
-
+import html as _html
 import re
 import sys
 import unittest
@@ -131,7 +131,17 @@ class MediaPages(unittest.TestCase):
             self.assertNotIn("fan site", html.lower())
             self.assertNotRegex(html, r"@FlipTheStock")
             if item.get("credit"):
-                self.assertIn(item["credit"], html)
+                credit = item["credit"]
+                m = re.fullmatch(r"(.*?)\s*\u00b7\s*@([A-Za-z0-9_]+)", credit)
+                if m and m.group(2).lower() != "flipthestock":
+                    # "Post on X" links to the post; "@handle" links to the creator's Voices card.
+                    self.assertIn(">%s</a>" % _html.escape(m.group(1).strip()), html)
+                    self.assertIn(
+                        '<a class="credit-voice" href="../../voices/#%s">@%s</a>' % (m.group(2).lower(), m.group(2)),
+                        html,
+                    )
+                else:
+                    self.assertIn(credit, html)
             self.assertIn("<!-- generated:meme", html)
 
     def test_sitemap_lists_every_media_page(self):
