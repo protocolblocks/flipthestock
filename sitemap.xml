@@ -2,11 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.flipthestock.com/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.flipthestock.com/articles/altcoin-daily-interview/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/reincarnation-of-bitcoin/</loc>
@@ -117,12 +121,12 @@
     <lastmod>2026-11-09</lastmod>
   </url>
   <url>
-    <loc>https://www.flipthestock.com/articles/topic/community/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <loc>https://www.flipthestock.com/articles/topic/ecosystem/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
-    <loc>https://www.flipthestock.com/articles/topic/ecosystem/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <loc>https://www.flipthestock.com/articles/topic/community/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://www.flipthestock.com/articles/topic/event/</loc>
@@ -390,6 +394,6 @@
   </url>
   <url>
     <loc>https://www.flipthestock.com/feed.xml</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

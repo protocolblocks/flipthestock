@@ -70,6 +70,25 @@ window.STACKS = {
   /* /heroSnapshot */
   articles: [
     {
+      "slug": "altcoin-daily-interview",
+      "kicker": "Ecosystem",
+      "title": "Altcoin Daily gave SPX6900 a 50-minute slot on one of crypto’s biggest channels",
+      "date": "2026-12-21",
+      "dek": "Murad Mahmudov argued on the YouTube and X news show that human belief is harder for artificial intelligence to disrupt than software, and holders reported a jump in video searches.",
+      "image": "articles/images/altcoin-daily-interview.jpg",
+      "image_alt": "Two vintage brushed-chrome broadcast microphones on desk stands face each other across a worn walnut studio table, with coiled black cables, a glass of water and studio headphones between them, and a glowing red lamp and reel-to-reel tape deck softly out of focus against wood panelling behind.",
+      "image_width": 1280,
+      "image_height": 720,
+      "discussion_question": "Do long interviews on mainstream crypto channels bring lasting holders to SPX6900, or mostly passing curiosity?",
+      "discussion_url": "https://x.com/AltcoinDaily/status/2134364784086995429",
+      "html": [
+        "<p>On Saturday, 19 December, Altcoin Daily published a nearly 50-minute video interview putting SPX6900 in front of one of crypto’s largest mainstream audiences. Altcoin Daily is a daily crypto news show with nearly 2.6 million followers on X and a large following on YouTube. By Monday morning, <a href=\"https://x.com/AltcoinDaily/status/2134364784086995429\">the X post</a> from <a href=\"https://x.com/AltcoinDaily\">@AltcoinDaily</a> had drawn more than 95,000 views, 816 likes and 236 reposts, alongside <a href=\"https://www.youtube.com/watch?v=-HiJ7WJUTgk\">the full YouTube episode</a>.</p>",
+        "<p>The guest was Murad Mahmudov, a crypto investor and writer who posts as <a href=\"https://x.com/MustStopMurad\">@MustStopMurad</a> and is SPX6900’s best-known advocate. The episode covered Bitcoin, Ether and the outlook for 2027, with a dedicated segment on SPX6900. In <a href=\"https://x.com/rheacts/status/2134399337493102626\">a clip shared on X</a> by <a href=\"https://x.com/rheacts\">@rheacts</a>, Murad argued that artificial intelligence could disrupt software-based crypto networks, while SPX6900 rests on human belief and community instead of code. “I’m not trying to fight against AI when it comes to IQ,” he said. “I’m trying to fight against AI when it comes to EQ, emotional quotient.”</p>",
+        "<p>Holders quickly treated the interview as an opening to reach viewers outside their usual corners of X. <a href=\"https://x.com/Modrnerapharaoh\">@Modrnerapharaoh</a>, an SPX6900 holder, <a href=\"https://x.com/Modrnerapharaoh/status/2134384181450883329\">wrote</a> that the episode mattered because of Altcoin Daily’s reach on both YouTube and X. In the replies, <a href=\"https://x.com/DaPonsy\">@DaPonsy</a> <a href=\"https://x.com/DaPonsy/status/2134375039965270089\">invited curious viewers</a> to the community’s planned May 2027 conference in Barcelona. On Sunday, <a href=\"https://x.com/vasiliy_spx6900\">@vasiliy_spx6900</a>, a holder who posts SPX6900 videos, <a href=\"https://x.com/vasiliy_spx6900/status/2134744689114837073\">reported</a> that search views for #SPX6900 on his older videos had risen sharply after the show aired.</p>",
+        "<p>Whether a single media appearance turns casual viewers into long-term holders cannot be measured in a weekend. Even so, nearly an hour on one of crypto’s most watched news channels gave SPX6900’s belief-first case a much wider hearing than it usually gets on X.</p>"
+      ]
+    },
+    {
       "slug": "reincarnation-of-bitcoin",
       "kicker": "Community",
       "title": "Murad called SPX6900 the reincarnation of Bitcoin, sparking debate on X",
