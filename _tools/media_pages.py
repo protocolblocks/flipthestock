@@ -603,6 +603,197 @@ def json_ld(kind: str, title: str, description: str, url: str, image: str, item:
     return raw.replace("<", "\\u003c")
 
 
+
+# ---------------------------------------------------------------------------
+# Featured Aeon card and Previous / Next gallery navigation (December 22, 2026)
+# ---------------------------------------------------------------------------
+
+GOLD_COIN_RE = re.compile(r"gold.*coin|coin.*gold|gold spx|golden coin", re.I)
+CREDIT_HANDLE_RE = re.compile(r"@([A-Za-z0-9_]{1,15})\b")
+HANDLE_RE = re.compile(r"^[A-Za-z0-9_]{1,15}$")
+AEON_OTHER_WORKS = 4
+
+
+def is_gold_coin_meme(meme: dict) -> bool:
+    """Same rule as isGoldCoinMeme in stacks.js: gold-coin memes stay out of the Art gallery."""
+    hay = str(meme.get("alt") or "") + " " + str(meme.get("caption") or "")
+    return bool(GOLD_COIN_RE.search(hay))
+
+
+def video_has_thumb(video: dict) -> bool:
+    if x_post(video):
+        return bool(safe_path(video.get("poster")))
+    return bool(youtube_id(video))
+
+
+def creator_handle(item: dict) -> str:
+    """X handle credited on a meme or video, never FlipTheStock (same as build_voices.media_handle)."""
+    m = CREDIT_HANDLE_RE.search(str(item.get("credit") or ""))
+    if m and m.group(1).lower() != "flipthestock" and HANDLE_RE.fullmatch(m.group(1)):
+        return m.group(1)
+    m = NOTE_X_RE.search(str(item.get("note") or ""))
+    if m and m.group(1).lower() != "flipthestock" and HANDLE_RE.fullmatch(m.group(1)):
+        return m.group(1)
+    return ""
+
+
+def art_order(stacks: dict) -> list[dict]:
+    """Every work in the / Art gallery, in the gallery's newest-first order."""
+    memes = valid_memes(stacks)
+    videos = valid_videos(stacks)
+    mslugs = meme_slugs(memes)
+    vslugs = video_slugs(videos)
+    items = []
+    for i, meme in enumerate(memes):
+        if is_gold_coin_meme(meme) or not safe_path(meme.get("src")):
+            continue
+        slug = mslugs.get(meme_key(meme))
+        if slug:
+            items.append({"kind": "meme", "folder": "memes", "slug": slug, "order": i,
+                          "date": str(meme.get("date") or ""), "item": meme,
+                          "title": str(meme.get("caption") or "Meme")})
+    for i, video in enumerate(videos):
+        if not video_has_thumb(video):
+            continue
+        slug = vslugs.get(video_key(video))
+        if slug:
+            items.append({"kind": "video", "folder": "videos", "slug": slug, "order": i,
+                          "date": str(video.get("date") or ""), "item": video,
+                          "title": str(video.get("title") or "Video")})
+    # Stable sort mirrors the JS comparator: newest date first, memes before videos on a tie,
+    # then each list's own order.
+    items.sort(key=lambda it: it["order"])
+    items.sort(key=lambda it: 0 if it["kind"] == "meme" else 1)
+    items.sort(key=lambda it: it["date"], reverse=True)
+    return items
+
+
+def all_works(stacks: dict) -> list[dict]:
+    """Every meme and video page (gold-coin memes included), newest first."""
+    memes = valid_memes(stacks)
+    videos = valid_videos(stacks)
+    mslugs = meme_slugs(memes)
+    vslugs = video_slugs(videos)
+    out = []
+    for meme in memes:
+        slug = mslugs.get(meme_key(meme))
+        if slug:
+            out.append({"kind": "meme", "folder": "memes", "slug": slug,
+                        "date": str(meme.get("date") or entry_date(meme, "meme") or ""),
+                        "item": meme, "title": str(meme.get("caption") or "Meme")})
+    for video in videos:
+        slug = vslugs.get(video_key(video))
+        if slug:
+            out.append({"kind": "video", "folder": "videos", "slug": slug,
+                        "date": str(video.get("date") or entry_date(video, "video") or ""),
+                        "item": video, "title": str(video.get("title") or "Video")})
+    out.sort(key=lambda w: w["date"], reverse=True)
+    return out
+
+
+def _aeon_descriptions() -> dict[str, str]:
+    path = ROOT / "data" / "voices.json"
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            if str(key) == "_note":
+                continue
+            if isinstance(value, dict):
+                value = value.get("description")
+            if isinstance(value, str) and value.strip():
+                out[str(key).strip().lstrip("@").lower()] = value.strip()
+    return out
+
+
+def _aeon_profiles() -> set[str]:
+    """Handles that have a card on /aeons/."""
+    try:
+        page = (ROOT / "aeons" / "index.html").read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    return {h.lower() for h in re.findall(r'<li class="voice-entry" id="([^"]+)"', page)}
+
+
+def _fallback_bio(works: list[dict]) -> str:
+    kinds = {w["kind"] for w in works}
+    if kinds == {"meme", "video"}:
+        return "Featured SPX6900 meme and video creator."
+    if kinds == {"video"}:
+        return "Featured SPX6900 video creator."
+    return "Featured SPX6900 meme creator."
+
+
+def aeon_card_html(kind: str, item: dict, slug: str, works: list[dict]) -> str:
+    handle = creator_handle(item)
+    if not handle:
+        return ""
+    key = handle.lower()
+    mine = [w for w in works if creator_handle(w["item"]).lower() == key]
+    others = [w for w in mine if not (w["kind"] == kind and w["slug"] == slug)][:AEON_OTHER_WORKS]
+    has_profile = key in _aeon_profiles()
+    profile = "../../aeons/#%s" % esc(key)
+    head = ('<h2 class="rail-head"><a href="%s">Aeon</a></h2>' % profile) if has_profile else '<h2 class="rail-head">Aeon</h2>'
+    shots = ROOT / "assets" / "voices"
+    if (shots / (key + ".jpg")).is_file():
+        avatar = ('<img class="voice-avatar rail-aeon-avatar" src="../../assets/voices/%s.jpg" alt="" '
+                  'width="56" height="56" loading="lazy" decoding="async">' % esc(key))
+    else:
+        letters = "".join(c for c in handle if c.isalnum())[:2].upper() or "?"
+        avatar = '<span class="voice-avatar voice-monogram rail-aeon-avatar" aria-hidden="true">%s</span>' % esc(letters)
+    who = ('<a href="%s">@%s</a>' % (profile, esc(handle))) if has_profile else (
+        '<a href="https://x.com/%s" target="_blank" rel="noopener noreferrer">@%s</a>' % (esc(handle), esc(handle)))
+    bio = _aeon_descriptions().get(key) or _fallback_bio(mine)
+    parts = [
+        '<section class="rail-block rail-aeon" aria-label="Aeon">',
+        head,
+        '<div class="rail-aeon-who">%s<p class="rail-aeon-handle">%s</p></div>' % (avatar, who),
+        '<p class="rail-aeon-bio">%s</p>' % esc(bio),
+    ]
+    if others:
+        rows = "".join(
+            '<li><a href="../../%s/%s/">%s</a> <span class="rail-aeon-kind">%s</span></li>'
+            % (w["folder"], esc(w["slug"]), esc(w["title"]), "Video" if w["kind"] == "video" else "Meme")
+            for w in others
+        )
+        parts.append('<p class="rail-aeon-label">Also in the archive</p><ul class="rail-aeon-works">%s</ul>' % rows)
+    if has_profile:
+        parts.append('<p class="rail-aeon-more"><a href="%s">See @%s on Aeons</a></p>' % (profile, esc(handle)))
+    else:
+        parts.append('<p class="rail-aeon-more"><a href="https://x.com/%s" target="_blank" rel="noopener noreferrer">@%s on X</a></p>'
+                     % (esc(handle), esc(handle)))
+    parts.append("</section>")
+    return "".join(parts)
+
+
+def pager_html(kind: str, slug: str, order: list[dict]) -> str:
+    """Previous (newer) / Next (older) links following the Art gallery order."""
+    index = next((i for i, w in enumerate(order) if w["kind"] == kind and w["slug"] == slug), None)
+    if index is None:
+        return ""
+    prev_w = order[index - 1] if index > 0 else None
+    next_w = order[index + 1] if index + 1 < len(order) else None
+    if not prev_w and not next_w:
+        return ""
+
+    def link(w, cls, rel, label, arrow_before):
+        if not w:
+            return '<span class="art-pager-slot %s is-empty" aria-hidden="true"></span>' % cls
+        arrow = '<span class="art-pager-arrow" aria-hidden="true">%s</span>' % ("&#8592;" if arrow_before else "&#8594;")
+        lab = '<span class="art-pager-label">%s</span>' % (
+            (arrow + " " + label) if arrow_before else (label + " " + arrow))
+        return ('<a class="art-pager-slot %s" rel="%s" href="../../%s/%s/">%s'
+                '<span class="art-pager-title">%s</span></a>'
+                % (cls, rel, w["folder"], esc(w["slug"]), lab, esc(w["title"])))
+
+    return ('<nav class="art-pager" aria-label="Previous and next art">%s%s</nav>'
+            % (link(prev_w, "art-pager-prev", "prev", "Previous", True),
+               link(next_w, "art-pager-next", "next", "Next", False)))
+
+
 def page_html(
     kind: str,
     item: dict,
@@ -612,6 +803,7 @@ def page_html(
     image_url: str,
     image_alt: str,
     image_extras: str,
+    context: dict | None = None,
 ) -> str:
     if kind == "video":
         title = str(item.get("title") or "")
@@ -661,6 +853,10 @@ def page_html(
     elif nominator:
         credit = '<p class="credit">%s</p>' % nominator
     related = related_html(kind, slug, items, slugs, key_fn)
+    if context is None:
+        context = page_context()
+    aeon_card = aeon_card_html(kind, item, slug, context["works"])
+    pager = pager_html(kind, slug, context["order"])
     dek_html = ('          <p class="article-dek">%s</p>\n' % esc(dek)) if dek else ""
 
     html_out = """%s
@@ -714,9 +910,10 @@ def page_html(
           </div>
           %s
           %s
-          <p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="%s">%s</a></p>
+          <p class="article-foot"><a class="back" href="%s">%s</a></p>
+          %s
         </article>
-        <aside class="rail" id="media-rail" aria-label="More on this site"></aside>
+        <aside class="rail" id="media-rail" aria-label="More on this site">%s<div id="media-rail-next"></div></aside>
       </div>
       %s
     </div>
@@ -728,7 +925,7 @@ def page_html(
   <script src="../../stacks.js"></script>
   <script>
     if (typeof renderRail === "function") {
-      renderRail(document.getElementById("media-rail"), "../../");
+      renderRail(document.getElementById("media-rail-next"), "../../");
     }
     if (typeof bindMediaEmbed === "function") {
       bindMediaEmbed(document.querySelector(".media-embed"));
@@ -781,6 +978,8 @@ def page_html(
         credit,
         esc(back_href),
         back,
+        pager,
+        aeon_card,
         related,
         chrome_promo,
         chrome_footer,
@@ -900,6 +1099,11 @@ def sitemap_entries(videos: list, memes: list, vslugs: dict, mslugs: dict) -> li
     return entries
 
 
+def page_context(stacks: dict | None = None) -> dict:
+    stacks = stacks if stacks is not None else load_stacks()
+    return {"order": art_order(stacks), "works": all_works(stacks)}
+
+
 def publish(stacks: dict | None = None, check: bool = False) -> list[str]:
     """Write or check every video and meme page. Returns paths that changed."""
     stacks = stacks if stacks is not None else load_stacks()
@@ -908,6 +1112,7 @@ def publish(stacks: dict | None = None, check: bool = False) -> list[str]:
     vslugs = video_slugs(videos)
     mslugs = meme_slugs(memes)
     changed: list[str] = []
+    context = page_context(stacks)
 
     def write_kind(kind: str, items: list, slugs: dict) -> None:
         keep = set()
@@ -920,7 +1125,7 @@ def publish(stacks: dict | None = None, check: bool = False) -> list[str]:
                 continue
             keep.add(slug)
             image_url, image_alt, extras, share_changed = build_share(kind, item, slug)
-            html_out = page_html(kind, item, slug, items, slugs, image_url, image_alt, extras)
+            html_out = page_html(kind, item, slug, items, slugs, image_url, image_alt, extras, context)
             dest = ROOT / folder / slug / "index.html"
             if check:
                 if share_changed or not dest.is_file() or dest.read_text() != html_out:
@@ -961,7 +1166,7 @@ def publish(stacks: dict | None = None, check: bool = False) -> list[str]:
                 )
                 # Reuse existing share URL; compare the rest of the page loosely
                 # by regenerating HTML against the existing image path.
-                html_out = page_html(kind, item, slug, items, slugs, image_url, image_alt, extras)
+                html_out = page_html(kind, item, slug, items, slugs, image_url, image_alt, extras, context)
                 if dest.read_text() != html_out:
                     changed.append("%s/%s/index.html" % (folder, slug))
         return changed

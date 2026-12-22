@@ -85,7 +85,7 @@ def footer(p, has_form):
     a = lambda href, text: '<a href="%s">%s</a>' % (href, text)
     ext = lambda href, text: '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (href, text)
     cols = "\n".join([
-        col("Archive", [
+        col("Culture", [
             a(r, "Art"),
             a(p + "aeons/", "Aeons"),
             a(p + "events/", "Events"),
@@ -95,11 +95,6 @@ def footer(p, has_form):
             a(p + "contact/", "Contact"),
             a(p + "events/calendar.ics", "Gatherings calendar"),
         ]),
-        col("SPX6900", [
-            ext("https://spx6900.com", "Official site: spx6900.com"),
-            a(p + "explained/#addresses", "Contract addresses"),
-            ext("https://www.coingecko.com/en/coins/spx6900", "Live price on CoinGecko"),
-        ]),
     ])
     return '''<!-- chrome:footer -->
   <footer class="site-foot">
@@ -108,7 +103,6 @@ def footer(p, has_form):
 %s
       </nav>
       <div class="foot-print">
-        <p>Nothing here is an offer or financial advice. The token can go to zero.</p>
         <p>© 2026 Flip the Stock. A user community site for SPX6900.</p>
       </div>
     </div>

@@ -1913,7 +1913,8 @@
     if (!root) return;
     opts = opts || {};
     prefix = prefix || "../";
-    var html = '<section class="rail-block" aria-label="Latest"><div class="ft-most" data-most></div></section>';
+    // The old "Latest" box linked to the retired /articles/ archive, so it is gone (December 22, 2026).
+    var html = "";
     if (!opts.noEvents) {
       html += '<section class="rail-block ft-picks" aria-label="Next gathering"><h2 class="rail-head"><a href="' + esc(prefix) + 'events/">Next gathering</a></h2>' +
         nextGatheringCards() + '</section>';
@@ -1926,7 +1927,6 @@
       '<p>The writing, the memes, and the videos, once a month.</p>' +
       '<p><a class="btn" href="#newsletter">Sign up</a></p></section>';
     root.innerHTML = html;
-    renderMostRead(root.querySelector("[data-most]"), prefix);
   };
 
   function postedDate(entry) {
