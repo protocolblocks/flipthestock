@@ -37,15 +37,14 @@ class CentredFooterTests(unittest.TestCase):
             self.assertNotIn("A user community site for SPX6900", foot, str(page))
         self.assertGreater(checked, 40)
 
-    def test_brand_sits_above_centred_columns(self):
+    def test_brand_sits_above_centred_link_list(self):
         for page in all_pages():
             html = page.read_text(encoding="utf-8")
             if '<footer class="site-foot">' not in html:
                 continue
             foot = html[html.index('<footer class="site-foot">'):html.index("<!-- /chrome:footer -->")]
-            self.assertLess(foot.index('class="logo foot-logo"'), foot.index('class="foot-cols"'), str(page))
-            heads = re.findall(r"<h2>(.*?)</h2>", foot)
-            self.assertEqual(heads, ["Culture", "Community"], str(page))
+            self.assertLess(foot.index('class="logo foot-logo"'), foot.index('class="foot-cols'), str(page))
+            self.assertNotIn("<h2>", foot, str(page))
 
     def test_footer_css_centres_brand_and_columns(self):
         css = read("site.css")

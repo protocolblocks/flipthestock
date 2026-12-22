@@ -71,32 +71,19 @@ def promo(input_id=None, tag=None):
 
 
 def footer(p, has_form):
+    """Single centred column under Flip the Stock: Art, Aeons, Events, Explained,
+    Contact (December 22, 2026). Relative prefixes come from the page table."""
     r = p or "./"
-
-    def col(title, links):
-        items = "\n".join("            <li>%s</li>" % l for l in links)
-        return '''        <div class="foot-col">
-          <h2>%s</h2>
-          <ul>
-%s
-          </ul>
-        </div>''' % (title, items)
-
     a = lambda href, text: '<a href="%s">%s</a>' % (href, text)
-    ext = lambda href, text: '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (href, text)
-    cols = "\n".join([
-        col("Culture", [
-            a(r, "Art"),
-            a(p + "aeons/", "Aeons"),
-            a(p + "events/", "Events"),
-            a(p + "explained/", "Explained"),
-        ]),
-        col("Community", [
-            a(p + "contact/", "Contact"),
-            a(p + "events/calendar.ics", "Gatherings calendar"),
-        ]),
-    ])
-    return '''<!-- chrome:footer -->
+    links = [
+        a(r, "Art"),
+        a(p + "aeons/", "Aeons"),
+        a(p + "events/", "Events"),
+        a(p + "explained/", "Explained"),
+        a(p + "contact/", "Contact"),
+    ]
+    items = "\n".join("          <li>%s</li>" % l for l in links)
+    return """<!-- chrome:footer -->
   <footer class="site-foot">
     <div class="foot-strip">
       <div class="wrap foot-strip-inner">
@@ -104,12 +91,14 @@ def footer(p, has_form):
       </div>
     </div>
     <div class="wrap">
-      <nav class="foot-cols" aria-label="Footer">
+      <nav class="foot-cols foot-single" aria-label="Footer">
+        <ul class="foot-list">
 %s
+        </ul>
       </nav>
     </div>
   </footer>
-  <!-- /chrome:footer -->''' % (r, cols)
+  <!-- /chrome:footer -->""" % (r, items)
 
 
 def replace(html, pattern, marker, new):

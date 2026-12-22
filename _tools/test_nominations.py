@@ -32,17 +32,15 @@ def nominator_span(handle: str) -> str:
 
 
 class NominationLines(unittest.TestCase):
-    def test_art_page_invites_nominations(self):
+    def test_art_page_has_no_nomination_line(self):
+        # December 22, 2026: the "Seen a meme or video worth filing? Nominate it..."
+        # line was removed from the Art gallery. /contact/ still explains nominations.
         page = "index.html"
         html = (ROOT / page).read_text()
-        line = re.search(r'<p class="nominate[^"]*">(.*?)</p>', html, re.S)
-        self.assertIsNotNone(line, page + ": nomination line present")
-        self.assertGreater(line.start(), html.index("<!-- /baked:art-gallery -->"), page + ": nomination line follows the gallery")
-        body = line.group(1)
-        self.assertIn("Seen a meme or video worth filing?", body, page)
-        self.assertIn('<a class="text-link" href="/contact/">Nominate it</a>', body, page + ": links to Contact")
-        self.assertRegex(body, r'href="https://x\.com/BankerHQ"[^>]*>@BankerHQ</a>', page + ": links @BankerHQ")
-        self.assertIn("Picks are credited to the creator.", body, page)
+        self.assertNotRegex(html, r'<p class="nominate', page + ": no nomination line")
+        self.assertNotIn("art-nominate", html, page + ": no nomination wrapper")
+        self.assertNotIn("worth filing", html, page + ": no nomination copy")
+        self.assertNotIn("Picks are credited to the creator.", html, page)
 
     def test_contact_mentions_memes_and_videos(self):
         html = (ROOT / "contact/index.html").read_text().lower()

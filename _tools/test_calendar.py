@@ -255,16 +255,14 @@ class CalendarPageLinks(unittest.TestCase):
         self.assertIn('href="webcal://www.flipthestock.com/events/calendar.ics"', self.page)
         self.assertIn('href="https://www.flipthestock.com/events/calendar.ics"', self.page)
         self.assertIn('class="cal-subscribe"', self.page)
-        footers = 0
+        # December 22, 2026: the single-column footer no longer links the
+        # Gatherings calendar; the Events page keeps its subscribe links above.
         for path in ROOT.rglob("*.html"):
             if "_tools" in path.parts:
                 continue
             text = path.read_text()
-            m = re.search(r'<a href="([^"]*)">Gatherings calendar</a>', text)
-            if m:
-                footers += 1
-                self.assertTrue(m.group(1).endswith("events/calendar.ics"), "%s: %s" % (path, m.group(1)))
-        self.assertGreater(footers, 10)
+            self.assertNotIn(">Gatherings calendar</a>", text, str(path))
+            self.assertIsNone(re.search(r'<a href="[^"]*events/calendar\.ics">', text), str(path))
         # The Events page stays in the top nav.
         self.assertRegex(self.page, r'(?s)<nav class="nav-links"[^>]*>.*?href="\.\./events/"[^>]*>Events</a>')
 

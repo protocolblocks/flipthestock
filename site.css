@@ -4500,3 +4500,41 @@ a.art-pager-slot:hover .art-pager-label { color: var(--ink); }
 .art-gallery .arc-meme-by { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
 .art-gallery .art-date { color: var(--muted); font-weight: 400; white-space: nowrap; }
 .art-gallery .art-date-sep { color: var(--muted); opacity: 0.7; }
+
+/* --- Footer: single centred column under Flip the Stock (December 22, 2026) ---
+   Flip the Stock on top, then one centred stacked list: Art, Aeons, Events,
+   Explained, Contact. No column headings, no copyright line. */
+.site-foot .foot-cols.foot-single {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  grid-template-columns: none;
+  gap: 0;
+  padding: 22px 0 60px;
+  text-align: center;
+}
+.site-foot .foot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.site-foot .foot-list li { margin: 0; line-height: 1.4; }
+.site-foot .foot-list a {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+@media (max-width: 640px) {
+  .site-foot .foot-cols.foot-single {
+    grid-template-columns: none;
+    padding: 18px 0 48px;
+  }
+  .site-foot .foot-list { gap: 11px; }
+}

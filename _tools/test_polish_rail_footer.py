@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the December 22, 2026 polish batch: masthead alignment on the Art homepage,
 the featured Aeon card and Previous / Next navigation on meme and video pages, no dead
-"Latest" / /articles/ rail, the two-column Culture + Community footer, and no visible
+"Latest" / /articles/ rail, the single centred footer column, and no visible
 financial-advice disclaimer in the footer or on piece pages."""
 import re
 import sys
@@ -48,18 +48,21 @@ class HeaderAlignmentTests(unittest.TestCase):
 
 
 class FooterTests(unittest.TestCase):
-    def test_two_columns_culture_and_community(self):
+    def test_single_centred_column(self):
+        checked = 0
         for page in all_pages():
             html = page.read_text(encoding="utf-8")
-            m = re.search(r'<nav class="foot-cols"[^>]*>(.*?)</nav>', html, re.S)
+            m = re.search(r'<nav class="foot-cols[^"]*"[^>]*>(.*?)</nav>', html, re.S)
             if not m:
                 continue
-            heads = re.findall(r"<h2>(.*?)</h2>", m.group(1))
-            self.assertEqual(heads, ["Culture", "Community"], str(page))
+            checked += 1
+            self.assertNotIn("<h2>", m.group(1), str(page))
+            self.assertNotIn("foot-col\"", m.group(1), str(page))
             links = re.findall(r">([^<]+)</a>", m.group(1))
-            self.assertEqual(links, ["Art", "Aeons", "Events", "Explained", "Contact", "Gatherings calendar"], str(page))
+            self.assertEqual(links, ["Art", "Aeons", "Events", "Explained", "Contact"], str(page))
             self.assertNotIn("coingecko", m.group(1).lower(), str(page))
             self.assertNotIn("spx6900.com", m.group(1), str(page))
+        self.assertGreater(checked, 40)
 
     def test_footer_disclaimer_and_copyright_removed(self):
         for page in all_pages():
@@ -72,7 +75,7 @@ class FooterTests(unittest.TestCase):
             self.assertNotIn("\u00a9", foot, str(page))
             self.assertNotIn("foot-print", foot, str(page))
 
-    def test_footer_grid_has_two_columns(self):
+    def test_footer_is_centred(self):
         css = read("site.css")
         self.assertNotRegex(css, r"\.foot-cols \{[^}]*justify-content: end;")
         self.assertRegex(css, r"\.site-foot \.foot-cols \{[^}]*justify-content: center;")
