@@ -39,8 +39,9 @@ class WeeklyArchiveTests(unittest.TestCase):
     def test_homepage_issue_header_without_dispatch_or_arrows(self):
         self.assertIn('class="edition-bar"', self.home)
         self.assertIn('data-week-select', self.home)
-        self.assertIn('href="archive/"', self.home)
-        self.assertIn("Edition · Week 51 · Dec 14–20, 2026", self.home)
+        self.assertNotIn("edition-archive-link", self.home)
+        self.assertIn('<span class="edition-kicker">Edition</span>', self.home)
+        self.assertIn('<span class="edition-title">Week 51 · Dec 14–20, 2026</span>', self.home)
         self.assertIn("Published every Sunday evening", self.home)
         self.assertNotIn("edition-btn", self.home)
         self.assertNotIn("← Older", self.home)
@@ -75,7 +76,7 @@ class WeeklyArchiveTests(unittest.TestCase):
             self.assertIn(label, self.home, label)
         self.assertIn('<p class="mast-tagline">The weekly archive of the SPX6900 community</p>', self.home)
         nav = re.search(r'<nav class="nav-links"[^>]*>(.*?)</nav>', self.home, re.S).group(1)
-        self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["This Week", "Archive", "Voices", "Explained", "Diamond Hands"])
+        self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["This Week", "Archive", "Voices", "Explained"])
         foot = self.home[self.home.index("<!-- chrome:footer -->"):]
         for href in ("articles/", "memes/", "videos/", "events/", "market-data/"):
             self.assertIn('href="%s"' % href, foot, href)

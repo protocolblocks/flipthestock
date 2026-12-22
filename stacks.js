@@ -1669,6 +1669,10 @@
     return "Edition · Week " + edition.week + " · " + range;
   }
 
+  function issueTitle(edition) {
+    return issueDateline(edition).replace(/^Edition\s*·\s*/, "");
+  }
+
   function editionBarHtml(edition, editions) {
     var opts = editions.map(function (ed) {
       return '<option value="' + esc(ed.id) + '"' + (ed.id === edition.id ? ' selected' : '') + '>' +
@@ -1676,12 +1680,11 @@
     }).join("");
     return '<div class="edition-bar" aria-label="Weekly edition">' +
       '<div class="edition-bar-id">' +
-        '<span class="edition-title">' + esc(issueDateline(edition)) + '</span>' +
-        '<span class="edition-rhythm">Published every Sunday evening</span>' +
+        '<span class="edition-eyebrow"><span class="edition-kicker">Edition</span><span class="edition-rhythm">Published every Sunday evening</span></span>' +
+        '<span class="edition-title">' + esc(issueTitle(edition)) + '</span>' +
       '</div>' +
       '<div class="edition-bar-controls">' +
         '<label class="edition-select-wrap"><span class="edition-select-label">Choose edition</span><select class="edition-select" data-week-select aria-label="Choose weekly edition">' + opts + '</select></label>' +
-        '<a class="edition-archive-link" href="archive/">Archive</a>' +
       '</div>' +
     '</div>';
   }

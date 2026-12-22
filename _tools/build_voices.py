@@ -765,7 +765,7 @@ def page_html(articles: list) -> str:
         "dek": e(DEK),
         "total": ("%d voice" % total) if total == 1 else ("%d voices" % total),
         "featured": featured_html(quoted_records(articles), descriptions, quotes, shots),
-        "story": ("\n      " + sync_chrome.story_invite("../", panel=True) + "\n") if featured_html(quoted_records(articles), descriptions, quotes, shots) else "",
+        "story": "",
         "sort": SORT_HTML,
         "entries": entries_html(records, descriptions, shots, quotes),
         "tools": TOOLS_HTML,

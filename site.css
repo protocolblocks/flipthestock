@@ -3489,3 +3489,115 @@ body.home .week-brief + .ft-hero { margin-top: 0; }
 
 /* Voices of the Week: variable count, so drop the fixed first-row rule reset. */
 .voices-week-grid .voices-strip-item { border-top: 1px solid var(--line); }
+
+/* ==========================================================================
+   Second weekly polish (John, December 21, 2026)
+   ========================================================================== */
+/* 1. Tagline stacked directly under FLIP THE STOCK, centred, on every page. */
+.brand {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.brand .logo-h1, .brand > .logo { display: block; text-align: center; }
+.mast-tagline { width: 100%; text-align: center; }
+@media (max-width: 980px) {
+  .brand { flex-direction: column; align-items: center; justify-content: center; }
+}
+
+/* 5. FT Weekend-style editorial issue header on the warm paper. */
+.edition-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 28px;
+  margin-top: 22px;
+  padding: 16px 0 16px;
+  background: transparent;
+  color: var(--ink);
+  border-top: 2px solid var(--ink);
+  box-shadow: inset 0 4px 0 -3px var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.edition-bar-id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.edition-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: var(--sans, sans-serif);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.edition-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--claret);
+}
+.edition-rhythm {
+  font-size: 12px;
+  color: var(--muted);
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.edition-title {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--ink);
+}
+.edition-bar-controls { align-items: center; padding-bottom: 2px; }
+.edition-select-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.edition-select {
+  appearance: auto;
+  border: 1px solid #b8aa9c;
+  background: #fff8f1;
+  color: var(--ink);
+  font: 500 14px/1.2 var(--sans, sans-serif);
+  padding: 8px 12px;
+  max-width: 260px;
+  border-radius: 0;
+}
+.edition-select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* This Week in Brief sits cleanly under the issue header. */
+.week-brief {
+  padding: 16px 0 20px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+.week-brief-text { font-size: 20px; }
+body.home .week-brief + .ft-hero { margin-top: 24px; }
+
+@media (max-width: 980px) {
+  .edition-bar { margin-top: 16px; padding: 12px 0 12px; align-items: flex-start; }
+  .edition-title { font-size: 23px; }
+  body.home .week-brief + .ft-hero { margin-top: 18px; }
+  .week-brief { padding: 14px 0 16px; }
+  .week-brief-text { font-size: 17px; }
+}
+@media (max-width: 640px) {
+  .edition-bar-controls { width: 100%; }
+  .edition-select-wrap { width: 100%; }
+  .edition-select { flex: 1 1 auto; max-width: none; width: 100%; }
+  .edition-select-label { display: inline; }
+  .edition-rhythm { padding-left: 12px; border-left: 1px solid var(--line); width: auto; }
+}

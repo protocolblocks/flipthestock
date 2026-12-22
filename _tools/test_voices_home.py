@@ -63,7 +63,7 @@ class NavTests(unittest.TestCase):
 
     def test_nav_order_keeps_existing_sections(self):
         labels = re.findall(r">([^<]+)</a>", nav((ROOT / "index.html").read_text()))
-        self.assertEqual(labels, ["This Week", "Archive", "Voices", "Explained", "Diamond Hands"])
+        self.assertEqual(labels, ["This Week", "Archive", "Voices", "Explained"])
 
 
 class HomeStripTests(unittest.TestCase):
@@ -82,13 +82,13 @@ class HomeStripTests(unittest.TestCase):
             re.S,
         )
 
-    def test_strip_is_baked_below_latest_and_above_explained(self):
+    def test_strip_is_baked_below_edition_and_homepage_has_no_explained_band(self):
         self.assertIn("<!-- baked:community-voices -->", self.strip)
         latest_end = self.home.index("<!-- /baked:news-grid -->")
         strip_at = self.home.index('id="community-voices"')
-        explained_at = self.home.index('id="explained"')
         self.assertLess(latest_end, strip_at)
-        self.assertLess(strip_at, explained_at)
+        # John removed the homepage Explained band on December 21, 2026.
+        self.assertNotIn('id="explained"', self.home)
         self.assertIn('renderVoicesOfTheWeek(document.getElementById("community-voices"))', self.home)
 
     def test_week_voices_with_heading_and_all_link(self):

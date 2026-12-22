@@ -34,15 +34,16 @@ class StoryInviteTests(unittest.TestCase):
         self.assertNotIn("Share your SPX6900 story", home)
         self.assertNotIn("story-invite", home)
 
-    def test_voices_page_has_invite_under_featured(self):
-        page = (ROOT / "voices" / "index.html").read_text()
-        self.assertIn('<h2 id="story-invite-heading">Share your SPX6900 story</h2>', page)
-        self.assertIn(">Share your story</a>", page)
-        self.assertNotIn("Tell us your SPX6900 story", page)
-        self.assertIn("story-invite-panel", page)
-        self.assertIn('href="../voices/">Read community voices</a>', page)
-        self.assertLess(page.index('class="voice-featured"'), page.index("story-invite-panel"))
-        self.assertLess(page.index("story-invite-panel"), page.index('class="voices-bar"'))
+    def test_story_invite_gone_from_every_page(self):
+        # John removed the "Share your story" invite site-wide on December 21, 2026.
+        checked = 0
+        for name, text in pages():
+            with self.subTest(page=name):
+                self.assertNotIn("story-invite", text)
+                self.assertNotIn("Share your SPX6900 story", text)
+                self.assertNotIn(">Share your story</a>", text)
+            checked += 1
+        self.assertGreater(checked, 50)
 
     def test_footer_signup_on_every_page_with_one_anchor(self):
         if not sync_chrome.NEWSLETTER_ENABLED:

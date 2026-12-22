@@ -47,7 +47,7 @@ NEWSLETTER_ENABLED = False
 # (Articles, Memes, Videos, Events, Market Data) stay in the footer and are linked
 # from inside each weekly edition.
 NAV = [("This Week", ""), ("Archive", "archive/"), ("Voices", "voices/"),
-       ("Explained", "explained/"), ("Diamond Hands", "diamond-hands/")]
+       ("Explained", "explained/")]
 
 
 def header(p, current, has_form, is_home=False):
