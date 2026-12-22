@@ -31,7 +31,7 @@ class ContainedHero(unittest.TestCase):
         box = re.search(r'<aside class="ft-picks next-box".*?</aside>', self.grid, re.S).group(0)
         self.assertIn('<div class="hero-extra hero-market">', box)
         self.assertLess(box.index("All gatherings"), box.index("hero-market"))
-        self.assertIn(">Market snapshot</a>", box)
+        self.assertIn(">This Week’s Numbers</a>", box)
         rows = re.findall(r'<span class="hm-k">([^<]+)</span><span class="hm-v">([^<]+)</span>', box)
         self.assertEqual([k for k, _ in rows], ["Unmoved 1 year+", "Total holders", "Market cap"])
         self.assertIn('<a class="hm-row" href="diamond-hands/">', box)

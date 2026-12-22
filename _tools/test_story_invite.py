@@ -27,24 +27,12 @@ def pages():
 
 
 class StoryInviteTests(unittest.TestCase):
-    def test_homepage_invite_replaces_monthly_letter(self):
+    def test_homepage_invite_removed(self):
+        # John removed the homepage "Share your SPX6900 story" band on December 21, 2026.
         home = (ROOT / "index.html").read_text()
-        m = re.search(r"<!-- chrome:newsletter -->(.*?)<!-- /chrome:newsletter -->", home, re.S)
-        self.assertIsNotNone(m)
-        block = m.group(1)
-        self.assertIn("Share your SPX6900 story", block)
-        self.assertIn('class="promo story-invite"', block)
-        self.assertIn(">Share your story</a>", block)
-        self.assertIn("SPX6900 grows through what believers give back: the memes, art, meetups and stories they share.", block)
-        self.assertIn("send your story by DM to", block)
-        self.assertIn('<p class="ft-tag">Community</p>', block)
-        self.assertNotIn("Tell us your SPX6900 story", block)
-        self.assertNotIn(">Send your story</a>", block)
-        self.assertIn('href="%s"' % DM, block)
-        self.assertIn('href="voices/">Read community voices</a>', block)
-        self.assertNotIn("embed-subscribe", block)
-        self.assertNotIn("monthly letter", home.lower().split("<footer")[0])
-        self.assertLess(home.index("</main>"), m.start())
+        self.assertNotIn("<!-- chrome:newsletter -->", home)
+        self.assertNotIn("Share your SPX6900 story", home)
+        self.assertNotIn("story-invite", home)
 
     def test_voices_page_has_invite_under_featured(self):
         page = (ROOT / "voices" / "index.html").read_text()

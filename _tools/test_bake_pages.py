@@ -356,7 +356,7 @@ class BakedPages(unittest.TestCase):
         grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
         weeks = self.stacks["weeks"]
         ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
-        stories_sec = re.search(r'<section class="ft-slice" aria-label="Stories of the week">.*?</section>', grid, re.S).group(0)
+        stories_sec = re.search(r'<section class="ft-slice" aria-label="Also This Week">.*?</section>', grid, re.S).group(0)
         teasers = re.findall(r'<article class="ft-teaser"><a href="articles/([a-z0-9-]+)/"', stories_sec)
         self.assertEqual(teasers, ed["stories"])
         self.assertNotIn(ed["leadStory"], teasers)

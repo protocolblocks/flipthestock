@@ -63,7 +63,7 @@ class NavTests(unittest.TestCase):
 
     def test_nav_order_keeps_existing_sections(self):
         labels = re.findall(r">([^<]+)</a>", nav((ROOT / "index.html").read_text()))
-        self.assertEqual(labels, ["Home", "Archive", "Articles", "Voices", "Events", "Memes", "Videos", "Diamond Hands", "Market Data", "Explained"])
+        self.assertEqual(labels, ["This Week", "Archive", "Voices", "Explained", "Diamond Hands"])
 
 
 class HomeStripTests(unittest.TestCase):
@@ -77,7 +77,7 @@ class HomeStripTests(unittest.TestCase):
         cls.items = re.findall(
             r'<li class="voices-strip-item">(?:<img class="voice-avatar"[^>]*>|<span class="voice-avatar voice-monogram"[^>]*>[^<]*</span>)'
             r'<div class="voices-strip-text"><p class="voices-strip-handle"><a href="voices/#([^"]+)">@([^<]+)</a></p>'
-            r'<p class="voices-strip-desc">(.*?)</p><p class="voices-strip-story"><a href="articles/([^/"]+)/">(.*?)</a></p></div></li>',
+            r'<p class="voices-strip-desc">(.*?)</p><p class="voices-strip-story"><a href="((?:articles|memes|videos)/[^"]+/)">(.*?)</a></p></div></li>',
             cls.strip,
             re.S,
         )
@@ -89,11 +89,11 @@ class HomeStripTests(unittest.TestCase):
         explained_at = self.home.index('id="explained"')
         self.assertLess(latest_end, strip_at)
         self.assertLess(strip_at, explained_at)
-        self.assertIn('renderCommunityVoices(document.getElementById("community-voices"))', self.home)
+        self.assertIn('renderVoicesOfTheWeek(document.getElementById("community-voices"))', self.home)
 
-    def test_six_voices_with_heading_and_all_link(self):
-        self.assertEqual(len(self.items), 6)
-        self.assertIn('<h2 class="ft-slice-head"><a href="voices/">Community voices</a></h2>', self.strip)
+    def test_week_voices_with_heading_and_all_link(self):
+        self.assertGreaterEqual(len(self.items), 1)
+        self.assertIn('<h2 class="ft-slice-head"><a href="voices/">Voices of the Week</a></h2>', self.strip)
         self.assertIn('<a class="more" href="voices/">All voices</a>', self.strip)
 
     def test_no_duplicates_and_no_flipthestock(self):
@@ -102,32 +102,32 @@ class HomeStripTests(unittest.TestCase):
         self.assertNotIn("flipthestock", anchors)
         self.assertNotRegex(self.strip, r"(?i)flipthestock")
 
-    def test_matches_voices_page_order_preferring_described(self):
-        articles = build_articles.valid_articles(self.data["articles"])
-        # The strip stays article-quoted voices in most-recently-quoted order; /voices/
-        # now also sorts by featured memes and videos, so the two orders can differ.
-        records = build_voices.quoted_records(articles)
-        desc = build_voices.load_descriptions()
-        described = [r for r in records if r["handle"].lower() in desc]
-        want = (described if len(described) >= 6 else records)[:6]
-        self.assertEqual([i[0] for i in self.items], [r["handle"].lower() for r in want])
-        voices_page = (ROOT / "voices" / "index.html").read_text()
-        page_ids = re.findall(r'<li class="voice-entry" id="([^"]+)"', voices_page)
-        positions = [page_ids.index(i[0]) for i in self.items]
-        self.assertEqual(len(positions), len(self.items), "every strip voice has a /voices/ card")
+    def test_voices_of_the_week_match_default_edition(self):
+        weeks = self.data["weeks"]
+        ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
+        by = {x["slug"]: x for x in self.data["articles"]}
+        want = []
+        for slug in [ed["leadStory"]] + list(ed["stories"]):
+            for h in (by.get(slug) or {}).get("voices") or []:
+                if h.lower() not in want and h.lower() not in ("flipthestock", "ridewithlimi"):
+                    want.append(h.lower())
+        for pick in (ed.get("memeOfTheWeek"), ed.get("videoOfTheWeek")):
+            if pick and pick.get("creator"):
+                h = pick["creator"].lstrip("@").lower()
+                if h not in want and h != "flipthestock":
+                    want.append(h)
+        self.assertEqual([i[0] for i in self.items], want)
 
-    def test_links_descriptions_and_latest_story(self):
-        articles = build_articles.valid_articles(self.data["articles"])
-        records = {r["handle"].lower(): r for r in build_voices.collect(articles)}
+    def test_links_descriptions_and_week_item(self):
         desc = build_voices.load_descriptions()
         voices_page = (ROOT / "voices" / "index.html").read_text()
-        for anchor, handle, description, slug, title in self.items:
+        for anchor, handle, description, href, title in self.items:
             self.assertEqual(anchor, handle.lower())
-            self.assertIn('<li class="voice-entry" id="%s"' % anchor, voices_page)
-            self.assertEqual(html.unescape(description), desc.get(anchor, build_voices.FALLBACK), anchor)
-            latest = records[anchor]["stories"][0]
-            self.assertEqual(slug, latest["slug"], anchor)
-            self.assertEqual(html.unescape(title), latest["title"], anchor)
+            self.assertIn('id="%s"' % anchor, voices_page)
+            self.assertEqual(html.unescape(description), desc.get(anchor, "Featured in this week’s SPX6900 edition."), anchor)
+            self.assertTrue((ROOT / href / "index.html").is_file(), href)
+            self.assertTrue(title.strip(), anchor)
+            self.assertNotIn("selling-to-survive", href)
 
     def test_descriptions_in_library_match_data_file(self):
         lib = {k.lower(): v for k, v in (self.data.get("voiceDescriptions") or {}).items()}
@@ -143,8 +143,8 @@ class HomeStripTests(unittest.TestCase):
         self.assertIn('href="articles/%s/"' % ed["leadStory"], lead)
         related = re.search(r'<ul class="ft-related">(.*?)</ul>', lead, re.S).group(1)
         self.assertEqual(re.findall(r'href="articles/([^/"]+)/"', related), ed["stories"][:2])
-        self.assertIn('aria-label="Stories of the week"', grid)
-        self.assertIn('aria-label="Meme and Video of the Week"', grid)
+        self.assertIn('aria-label="Also This Week"', grid)
+        self.assertIn('aria-label="Meme of the Week and Video of the Week"', grid)
         self.assertEqual(grid.count('class="event event-compact"'), 2)
         self.assertIn('class="ft-feature ft-feature-fill"', grid)
 

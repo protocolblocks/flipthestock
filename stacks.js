@@ -1397,7 +1397,7 @@
       notes += '<span class="hero-market-asof">Price, holders and market cap as of ' +
         esc(snapDay(snap.market_as_of, true)) + ' · ' + esc(snap.market_source || "CoinGecko") + '</span>';
     }
-    return '<div class="hero-extra hero-market"><p class="ft-label"><a href="market-data/">Market snapshot</a></p>' +
+    return '<div class="hero-extra hero-market"><p class="ft-label"><a href="market-data/">This Week’s Numbers</a></p>' +
       (hasPrice ? '<a class="hero-market-price" href="market-data/"><span class="hm-price">' + esc(snapPrice(snap.price_usd)) +
         '</span>' + (snapChange(change) ? ' <span class="' + changeCls + '">' + esc(snapChange(change)) + '</span>' : '') + '</a>' : '') +
       (rows ? '<span class="hero-market-rows">' + rows + '</span>' : '') +
@@ -1433,6 +1433,17 @@
     return cfg ? cfg.editions : [];
   }
 
+  /* Only finished Sunday editions are public. In-progress weeks (the current
+     Monday-Sunday week before its Sunday-evening publish) stay out of the
+     homepage dropdown, the More editions list and /archive/. */
+  function publishedEditions() {
+    return weeklyEditions().filter(function (ed) { return ed && ed.status !== "in_progress"; });
+  }
+
+  function isPublished(ed) {
+    return !!(ed && ed.status !== "in_progress");
+  }
+
   function findEditionById(id) {
     if (!id) return null;
     var list = weeklyEditions();
@@ -1460,9 +1471,11 @@
     var wanted = explicitId || requestedWeekId();
     if (wanted) {
       var hit = findEditionById(wanted);
-      if (hit) return hit;
+      if (isPublished(hit)) return hit;
     }
-    return findEditionById(cfg.defaultEdition) || cfg.editions[0];
+    var def = findEditionById(cfg.defaultEdition);
+    if (isPublished(def)) return def;
+    return publishedEditions()[0] || cfg.editions[0];
   }
 
   function articleBySlug(slug) {
@@ -1526,7 +1539,7 @@
     if (typeof fig.market_cap_usd !== "number") {
       notes += '<span class="hero-market-asof">Weekly market cap snapshots archived from Week 51.</span>';
     }
-    return '<div class="hero-extra hero-market"><p class="ft-label"><a href="' + esc(prefix) + 'market-data/">Weekly figures</a></p>' +
+    return '<div class="hero-extra hero-market"><p class="ft-label"><a href="' + esc(prefix) + 'market-data/">This Week’s Numbers</a></p>' +
       (typeof fig.price_usd === "number"
         ? '<a class="hero-market-price" href="' + esc(prefix) + 'market-data/"><span class="hm-price">' + esc(snapPrice(fig.price_usd)) + '</span></a>'
         : '') +
@@ -1592,7 +1605,6 @@
       var mAlt = (memeEntry && memeEntry.alt) || memePick.caption || memePick.title || "";
       var mSize = memeEntry ? entrySize(memeEntry) : { width: 1200, height: 900 };
       memeCard = '<article class="weekly-pick weekly-pick-meme">' +
-        '<p class="ft-tag">Meme of the Week</p>' +
         '<a class="weekly-pick-media" href="' + esc(mHref) + '">' +
           '<span class="ft-thumb ft-thumb-meme weekly-thumb">' + imgTag({
             src: mSrc, alt: mAlt, className: "pic",
@@ -1607,7 +1619,6 @@
         '</div></article>';
     } else {
       memeCard = '<article class="weekly-pick weekly-pick-empty">' +
-        '<p class="ft-tag">Meme of the Week</p>' +
         '<h3>Selected Sunday evening</h3>' +
         '<p class="ft-dek">Chosen from the week’s most popular SPX6900 community memes on X.</p>' +
         '<p class="weekly-pick-meta"><a class="more" href="' + esc(prefix) + 'memes/">Browse all memes</a></p>' +
@@ -1624,7 +1635,6 @@
         : (videoEntry && videoEntry.poster ? posterSrc(videoEntry.poster) : (videoPick.id ? "https://i.ytimg.com/vi/" + videoPick.id + "/hqdefault.jpg" : ""));
       var vSize = videoEntry ? entrySize(videoEntry, 16, 9) : { width: 1200, height: 675 };
       videoCard = '<article class="weekly-pick weekly-pick-video">' +
-        '<p class="ft-tag">Video of the Week</p>' +
         '<a class="weekly-pick-media" href="' + esc(vHref) + '"' + (isExt ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
           '<span class="ft-thumb weekly-thumb">' + (vThumb ? imgTag({
             src: vThumb, alt: "", className: "pic",
@@ -1639,66 +1649,126 @@
         '</div></article>';
     } else {
       videoCard = '<article class="weekly-pick weekly-pick-empty">' +
-        '<p class="ft-tag">Video of the Week</p>' +
         '<h3>Selected Sunday evening</h3>' +
         '<p class="ft-dek">Chosen from the week’s most popular SPX6900 community videos on X.</p>' +
         '<p class="weekly-pick-meta"><a class="more" href="' + esc(prefix) + 'videos/">Browse all videos</a></p>' +
         '</article>';
     }
 
-    return '<section class="ft-slice weekly-showcase" aria-label="Meme and Video of the Week">' +
-      '<h2 class="ft-slice-head"><a href="' + esc(prefix) + 'memes/">Meme &amp; Video of the Week</a></h2>' +
-      '<div class="weekly-showcase-grid">' + memeCard + videoCard + '</div>' +
+    return '<section class="ft-slice weekly-showcase" aria-label="Meme of the Week and Video of the Week">' +
+      '<div class="weekly-showcase-grid">' +
+        '<div class="weekly-pick-col"><h2 class="ft-slice-head"><a href="' + esc(prefix) + 'memes/">Meme of the Week</a></h2>' + memeCard + '</div>' +
+        '<div class="weekly-pick-col"><h2 class="ft-slice-head"><a href="' + esc(prefix) + 'videos/">Video of the Week</a></h2>' + videoCard + '</div>' +
+      '</div>' +
       '</section>';
   }
 
+  function issueDateline(edition) {
+    var range = String(edition.label || edition.shortLabel || "").replace(/^Week\s+\d+\s*·\s*/, "");
+    if (!/\d{4}\s*$/.test(range)) range += ", " + edition.year;
+    return "Edition · Week " + edition.week + " · " + range;
+  }
+
   function editionBarHtml(edition, editions) {
-    var idx = -1;
-    for (var i = 0; i < editions.length; i++) {
-      if (editions[i].id === edition.id) { idx = i; break; }
-    }
-    var newer = idx > 0 ? editions[idx - 1] : null;
-    var older = (idx >= 0 && idx < editions.length - 1) ? editions[idx + 1] : null;
     var opts = editions.map(function (ed) {
-      var suffix = ed.status === "in_progress" ? " (in progress)" : "";
       return '<option value="' + esc(ed.id) + '"' + (ed.id === edition.id ? ' selected' : '') + '>' +
-        esc(ed.year + " · " + (ed.shortLabel || ed.label) + suffix) + '</option>';
+        esc(ed.year + " · " + (ed.shortLabel || ed.label)) + '</option>';
     }).join("");
-    return '<div class="edition-bar" aria-label="Weekly edition switcher">' +
+    return '<div class="edition-bar" aria-label="Weekly edition">' +
       '<div class="edition-bar-id">' +
-        '<span class="edition-kicker">Weekly Edition</span>' +
-        '<span class="edition-title">' + esc(edition.year + " · " + (edition.shortLabel || edition.label)) + '</span>' +
-        (edition.status === "in_progress" ? '<span class="edition-badge">In progress</span>' : '') +
+        '<span class="edition-title">' + esc(issueDateline(edition)) + '</span>' +
+        '<span class="edition-rhythm">Published every Sunday evening</span>' +
       '</div>' +
       '<div class="edition-bar-controls">' +
-        '<button type="button" class="edition-btn" data-week-switch="' + esc(older ? older.id : "") + '"' + (older ? '' : ' disabled') + ' aria-label="Previous week">← Older</button>' +
-        '<label class="edition-select-wrap"><span class="sr-only">Choose weekly edition</span><select class="edition-select" data-week-select aria-label="Choose weekly edition">' + opts + '</select></label>' +
-        '<button type="button" class="edition-btn" data-week-switch="' + esc(newer ? newer.id : "") + '"' + (newer ? '' : ' disabled') + ' aria-label="Next week">Newer →</button>' +
+        '<label class="edition-select-wrap"><span class="edition-select-label">Choose edition</span><select class="edition-select" data-week-select aria-label="Choose weekly edition">' + opts + '</select></label>' +
         '<a class="edition-archive-link" href="archive/">Archive</a>' +
       '</div>' +
     '</div>';
   }
 
-  function inProgressDispatchHtml(edition, editions) {
-    if (!edition || edition.status === "in_progress") return "";
-    var live = null;
-    for (var i = 0; i < editions.length; i++) {
-      if (editions[i].status === "in_progress" && editions[i].leadStory) { live = editions[i]; break; }
-    }
-    if (!live) return "";
-    var story = articleBySlug(live.leadStory);
-    if (!story) return "";
-    return '<div class="dispatch-strip" aria-label="Latest dispatch">' +
-      '<span class="dispatch-label">New in ' + esc(live.shortLabel || live.label) + '</span>' +
-      '<a class="dispatch-link" href="' + esc(pieceHref("articles/", story.slug)) + '">' + esc(story.title) + '</a>' +
-      '<button type="button" class="dispatch-open" data-week-switch="' + esc(live.id) + '">Open Week ' + esc(live.week) + '</button>' +
+  function weekBriefHtml(edition) {
+    var brief = edition && typeof edition.brief === "string" ? edition.brief.trim() : "";
+    if (!brief) return "";
+    return '<div class="week-brief" aria-label="This Week in Brief">' +
+      '<p class="week-brief-label">This Week in Brief</p>' +
+      '<p class="week-brief-text">' + esc(brief) + '</p>' +
     '</div>';
   }
+
+  /* Voices of the Week: positive handles quoted in this week's stories, plus
+     the week's Meme and Video of the Week creators. Deduped; never
+     @FlipTheStock; never hardship voices. */
+  var HARDSHIP_VOICES = ["ridewithlimi"];
+
+  function weekVoices(edition) {
+    var out = [], seen = {};
+    function add(handle, link) {
+      handle = String(handle || "").trim().replace(/^@+/, "");
+      var key = handle.toLowerCase();
+      if (!handle || !HANDLE_RE.test(handle)) return;
+      if (EXCLUDED_VOICES.indexOf(key) !== -1 || HARDSHIP_VOICES.indexOf(key) !== -1) return;
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push({ handle: handle, link: link });
+    }
+    [edition.leadStory].concat(edition.stories || []).forEach(function (slug) {
+      var article = slug ? articleBySlug(slug) : null;
+      if (!article || slug === "selling-to-survive") return;
+      articleVoices(article).forEach(function (h) {
+        add(h, { href: pieceHref("articles/", article.slug), title: article.title, external: false });
+      });
+    });
+    var meme = edition.memeOfTheWeek;
+    if (meme && meme.creator && meme.src) {
+      var memeEntry = memeBySrc(meme.src);
+      add(meme.creator, {
+        href: memeEntry ? memeHref(memeEntry, "memes/") : "memes/",
+        title: "Meme of the Week: " + (meme.title || meme.caption || ""),
+        external: false
+      });
+    }
+    var video = edition.videoOfTheWeek;
+    if (video && video.creator && (video.x || video.id || video.title)) {
+      var videoEntry = videoByPick(video);
+      var vHref = videoEntry ? videoHref(videoEntry, "videos/") : (video.sourceUrl || "videos/");
+      add(video.creator, {
+        href: vHref,
+        title: "Video of the Week: " + (video.title || ""),
+        external: !videoEntry && /^https?:\/\//i.test(vHref)
+      });
+    }
+    return out;
+  }
+
+  function weekVoicesHtml(edition) {
+    var voices = weekVoices(edition);
+    var items = voices.map(function (v) {
+      var anchor = v.handle.toLowerCase();
+      var desc = voiceDescription(v.handle) || "Featured in this week’s SPX6900 edition.";
+      var ext = v.link && v.link.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return '<li class="voices-strip-item">' + voiceAvatarHtml(v.handle, 48, "") +
+        '<div class="voices-strip-text"><p class="voices-strip-handle"><a href="voices/#' + esc(anchor) + '">@' + esc(v.handle) + '</a></p>' +
+        '<p class="voices-strip-desc">' + esc(desc) + '</p>' +
+        (v.link ? '<p class="voices-strip-story"><a href="' + esc(v.link.href) + '"' + ext + '>' + esc(v.link.title) + '</a></p>' : '') +
+        '</div></li>';
+    }).join("");
+    return '<h2 class="ft-slice-head"><a href="voices/">Voices of the Week</a></h2>' +
+      (items ? '<ul class="voices-strip-grid voices-week-grid">' + items + '</ul>'
+             : '<p class="weekly-empty-note">No voices were recorded for this week.</p>') +
+      '<p class="ft-all voices-strip-all"><a class="more" href="voices/">All voices</a></p>';
+  }
+
+  window.renderVoicesOfTheWeek = function (root, explicitWeekId) {
+    if (!root) return;
+    var edition = activeEdition(explicitWeekId);
+    if (!edition) { root.innerHTML = ""; return; }
+    root.innerHTML = weekVoicesHtml(edition);
+  };
 
   window.renderNews = function (root, explicitWeekId) {
     if (!root) return;
     var cfg = weeklyConfig();
-    var editions = weeklyEditions();
+    var editions = publishedEditions();
     var edition = activeEdition(explicitWeekId);
     var articles = sortedArticles();
     var isDefault = !!(cfg && edition && edition.id === cfg.defaultEdition);
@@ -1754,15 +1824,15 @@
     if (weekStories.length) {
       var recentLinks = editions.filter(function (ed) { return ed.id !== edition.id; }).slice(0, 5).map(function (ed) {
         return '<li><a href="?week=' + esc(ed.id) + '" data-week-switch="' + esc(ed.id) + '">' +
-          esc(ed.shortLabel || ed.label) + (ed.status === "in_progress" ? " · In progress" : "") + '</a></li>';
+          esc(ed.shortLabel || ed.label) + '</a></li>';
       }).join("");
       var archiveAside = '<aside class="ft-most weekly-archive-aside" aria-label="Other weekly editions">' +
         '<p class="ft-most-head"><a href="archive/">More editions</a></p>' +
         '<ol class="ft-most-list weekly-editions-list">' + recentLinks + '</ol>' +
         '<p class="ft-all"><a class="more" href="archive/">Full Year → Week archive</a></p>' +
         '</aside>';
-      storiesHtml = '<section class="ft-slice" aria-label="Stories of the week">' +
-        '<h2 class="ft-slice-head"><a href="articles/">Stories of the week</a></h2>' +
+      storiesHtml = '<section class="ft-slice" aria-label="Also This Week">' +
+        '<h2 class="ft-slice-head"><a href="articles/">Also This Week</a></h2>' +
         '<div class="ft-row weekly-stories-row">' +
         weekStories.slice(0, 3).map(function (a) { return teaserHtml(a, true); }).join("") +
         archiveAside +
@@ -1770,10 +1840,11 @@
         (weekStories.length > 3
           ? '<div class="ft-row weekly-stories-extra">' + weekStories.slice(3).map(function (a) { return teaserHtml(a, true); }).join("") + '</div>'
           : '') +
+        '<p class="ft-all weekly-all-stories"><a class="more" href="articles/">All stories</a></p>' +
         '</section>';
     } else {
-      storiesHtml = '<section class="ft-slice" aria-label="Stories of the week">' +
-        '<h2 class="ft-slice-head"><a href="articles/">Stories of the week</a></h2>' +
+      storiesHtml = '<section class="ft-slice" aria-label="Also This Week">' +
+        '<h2 class="ft-slice-head"><a href="articles/">Also This Week</a></h2>' +
         '<p class="weekly-empty-note">' +
           (edition.status === "in_progress"
             ? 'This week’s edition is underway. More stories, Meme of the Week and Video of the Week will be published on Sunday evening.'
@@ -1785,15 +1856,19 @@
     var showcaseHtml = weeklyShowcaseHtml(edition, "");
 
     root.innerHTML = editionBarHtml(edition, editions) +
-      inProgressDispatchHtml(edition, editions) +
+      weekBriefHtml(edition) +
       '<section class="ft-hero" aria-label="Lead stories">' + leadHtml + featureHtml + picks + '</section>' +
       storiesHtml +
       showcaseHtml;
 
+    if (typeof document !== "undefined" && typeof document.getElementById === "function") {
+      window.renderVoicesOfTheWeek(document.getElementById("community-voices"), edition.id);
+    }
+
     if (!window.STACKS_BAKE_MODE && root.getAttribute("data-week-bound") !== "on") {
       root.setAttribute("data-week-bound", "on");
       function switchTo(weekId) {
-        if (!weekId || !findEditionById(weekId)) return;
+        if (!weekId || !isPublished(findEditionById(weekId))) return;
         if (window.history && typeof window.history.replaceState === "function") {
           var url = (cfg && weekId === cfg.defaultEdition) ? "./" : "?week=" + encodeURIComponent(weekId);
           window.history.replaceState(null, "", url);
@@ -2141,7 +2216,7 @@
   window.renderArchive = function (root, prefix) {
     if (!root) return;
     prefix = prefix || "../";
-    var editions = weeklyEditions();
+    var editions = publishedEditions();
     if (!editions.length) {
       root.innerHTML = empty("No weekly editions yet.", "Weekly editions will be listed here by year and week.");
       return;

@@ -81,7 +81,7 @@ function need(name) {
 const jobs = {
   "index.html": [
     ["news-grid", "renderNews", []],
-    ["community-voices", "renderCommunityVoices", []]
+    ["community-voices", "renderVoicesOfTheWeek", []]
   ],
   "archive/index.html": [
     ["archive-index", "renderArchive", ["../"]]

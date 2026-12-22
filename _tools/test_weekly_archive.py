@@ -36,14 +36,49 @@ class WeeklyArchiveTests(unittest.TestCase):
         self.assertNotIn("selling-to-survive", blob)
         self.assertNotIn("flipthestock", blob)
 
-    def test_homepage_edition_bar_and_dispatch(self):
+    def test_homepage_issue_header_without_dispatch_or_arrows(self):
         self.assertIn('class="edition-bar"', self.home)
         self.assertIn('data-week-select', self.home)
-        self.assertIn('data-week-switch=', self.home)
         self.assertIn('href="archive/"', self.home)
-        # Dec 21 story is visible and not orphaned
-        self.assertIn("articles/altcoin-daily-interview/", self.home)
+        self.assertIn("Edition · Week 51 · Dec 14–20, 2026", self.home)
+        self.assertIn("Published every Sunday evening", self.home)
+        self.assertNotIn("edition-btn", self.home)
+        self.assertNotIn("← Older", self.home)
+        self.assertNotIn("Newer →", self.home)
+        self.assertNotIn("dispatch-strip", self.home)
+        self.assertNotIn("New in Week 52", self.home)
         self.assertIn("background: #33251b;", self.css)
+
+    def test_in_progress_weeks_are_not_public(self):
+        pending = [e for e in self.data["editions"] if e.get("status") == "in_progress"]
+        for ed in pending:
+            self.assertNotIn('<option value="%s"' % ed["id"], self.home)
+            self.assertNotIn('id="%s"' % ed["id"], self.archive)
+            self.assertNotIn("week=%s" % ed["id"], self.home)
+        # The in-progress week's story stays live at its own URL.
+        for ed in pending:
+            if ed.get("leadStory"):
+                self.assertTrue((ROOT / "articles" / ed["leadStory"] / "index.html").is_file())
+
+    def test_week_brief_baked_for_default_edition(self):
+        ed = next(e for e in self.data["editions"] if e["id"] == self.data["defaultEdition"])
+        self.assertTrue(ed.get("brief"))
+        self.assertIn("This Week in Brief", self.home)
+        self.assertIn(ed["brief"], self.home)
+        for e in self.data["editions"]:
+            if e.get("status") != "in_progress":
+                self.assertTrue(e.get("brief"), e["id"])
+                self.assertNotIn("—", e["brief"], e["id"])
+
+    def test_issue_scoped_headings_and_masthead_tagline(self):
+        for label in ("Also This Week", "Meme of the Week", "Video of the Week", "Voices of the Week", "This Week’s Numbers"):
+            self.assertIn(label, self.home, label)
+        self.assertIn('<p class="mast-tagline">The weekly archive of the SPX6900 community</p>', self.home)
+        nav = re.search(r'<nav class="nav-links"[^>]*>(.*?)</nav>', self.home, re.S).group(1)
+        self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["This Week", "Archive", "Voices", "Explained", "Diamond Hands"])
+        foot = self.home[self.home.index("<!-- chrome:footer -->"):]
+        for href in ("articles/", "memes/", "videos/", "events/", "market-data/"):
+            self.assertIn('href="%s"' % href, foot, href)
 
     def test_homepage_meme_and_video_of_the_week(self):
         self.assertIn("Meme of the Week", self.home)
@@ -55,6 +90,8 @@ class WeeklyArchiveTests(unittest.TestCase):
         self.assertIn("<!-- baked:archive-index -->", self.archive)
         self.assertIn('<h2 id="year-2026">2026</h2>', self.archive)
         for ed in self.data["editions"]:
+            if ed.get("status") == "in_progress":
+                continue
             self.assertIn('id="%s"' % ed["id"], self.archive)
             self.assertIn('../?week=%s' % ed["id"], self.archive)
         # Weekly figures option A order on archive cards

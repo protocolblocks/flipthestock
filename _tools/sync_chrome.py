@@ -19,7 +19,7 @@ MEME_MARKER = "<!-- generated:meme"
 
 # file, link prefix, current nav label, newsletter input id, newsletter tag
 PAGES = [
-    ("index.html", "", "Home", "newsletter-email-home", "homepage"),
+    ("index.html", "", "This Week", "newsletter-email-home", "homepage"),
     ("archive/index.html", "../", "Archive", "newsletter-email-archive", "archive"),
     ("articles/index.html", "../", "Articles", "newsletter-email-articles", "articles"),
     ("articles/piece.html", "../", "Articles", "newsletter-email-article", "article"),
@@ -43,9 +43,11 @@ PAGES = [
 # then run sync_chrome.py, build_articles.py and bake_pages.py and update tests.
 NEWSLETTER_ENABLED = False
 
-NAV = [("Home", ""), ("Archive", "archive/"), ("Articles", "articles/"), ("Voices", "voices/"), ("Events", "events/"),
-       ("Memes", "memes/"), ("Videos", "videos/"), ("Diamond Hands", "diamond-hands/"),
-       ("Market Data", "market-data/"), ("Explained", "explained/")]
+# Archive-first top navigation (John, December 21, 2026). The category galleries
+# (Articles, Memes, Videos, Events, Market Data) stay in the footer and are linked
+# from inside each weekly edition.
+NAV = [("This Week", ""), ("Archive", "archive/"), ("Voices", "voices/"),
+       ("Explained", "explained/"), ("Diamond Hands", "diamond-hands/")]
 
 
 def header(p, current, has_form, is_home=False):
@@ -59,6 +61,7 @@ def header(p, current, has_form, is_home=False):
     logo = '<a class="logo" href="%s">Flip the Stock</a>' % (p or "./")
     if is_home:
         logo = '<h1 class="logo-h1">%s</h1>' % logo
+    logo += '\n      <p class="mast-tagline">The weekly archive of the SPX6900 community</p>'
     return '''<!-- chrome:header -->
   <header class="mast">
     <div class="markets">
@@ -138,7 +141,7 @@ def footer(p, has_form):
     a = lambda href, text: '<a href="%s">%s</a>' % (href, text)
     ext = lambda href, text: '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (href, text)
     cols = "\n".join([
-        col("Sections", [a(r, "Home"), a(p + "archive/", "Archive"), a(p + "articles/", "Articles"), a(p + "market-data/", "Market Data"),
+        col("Sections", [a(r, "This Week"), a(p + "archive/", "Archive"), a(p + "articles/", "Articles"), a(p + "market-data/", "Market Data"),
                          a(p + "diamond-hands/", "Diamond Hands"), a(p + "events/", "Events"), a(p + "videos/", "Videos"), a(p + "memes/", "Memes"),
                          a(p + "explained/", "Explained")]),
         col("Community", [a(p + "contact/", "Contact"), a(p + "voices/", "Voices"), a(p + "sources/", "Sources and method"),
@@ -387,13 +390,8 @@ def sync():
         html = replace(html, r'<header class="mast">.*?</header>', "header", header(p, current, has_form, path == "index.html"))
         html = replace(html, r'<footer>.*?</footer>', "footer", footer(p, has_form))
         marked = re.compile(r"<!-- chrome:newsletter -->.*?<!-- /chrome:newsletter -->\n*", re.S)
-        if path == "index.html":
-            invite = story_invite(p)
-            if marked.search(html):
-                html = marked.sub(lambda m: invite + "\n\n", html, count=1)
-            else:
-                html = html.replace("<!-- chrome:footer -->", invite + "\n\n  <!-- chrome:footer -->", 1)
-        elif marked.search(html):
+        # Homepage "Share your SPX6900 story" band removed (John, December 21, 2026).
+        if marked.search(html):
             # Other pages no longer carry the newsletter promo; the footer signup replaces it.
             html = marked.sub("", html, count=1)
         if "<!-- chrome:footer -->" in html and '<body class="home">' not in html and path == "index.html":
