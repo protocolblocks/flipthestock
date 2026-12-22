@@ -857,7 +857,6 @@ def page_html(
         context = page_context()
     aeon_card = aeon_card_html(kind, item, slug, context["works"])
     pager = pager_html(kind, slug, context["order"])
-    dek_html = ('          <p class="article-dek">%s</p>\n' % esc(dek)) if dek else ""
 
     html_out = """%s
 <!DOCTYPE html>
@@ -901,7 +900,7 @@ def page_html(
         <article class="article media-item">
           <p class="article-tag"><a class="ft-tag" href="%s">%s</a></p>
           <h1>%s</h1>
-%s          <div class="byline">
+          <div class="byline">
             <p><b>Flip the Stock</b>%s</p>
             <p class="share">
               <a href="%s" target="_blank" rel="noopener noreferrer">Share on X</a>
@@ -970,7 +969,6 @@ def page_html(
         esc(back_href),
         esc(tag),
         esc(title),
-        dek_html,
         byline_date,
         esc(share_x),
         esc(url),

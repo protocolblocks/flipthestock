@@ -204,5 +204,23 @@ class MediaPages(unittest.TestCase):
         )
 
 
+    def test_piece_pages_have_no_visible_description(self):
+        # Piece pages show the title and the art; the description lives only in metadata.
+        pages = []
+        for page in sorted(ROOT.glob("videos/*/index.html")) + sorted(ROOT.glob("memes/*/index.html")):
+            html = page.read_text()
+            # The removed-video stub only redirects to the gallery; check it has no dek either.
+            if 'http-equiv="refresh"' in html:
+                self.assertNotIn('class="article-dek"', html, page)
+                continue
+            pages.append(page)
+        self.assertTrue(pages)
+        for page in pages:
+            html = page.read_text()
+            self.assertNotIn('class="article-dek"', html, page)
+            self.assertIn('<meta name="description" content="', html, page)
+            self.assertIn('<meta property="og:description" content="', html, page)
+            self.assertIn('<meta name="twitter:description" content="', html, page)
+
 if __name__ == "__main__":
     unittest.main()
