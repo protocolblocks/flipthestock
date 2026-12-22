@@ -61,7 +61,7 @@ class FooterTests(unittest.TestCase):
             self.assertNotIn("coingecko", m.group(1).lower(), str(page))
             self.assertNotIn("spx6900.com", m.group(1), str(page))
 
-    def test_footer_disclaimer_removed_and_copyright_kept(self):
+    def test_footer_disclaimer_and_copyright_removed(self):
         for page in all_pages():
             html = page.read_text(encoding="utf-8")
             if '<footer class="site-foot">' not in html:
@@ -69,11 +69,13 @@ class FooterTests(unittest.TestCase):
             foot = html[html.index('<footer class="site-foot">'):]
             self.assertNotIn("Nothing here is an offer", foot, str(page))
             self.assertNotIn("The token can go to zero", foot, str(page))
-            self.assertIn("<p>© 2026 Flip the Stock. A user community site for SPX6900.</p>", foot, str(page))
+            self.assertNotIn("\u00a9", foot, str(page))
+            self.assertNotIn("foot-print", foot, str(page))
 
     def test_footer_grid_has_two_columns(self):
         css = read("site.css")
-        self.assertRegex(css, r"\.foot-cols \{ grid-template-columns: repeat\(2, minmax\(0, 200px\)\); justify-content: end;")
+        self.assertNotRegex(css, r"\.foot-cols \{[^}]*justify-content: end;")
+        self.assertRegex(css, r"\.site-foot \.foot-cols \{[^}]*justify-content: center;")
 
 
 class PiecePageTests(unittest.TestCase):

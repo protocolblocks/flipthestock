@@ -98,21 +98,18 @@ def footer(p, has_form):
     ])
     return '''<!-- chrome:footer -->
   <footer class="site-foot">
-    <div class="wrap">
-      <nav class="foot-cols" aria-label="Footer">
-%s
-      </nav>
-      <div class="foot-print">
-        <p>© 2026 Flip the Stock. A user community site for SPX6900.</p>
-      </div>
-    </div>
     <div class="foot-strip">
       <div class="wrap foot-strip-inner">
         <a class="logo foot-logo" href="%s">Flip the Stock</a>
       </div>
     </div>
+    <div class="wrap">
+      <nav class="foot-cols" aria-label="Footer">
+%s
+      </nav>
+    </div>
   </footer>
-  <!-- /chrome:footer -->''' % (cols, r)
+  <!-- /chrome:footer -->''' % (r, cols)
 
 
 def replace(html, pattern, marker, new):

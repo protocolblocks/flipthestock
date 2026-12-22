@@ -102,7 +102,7 @@ class MediaPages(unittest.TestCase):
             self._assert_share_card("video", slug, html)
             self.assertIn('href="../"', html)
             self.assertIn("All videos", html)
-            self.assertIn("community site", html.lower())
+            self.assertNotIn("community site for spx6900", html.lower())  # footer copyright line removed Dec 22, 2026
             self.assertNotIn("fan site", html.lower())
             self.assertNotIn("fan page", html.lower())
             self.assertNotRegex(html, r"@FlipTheStock")
@@ -127,7 +127,7 @@ class MediaPages(unittest.TestCase):
             self._assert_share_card("meme", slug, html)
             self.assertIn("/memes/" + media_pages.meme_key(item), html)
             self.assertIn("All memes", html)
-            self.assertIn("community site", html.lower())
+            self.assertNotIn("community site for spx6900", html.lower())  # footer copyright line removed Dec 22, 2026
             self.assertNotIn("fan site", html.lower())
             self.assertNotRegex(html, r"@FlipTheStock")
             if item.get("credit"):

@@ -2629,6 +2629,30 @@
 
   // Homepage Art gallery (/): every meme and video in one gallery, newest first. Gold-coin memes are
   // left out (site rule). Filtering (All / Memes / Videos) is handled by art.js.
+  // Quiet wall-label date under each Art gallery work (December 22, 2026). Uses the
+  // entry's date, or for older memes the date in the image filename. The earliest
+  // classics have neither, so they show no date.
+  var ART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function artDateLabel(entry, kind) {
+    var iso = String((entry && entry.date) || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) && kind === "meme") {
+      var m = String((entry && entry.src) || "").match(/(?:^|\/)(\d{4}-\d{2}-\d{2})-/);
+      iso = m ? m[1] : "";
+    }
+    var parts = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!parts) return "";
+    var month = ART_MONTHS[Number(parts[2]) - 1];
+    if (!month) return "";
+    return '<time class="art-date" datetime="' + iso + '">' + month + " " + Number(parts[3]) + ", " + parts[1] + "</time>";
+  }
+
+  function artByHtml(kindLabel, credit, dateHtml) {
+    var by = credit || "";
+    if (dateHtml) by += (credit ? '<span class="art-date-sep" aria-hidden="true">\u00b7</span>' : "") + dateHtml;
+    return '<span class="art-by"><span class="ft-tag art-kind">' + kindLabel + '</span>' +
+      (by ? '<span class="arc-meme-by">' + by + '</span>' : '') + '</span>';
+  }
+
   window.renderArt = function (root) {
     if (!root) return;
     var items = [];
@@ -2664,8 +2688,7 @@
           '</a>' +
           '<figcaption class="arc-meme-cap">' +
             '<a class="arc-meme-title" href="' + esc(href) + '">' + esc(meme.caption) + '</a>' +
-            '<span class="art-by"><span class="ft-tag art-kind">Meme</span>' +
-              (credit ? '<span class="arc-meme-by">' + credit + '</span>' : '') + '</span>' +
+            artByHtml("Meme", credit, artDateLabel(meme, "meme")) +
             nominatorHtml(meme) +
           '</figcaption>' +
         '</figure>';
@@ -2682,8 +2705,7 @@
         '</a>' +
         '<figcaption class="arc-meme-cap">' +
           '<a class="arc-meme-title" href="' + esc(vhref) + '">' + esc(video.title) + '</a>' +
-          '<span class="art-by"><span class="ft-tag art-kind">Video</span>' +
-            (vcredit ? '<span class="arc-meme-by">' + vcredit + '</span>' : '') + '</span>' +
+          artByHtml("Video", vcredit, artDateLabel(video, "video")) +
           nominatorHtml(video) +
         '</figcaption>' +
       '</figure>';
