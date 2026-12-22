@@ -25,8 +25,7 @@ RENDERER = Path(__file__).resolve().parent / "bake_render.js"
 
 PAGES = {
     "index.html": ["home-hero", "home-memes", "home-videos", "home-voices"],
-    "memes/index.html": ["stack"],
-    "videos/index.html": ["stack"],
+    "art/index.html": ["art-gallery"],
     "events/index.html": ["stack"],
 }
 
@@ -94,9 +93,6 @@ def bake(check: bool = False) -> list[str]:
     stacks = load_stacks()
     videos = stacks.get("videos") or []
     memes = stacks.get("memes") or []
-    redirects = media_pages.hash_redirects(
-        videos, memes, media_pages.video_slugs(videos), media_pages.meme_slugs(memes)
-    )
     changed = []
     for page, ids in PAGES.items():
         path = ROOT / page
@@ -111,8 +107,6 @@ def bake(check: bool = False) -> list[str]:
             if "<!--" in inner:
                 raise BakeError("%s: rendered #%s contains a comment" % (page, element_id))
             new = bake_block(new, element_id, inner, page)
-        if page in redirects:
-            new = media_pages.inject_hash_redirect(new, redirects[page])
         if new != old:
             changed.append(page)
             if not check:

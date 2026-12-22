@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "voices" / "index.html"
+PAGE = ROOT / "aeons" / "index.html"
 GEN = ROOT / "_tools" / "build_voices.py"
 
 
@@ -32,14 +32,14 @@ class VoicesPaginationMarkupTests(unittest.TestCase):
         # Status line sits below the toolbar and above the list.
         self.assertLess(self.page.index('<div class="voices-bar">'), self.page.index('class="voices-status"'))
         self.assertRegex(self.page, r'<input class="voices-search-input" id="voices-search" type="search"')
-        self.assertIn('<label class="voices-search-label" for="voices-search">Search voices</label>', self.page)
-        self.assertIn('placeholder="Search voices by handle or topic&#8230;"', self.page)
+        self.assertIn('<label class="voices-search-label" for="voices-search">Search Aeons</label>', self.page)
+        self.assertIn('placeholder="Search Aeons by handle or topic&#8230;"', self.page)
         self.assertRegex(self.page, r'<p class="voices-status" role="status" aria-live="polite" hidden>')
         # The search box sits above the directory list.
         self.assertLess(self.page.index('id="voices-search"'), self.page.index('<ol class="voices-list voices-grid">'))
 
     def test_pagination_container_below_list(self):
-        self.assertIn('<nav class="voices-pager" aria-label="Voices pages" hidden></nav>', self.page)
+        self.assertIn('<nav class="voices-pager" aria-label="Aeons pages" hidden></nav>', self.page)
         self.assertLess(self.page.index("</ol>", self.page.index('<ol class="voices-list voices-grid">')),
                         self.page.index('class="voices-pager"'))
 
@@ -54,7 +54,7 @@ class VoicesPaginationMarkupTests(unittest.TestCase):
         linked = set()
         for folder in ("memes", "videos"):
             for path in (ROOT / folder).glob("*/index.html"):
-                linked.update(re.findall(r'href="\.\./\.\./voices/#([a-z0-9_]+)"', path.read_text()))
+                linked.update(re.findall(r'href="\.\./\.\./aeons/#([a-z0-9_]+)"', path.read_text()))
         self.assertTrue(linked)
         self.assertEqual(linked - ids, set())
 

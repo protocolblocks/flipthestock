@@ -94,11 +94,8 @@ const jobs = {
     ["home-videos", "renderHomeVideos", []],
     ["home-voices", "renderHomeVoices", []],
   ],
-  "memes/index.html": [
-    ["stack", "renderMemes", []],
-  ],
-  "videos/index.html": [
-    ["stack", "renderVideos", []],
+  "art/index.html": [
+    ["art-gallery", "renderArt", []],
   ],
   "events/index.html": [
     ["stack", "renderEvents", []],

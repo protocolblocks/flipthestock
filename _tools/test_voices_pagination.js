@@ -45,7 +45,7 @@ const server = http.createServer((req, res) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function runWidth(port, cdpPort, width, label) {
-  const url = "http://127.0.0.1:" + port + "/voices/";
+  const url = "http://127.0.0.1:" + port + "/aeons/";
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "fts-voices-"));
   const chrome = spawn(chromeBin, ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=" + cdpPort,
     "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
@@ -100,7 +100,7 @@ async function runWidth(port, cdpPort, width, label) {
     const mid = (r) => (r.t + r.b) / 2;
     if (width >= 1000) {
       const sameRow = lay.sort.t < lay.input.b && lay.input.t < lay.sort.b && Math.abs(mid(lay.sort) - mid(lay.input)) < 12;
-      check(sameRow, tag + "Sort by and Search voices share one row");
+      check(sameRow, tag + "Sort by and Search Aeons share one row");
       check(lay.input.l > lay.sort.r && lay.label.l > lay.sort.r, tag + "search sits to the right of Sort by");
       check(Math.abs(lay.input.r - lay.wrap.r) < 2, tag + "search input is aligned to the right edge");
     } else {
@@ -110,7 +110,7 @@ async function runWidth(port, cdpPort, width, label) {
     check(lay.status.t >= Math.max(lay.input.b, lay.sort.b) - 1 && lay.status.b <= lay.list.t + 1, tag + "status line sits below the toolbar and above the list");
     if (pages > 1) {
       check(s.pagerShown && /^Previous\(d\) 1\*/.test(s.pagerText) && / Next$/.test(s.pagerText), tag + "page buttons on load: " + s.pagerText);
-      check(s.status === "Showing 1–20 of " + s.total + " voices", tag + "status line: " + s.status);
+      check(s.status === "Showing 1–20 of " + s.total + " Aeons", tag + "status line: " + s.status);
       await ev("[...document.querySelectorAll('.voices-pager button')].find(b => b.getAttribute('data-page') === '2').click()"); await sleep(500);
       s = await state();
       check(s.current === "2" && s.ids.join() === ids.slice(20, 40).join(), tag + "page 2 shows entries 21-40");
@@ -143,7 +143,7 @@ async function runWidth(port, cdpPort, width, label) {
     }
     await type("zzqqxxnotavoice");
     s = await state();
-    check(s.visible === 0 && /^No voices match/.test(s.status) && !s.pagerShown, tag + "no matches: " + s.status);
+    check(s.visible === 0 && /^No Aeons match/.test(s.status) && !s.pagerShown, tag + "no matches: " + s.status);
     await type("");
     s = await state();
     check(s.current === "1" || pages <= 1, tag + "clearing the search returns to page 1");

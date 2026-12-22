@@ -18,11 +18,10 @@ MEME_MARKER = "<!-- generated:meme"
 # file, link prefix, current nav label, newsletter input id, newsletter tag
 PAGES = [
     ("index.html", "", None, "newsletter-email-home", "homepage"),
-    ("memes/index.html", "../", "Memes", "newsletter-email-memes", "memes"),
-    ("videos/index.html", "../", "Videos", "newsletter-email-videos", "videos"),
+    ("art/index.html", "../", "Art", "newsletter-email-art", "art"),
+    ("aeons/index.html", "../", "Aeons", "newsletter-email-aeons", "aeons"),
     ("events/index.html", "../", "Events", "newsletter-email-events", "events"),
-    ("voices/index.html", "../", "Voices", "newsletter-email-voices", "voices"),
-    ("explained/index.html", "../", "Explained", "newsletter-email-explained", "learn"),
+    ("explained/index.html", "../", None, "newsletter-email-explained", "learn"),
     ("contact/index.html", "../", None, "newsletter-email-contact", "contact"),
     ("thanks/index.html", "../", None, None, None),
     ("404.html", "/", None, None, None),
@@ -30,14 +29,13 @@ PAGES = [
 
 NEWSLETTER_ENABLED = False
 
-# Five clean top-level sections for the SPX6900 Art & Culture Archive.
+# Three clean top-level sections for the SPX6900 Art & Culture Archive:
+# Art (all memes and videos), Aeons (the creators), Events. Explained lives in the footer.
 # Clicking FLIP THE STOCK returns to the homepage.
 NAV = [
-    ("Memes", "memes/"),
-    ("Videos", "videos/"),
+    ("Art", "art/"),
+    ("Aeons", "aeons/"),
     ("Events", "events/"),
-    ("Voices", "voices/"),
-    ("Explained", "explained/"),
 ]
 
 
@@ -102,10 +100,9 @@ def footer(p, has_form):
     cols = "\n".join([
         col("Archive", [
             a(r, "Home"),
-            a(p + "memes/", "Memes"),
-            a(p + "videos/", "Videos"),
+            a(p + "art/", "Art"),
+            a(p + "aeons/", "Aeons"),
             a(p + "events/", "Events"),
-            a(p + "voices/", "Voices"),
             a(p + "explained/", "Explained"),
         ]),
         col("Community", [
@@ -203,12 +200,13 @@ def generated_section_pages(folder, marker, current, tag):
 def all_pages():
     return (
         list(PAGES)
-        + generated_section_pages("videos", VIDEO_MARKER, "Videos", "video")
-        + generated_section_pages("memes", MEME_MARKER, "Memes", "meme")
+        + generated_section_pages("videos", VIDEO_MARKER, "Art", "video")
+        + generated_section_pages("memes", MEME_MARKER, "Art", "meme")
     )
 
 
 ASSET_FILES = (
+    "art.js",
     "site.css",
     "library.js",
     "stacks.js",

@@ -511,12 +511,12 @@ NOTE_X_RE = re.compile(r"\bon X as @([A-Za-z0-9_]{1,15})\b")
 
 def voice_link(handle: str) -> str:
     return (
-        '<a class="credit-voice" href="../../voices/#%s">@%s</a>' % (esc(handle.lower()), esc(handle))
+        '<a class="credit-voice" href="../../aeons/#%s">@%s</a>' % (esc(handle.lower()), esc(handle))
     )
 
 
 def credit_with_voice(label: str, href: str) -> str:
-    """Credit link to the post; a trailing "· @handle" links to the creator's /voices/ card."""
+    """Credit link to the post; a trailing "· @handle" links to the creator's /aeons/ card."""
     post = '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
     m = CREDIT_VOICE_RE.match(label or "")
     if not m or not m.group(1).strip() or BANNED_CREDIT_RE.search(label or ""):
@@ -623,6 +623,7 @@ def page_html(
         url = "%s/videos/%s/" % (ORIGIN, slug)
         embed = x_embed_html(item) if x_post(item) else youtube_embed_html(item)
         back = "All videos"
+        back_href = "../../art/#videos"
         og_type = "video.other"
         key_fn = video_key
         input_id = "newsletter-email-video-%s" % slug
@@ -639,6 +640,7 @@ def page_html(
         url = "%s/memes/%s/" % (ORIGIN, slug)
         embed = meme_embed_html(item)
         back = "All memes"
+        back_href = "../../art/#memes"
         og_type = "article"
         key_fn = meme_key
         input_id = "newsletter-email-meme-%s" % slug
@@ -649,7 +651,7 @@ def page_html(
     byline_date = ('<span class="byline-date">%s</span>' % when) if when else ""
     share_x = "https://x.com/intent/post?text=" + q(title) + "&url=" + q(url)
     prefix = "../../"
-    chrome_header = sync_chrome.header(prefix, section, True)
+    chrome_header = sync_chrome.header(prefix, "Art", True)
     chrome_promo = sync_chrome.promo(input_id, promo_tag)
     chrome_footer = sync_chrome.footer(prefix, True)
     credit = credit_html(kind, item)
@@ -701,7 +703,7 @@ def page_html(
     <div class="wrap">
       <div class="article-layout">
         <article class="article media-item">
-          <p class="article-tag"><a class="ft-tag" href="../">%s</a></p>
+          <p class="article-tag"><a class="ft-tag" href="%s">%s</a></p>
           <h1>%s</h1>
 %s          <div class="byline">
             <p><b>Flip the Stock</b>%s</p>
@@ -712,7 +714,7 @@ def page_html(
           </div>
           %s
           %s
-          <p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="../">%s</a></p>
+          <p class="article-foot">Nothing here is an offer or financial advice. <a class="back" href="%s">%s</a></p>
         </article>
         <aside class="rail" id="media-rail" aria-label="More on this site"></aside>
       </div>
@@ -770,6 +772,7 @@ def page_html(
         esc(image_alt),
         json_ld(kind, title, description, url, image_url, item),
         chrome_header,
+        esc(back_href),
         esc(tag),
         esc(title),
         dek_html,
@@ -778,6 +781,7 @@ def page_html(
         esc(url),
         embed,
         credit,
+        esc(back_href),
         back,
         related,
         chrome_promo,

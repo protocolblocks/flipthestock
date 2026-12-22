@@ -43,7 +43,7 @@
   // handle of the reader who nominated a picked meme or video. Renders
   // "Reader’s pick · nominated by @handle". Empty when absent or not a valid handle.
   // A credit like "Post on X · @handle": the post link keeps "Post on X", and the
-  // @handle links to that creator's card on /voices/ (never FlipTheStock).
+  // @handle links to that creator's card on /aeons/ (never FlipTheStock).
   function creditWithVoice(label, href) {
     var text = String(label || "");
     var link = function (inner) {
@@ -53,7 +53,7 @@
     var m = text.match(/^(.*?)\s*\u00b7\s*@([A-Za-z0-9_]{1,15})\s*$/);
     if (!m || !m[1].trim()) return link(esc(text));
     return link(esc(m[1].trim())) + ' <span class="credit-sep">\u00b7</span> ' +
-      '<a class="credit credit-voice" href="../voices/#' + esc(m[2].toLowerCase()) + '">@' + esc(m[2]) + '</a>';
+      '<a class="credit credit-voice" href="../aeons/#' + esc(m[2].toLowerCase()) + '">@' + esc(m[2]) + '</a>';
   }
 
   function nominatorHtml(item) {
@@ -1222,9 +1222,9 @@
 
   function voicesHtml(voices) {
     if (!voices.length) return "";
-    // Each handle links to its entry on /voices/; a small X link beside it opens the profile.
+    // Each handle links to its entry on /aeons/; a small X link beside it opens the profile.
     return '<p class="article-voices">Voices in this story: ' + voices.map(function (h) {
-      return '<a href="../voices/#' + esc(h.toLowerCase()) + '">@' + esc(h) + '</a> ' +
+      return '<a href="../aeons/#' + esc(h.toLowerCase()) + '">@' + esc(h) + '</a> ' +
         '<a class="voice-x" href="https://x.com/' + esc(h) + '" target="_blank" rel="noopener noreferrer" aria-label="@' + esc(h) + ' on X" title="@' + esc(h) + ' on X">X<span aria-hidden="true">&#8599;</span></a>';
     }).join(", ") + '</p>';
   }
@@ -1747,15 +1747,15 @@
       var desc = voiceDescription(v.handle) || "Featured in this week’s SPX6900 edition.";
       var ext = v.link && v.link.external ? ' target="_blank" rel="noopener noreferrer"' : '';
       return '<li class="voices-strip-item">' + voiceAvatarHtml(v.handle, 48, "") +
-        '<div class="voices-strip-text"><p class="voices-strip-handle"><a href="voices/#' + esc(anchor) + '">@' + esc(v.handle) + '</a></p>' +
+        '<div class="voices-strip-text"><p class="voices-strip-handle"><a href="aeons/#' + esc(anchor) + '">@' + esc(v.handle) + '</a></p>' +
         '<p class="voices-strip-desc">' + esc(desc) + '</p>' +
         (v.link ? '<p class="voices-strip-story"><a href="' + esc(v.link.href) + '"' + ext + '>' + esc(v.link.title) + '</a></p>' : '') +
         '</div></li>';
     }).join("");
-    return '<h2 class="ft-slice-head"><a href="voices/">Voices of the Week</a></h2>' +
+    return '<h2 class="ft-slice-head"><a href="aeons/">Voices of the Week</a></h2>' +
       (items ? '<ul class="voices-strip-grid voices-week-grid">' + items + '</ul>'
              : '<p class="weekly-empty-note">No voices were recorded for this week.</p>') +
-      '<p class="ft-all voices-strip-all"><a class="more" href="voices/">All voices</a></p>';
+      '<p class="ft-all voices-strip-all"><a class="more" href="aeons/">All voices</a></p>';
   }
 
   window.renderVoicesOfTheWeek = function (root, explicitWeekId) {
@@ -2145,7 +2145,7 @@
 
 
   // Homepage "Community voices" strip, below Latest. Shows the most recently
-  // quoted voices in the same order as /voices/ (build_voices.collect), preferring
+  // quoted voices in the same order as /aeons/ (build_voices.collect), preferring
   // handles that have a real description in data/voices.json (copied into
   // library.js as STACKS.voiceDescriptions by _tools/build_voices.py).
   var COMMUNITY_VOICES_COUNT = 6;
@@ -2199,18 +2199,18 @@
       root.innerHTML = "";
       return;
     }
-    root.innerHTML = '<h2 class="ft-slice-head"><a href="voices/">Community voices</a></h2>' +
+    root.innerHTML = '<h2 class="ft-slice-head"><a href="aeons/">Community voices</a></h2>' +
       '<ul class="voices-strip-grid">' + picked.map(function (r) {
         var anchor = r.handle.toLowerCase();
         var story = r.stories[0];
         var desc = voiceDescription(r.handle) || COMMUNITY_VOICES_FALLBACK;
         return '<li class="voices-strip-item">' + voiceAvatarHtml(r.handle, 48, "") +
-          '<div class="voices-strip-text"><p class="voices-strip-handle"><a href="voices/#' + esc(anchor) + '">@' + esc(r.handle) + '</a></p>' +
+          '<div class="voices-strip-text"><p class="voices-strip-handle"><a href="aeons/#' + esc(anchor) + '">@' + esc(r.handle) + '</a></p>' +
           '<p class="voices-strip-desc">' + esc(desc) + '</p>' +
           (story ? '<p class="voices-strip-story"><a href="' + esc(pieceHref("articles/", story.slug)) + '">' + esc(story.title) + '</a></p>' : '') +
           '</div></li>';
       }).join("") + '</ul>' +
-      '<p class="ft-all voices-strip-all"><a class="more" href="voices/">All voices</a></p>';
+      '<p class="ft-all voices-strip-all"><a class="more" href="aeons/">All voices</a></p>';
   };
 
   window.renderArchive = function (root, prefix) {
@@ -2372,7 +2372,7 @@
   function creatorCreditHtml(entry, prefix) {
     var handle = mediaCreatorHandle(entry);
     if (!handle) return "";
-    return '<a class="arc-credit" href="' + esc((prefix || "") + "voices/#" + handle.toLowerCase()) + '">@' + esc(handle) + '</a>';
+    return '<a class="arc-credit" href="' + esc((prefix || "") + "aeons/#" + handle.toLowerCase()) + '">@' + esc(handle) + '</a>';
   }
 
   function shortNote(text, maxLen) {
@@ -2510,7 +2510,7 @@
             '<span class="arc-dot" aria-hidden="true"> · </span>' +
             '<strong>' + videos.length + '</strong> videos' +
             '<span class="arc-dot" aria-hidden="true"> · </span>' +
-            '<strong>' + creators.length + '</strong> creators' +
+            '<strong>' + creators.length + '</strong> Aeons' +
           '</p>' +
           '<p class="arc-colophon-link">New to SPX6900? <a class="text-link" href="explained/">Read Explained &rarr;</a></p>' +
         '</div>' +
@@ -2615,7 +2615,7 @@
       if (r.memes) parts.push(r.memes === 1 ? "1 meme" : r.memes + " memes");
       if (r.videos) parts.push(r.videos === 1 ? "1 video" : r.videos + " videos");
       return '<article class="arc-voice">' +
-        '<a class="arc-voice-link" href="voices/#' + esc(anchor) + '">' +
+        '<a class="arc-voice-link" href="aeons/#' + esc(anchor) + '">' +
           voiceAvatarHtml(r.handle, 56, "") +
           '<div class="arc-voice-copy">' +
             '<h3 class="arc-voice-handle">@' + esc(r.handle) + '</h3>' +
@@ -2624,6 +2624,69 @@
           '</div>' +
         '</a>' +
       '</article>';
+    }).join("");
+  };
+
+  // /art/: every meme and video in one gallery, newest first. Gold-coin memes are
+  // left out (site rule). Filtering (All / Memes / Videos) is handled by art.js.
+  window.renderArt = function (root) {
+    if (!root) return;
+    var items = [];
+    validMemes().forEach(function (meme, i) {
+      if (isGoldCoinMeme(meme)) return;
+      var src = safeImage(meme.src);
+      if (!src) return;
+      items.push({ kind: "meme", date: String(meme.date || ""), order: i, meme: meme, src: src });
+    });
+    validVideos().forEach(function (video, i) {
+      var thumb = videoThumbSrc(video, "");
+      if (!thumb) return;
+      items.push({ kind: "video", date: String(video.date || ""), order: i, video: video, src: thumb });
+    });
+    items.sort(function (a, b) {
+      return b.date.localeCompare(a.date) || (a.kind === b.kind ? a.order - b.order : (a.kind === "meme" ? -1 : 1));
+    });
+    if (!items.length) {
+      root.innerHTML = empty("Nothing filed yet.", "Community art will be hung here.");
+      return;
+    }
+    root.innerHTML = items.map(function (it, index) {
+      var eager = index < 6;
+      if (it.kind === "meme") {
+        var meme = it.meme;
+        var href = memeHref(meme, "../memes/");
+        var credit = creatorCreditHtml(meme, "../");
+        var size = entrySize(meme);
+        return '<figure class="arc-meme art-item" data-kind="meme">' +
+          '<a class="arc-meme-frame" href="' + esc(href) + '">' +
+            imgTag({ src: "../memes/" + it.src, alt: meme.alt || meme.caption || "SPX6900 meme",
+              className: "arc-meme-img", width: size.width, height: size.height, eager: eager }) +
+          '</a>' +
+          '<figcaption class="arc-meme-cap">' +
+            '<a class="arc-meme-title" href="' + esc(href) + '">' + esc(meme.caption) + '</a>' +
+            '<span class="art-by"><span class="ft-tag art-kind">Meme</span>' +
+              (credit ? '<span class="arc-meme-by">' + credit + '</span>' : '') + '</span>' +
+            nominatorHtml(meme) +
+          '</figcaption>' +
+        '</figure>';
+      }
+      var video = it.video;
+      var vhref = videoHref(video, "../videos/");
+      var vcredit = creatorCreditHtml(video, "../");
+      var vsize = entrySize(video, 1280, 720);
+      return '<figure class="arc-meme art-item art-item-video" data-kind="video">' +
+        '<a class="arc-meme-frame art-video-frame" href="' + esc(vhref) + '" aria-label="Watch ' + esc(video.title) + '">' +
+          imgTag({ src: it.src, alt: video.title || "SPX6900 video", className: "arc-meme-img",
+            width: vsize.width, height: vsize.height, eager: eager }) +
+          playBadgeSvg() +
+        '</a>' +
+        '<figcaption class="arc-meme-cap">' +
+          '<a class="arc-meme-title" href="' + esc(vhref) + '">' + esc(video.title) + '</a>' +
+          '<span class="art-by"><span class="ft-tag art-kind">Video</span>' +
+            (vcredit ? '<span class="arc-meme-by">' + vcredit + '</span>' : '') + '</span>' +
+          nominatorHtml(video) +
+        '</figcaption>' +
+      '</figure>';
     }).join("");
   };
 

@@ -32,19 +32,17 @@ def nominator_span(handle: str) -> str:
 
 
 class NominationLines(unittest.TestCase):
-    def test_listing_pages_invite_nominations(self):
-        for page, word in (("memes/index.html", "print"), ("videos/index.html", "clip")):
-            html = (ROOT / page).read_text()
-            dek = html.index('<p class="dek">')
-            line = re.search(r'<p class="nominate">(.*?)</p>', html, re.S)
-            self.assertIsNotNone(line, page + ": nomination line present")
-            self.assertGreater(line.start(), dek, page + ": nomination line follows the intro")
-            self.assertLess(line.start(), html.index("</header>", dek), page + ": nomination line sits in the page header")
-            body = line.group(1)
-            self.assertIn("Seen a %s worth filing?" % word, body, page)
-            self.assertIn('<a class="text-link" href="/contact/">Nominate it</a>', body, page + ": links to Contact")
-            self.assertRegex(body, r'href="https://x\.com/BankerHQ"[^>]*>@BankerHQ</a>', page + ": links @BankerHQ")
-            self.assertIn("Picks are credited to the creator.", body, page)
+    def test_art_page_invites_nominations(self):
+        page = "art/index.html"
+        html = (ROOT / page).read_text()
+        line = re.search(r'<p class="nominate[^"]*">(.*?)</p>', html, re.S)
+        self.assertIsNotNone(line, page + ": nomination line present")
+        self.assertGreater(line.start(), html.index("<!-- /baked:art-gallery -->"), page + ": nomination line follows the gallery")
+        body = line.group(1)
+        self.assertIn("Seen a meme or video worth filing?", body, page)
+        self.assertIn('<a class="text-link" href="/contact/">Nominate it</a>', body, page + ": links to Contact")
+        self.assertRegex(body, r'href="https://x\.com/BankerHQ"[^>]*>@BankerHQ</a>', page + ": links @BankerHQ")
+        self.assertIn("Picks are credited to the creator.", body, page)
 
     def test_contact_mentions_memes_and_videos(self):
         html = (ROOT / "contact/index.html").read_text().lower()
@@ -81,7 +79,7 @@ class NominatorField(unittest.TestCase):
         for folder in ("memes", "videos"):
             for page in (ROOT / folder).glob("*/index.html"):
                 self.assertNotIn('class="nominator"', page.read_text(), str(page))
-        for page in ("memes/index.html", "videos/index.html", "index.html"):
+        for page in ("art/index.html", "index.html"):
             self.assertNotIn('class="nominator"', (ROOT / page).read_text(), page)
 
     def _detail(self, kind, item, slug, items, slugs):

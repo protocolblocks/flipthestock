@@ -24,7 +24,7 @@ class ArtCultureArchiveTests(unittest.TestCase):
     def test_voices_page_is_current(self):
         self.assertFalse(
             build_voices.build(check=True),
-            "run python3 _tools/build_site.py to refresh voices/index.html",
+            "run python3 _tools/build_site.py to refresh aeons/index.html",
         )
 
     def test_sitemap_is_current(self):
@@ -45,20 +45,20 @@ class ArtCultureArchiveTests(unittest.TestCase):
                 self.assertIsNotNone(m, "%s missing baked markers for #%s" % (page, eid))
                 self.assertTrue(m.group(1).strip(), "%s has empty baked block #%s" % (page, eid))
 
-    def test_masthead_tagline_and_five_link_nav(self):
-        for page in ("index.html", "memes/index.html", "videos/index.html", "events/index.html", "voices/index.html", "explained/index.html"):
+    def test_masthead_tagline_and_three_link_nav(self):
+        for page in ("index.html", "art/index.html", "aeons/index.html", "events/index.html", "explained/index.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
             self.assertIn("The art &amp; culture archive of the SPX6900 community", html, page)
             nav_m = re.search(r'<nav class="nav-links"[^>]*>(.*?)</nav>', html, re.S)
             self.assertIsNotNone(nav_m, page)
             labels = re.findall(r">([^<]+)</a>", nav_m.group(1))
-            self.assertEqual(labels, ["Memes", "Videos", "Events", "Voices", "Explained"], page)
+            self.assertEqual(labels, ["Art", "Aeons", "Events"], page)
 
     def test_removed_sections_are_gone_and_unlinked(self):
         for removed in ("articles", "archive", "market-data", "diamond-hands", "sources", "edition.js", "feed.xml"):
             self.assertFalse((ROOT / removed).exists(), "%s should be removed" % removed)
         bad_re = re.compile(r'href="(?:/|\.\./)*(?:articles|archive|market-data|diamond-hands|sources)(?:/|")')
-        for page in ("index.html", "memes/index.html", "videos/index.html", "events/index.html", "voices/index.html", "explained/index.html", "contact/index.html", "404.html"):
+        for page in ("index.html", "art/index.html", "aeons/index.html", "events/index.html", "explained/index.html", "contact/index.html", "404.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
             self.assertIsNone(bad_re.search(html), "dead link found in %s" % page)
 
@@ -81,7 +81,7 @@ class ArtCultureArchiveTests(unittest.TestCase):
         self.assertNotIn("2026-12-03-believers-on-the-map.jpg", block)
 
     def test_no_google_fonts_or_forbidden_terms(self):
-        for page in ("index.html", "memes/index.html", "videos/index.html", "events/index.html", "voices/index.html", "explained/index.html"):
+        for page in ("index.html", "art/index.html", "aeons/index.html", "events/index.html", "explained/index.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
             self.assertNotIn("fonts.googleapis.com", html, page)
             self.assertNotIn("fonts.gstatic.com", html, page)

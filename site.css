@@ -4141,3 +4141,61 @@ body.home .week-brief + .ft-hero { margin-top: 24px; }
     height: 50px;
   }
 }
+
+/* --- Art archive (/art/): memes and videos in one gallery, with a quiet filter --- */
+.art-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 32px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: 28px;
+}
+.art-head h1 { margin: 0; }
+.art-filters {
+  display: flex;
+  gap: 22px;
+  font-family: var(--sans, inherit);
+}
+.art-filters a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  padding: 2px 0 4px;
+  border-bottom: 2px solid transparent;
+}
+.art-filters a:hover { color: var(--ink); }
+.art-filters a[aria-current="true"] {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+.art-gallery .art-item[hidden] { display: none; }
+.art-by {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.art-kind {
+  color: var(--claret);
+  font-size: 0.7rem;
+}
+.art-video-frame { position: relative; }
+.art-video-frame .arc-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (max-width: 600px) {
+  .art-head { margin-bottom: 20px; }
+  .art-filters { gap: 18px; }
+}
+.art-page .art-nominate {
+  margin: 28px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}

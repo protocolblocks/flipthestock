@@ -137,7 +137,7 @@ class MediaPages(unittest.TestCase):
                     # "Post on X" links to the post; "@handle" links to the creator's Voices card.
                     self.assertIn(">%s</a>" % _html.escape(m.group(1).strip()), html)
                     self.assertIn(
-                        '<a class="credit-voice" href="../../voices/#%s">@%s</a>' % (m.group(2).lower(), m.group(2)),
+                        '<a class="credit-voice" href="../../aeons/#%s">@%s</a>' % (m.group(2).lower(), m.group(2)),
                         html,
                     )
                 else:

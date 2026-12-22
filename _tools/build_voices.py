@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build /voices/: the SPX6900 creators featured in Flip the Stock's Art & Culture Archive.
+"""Build /aeons/ (formerly /voices/): the SPX6900 creators featured in Flip the Stock's Art & Culture Archive.
 
 Run from the repo root:
-    python3 _tools/build_voices.py          # rewrite voices/index.html
+    python3 _tools/build_voices.py          # rewrite aeons/index.html
     python3 _tools/build_voices.py --check  # exit 1 if the page is out of date
 
 Built purely from STACKS.memes, STACKS.videos, STACKS.events (hosts with X
@@ -22,7 +22,7 @@ import media_pages
 import sync_chrome
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "voices" / "index.html"
+PAGE = ROOT / "aeons" / "index.html"
 LIBRARY = ROOT / "library.js"
 DESCRIPTIONS = ROOT / "data" / "voices.json"
 HEADSHOTS = ROOT / "assets" / "voices"
@@ -37,14 +37,16 @@ NOTE_X_RE = re.compile(r"\bon X as @([A-Za-z0-9_]{1,15})\b")
 CREDIT_HANDLE_RE = re.compile(r"@([A-Za-z0-9_]{1,15})\b")
 HANDLE_RE = re.compile(r"^[A-Za-z0-9_]{1,15}$")
 
-TITLE = "Voices — Flip the Stock"
+TITLE = "Aeons — Flip the Stock"
 DESCRIPTION = (
-    "The SPX6900 community creators behind the featured memes, artwork, videos, "
-    "and gatherings in the Flip the Stock archive. A community site. Not financial advice."
+    "Aeons are the artists, builders, and believers shaping SPX6900's culture. "
+    "Meet the people behind the memes, videos, and gatherings in the Flip the Stock archive. "
+    "A community site. Not financial advice."
 )
 DEK = (
-    "The creators, artists, video editors, and hosts behind the memes, videos, and gatherings "
-    "in this archive. Each card links to their featured works, newest first."
+    "Aeons are the artists, builders, and believers shaping SPX6900’s culture: the meme makers, "
+    "video editors, hosts, and organizers behind the work in this archive. "
+    "Each card links to their featured works, newest first."
 )
 
 MONTHS_LONG = [
@@ -323,7 +325,7 @@ def entries_html(records: list[dict], descriptions: dict[str, str], shots: set) 
 
 
 SORT_HTML = (
-    '      <div class="voices-sort" role="group" aria-label="Sort voices" hidden>\n'
+    '      <div class="voices-sort" role="group" aria-label="Sort Aeons" hidden>\n'
     '        <span class="voices-sort-label">Sort by</span>\n'
     '        <button type="button" data-sort="newest" aria-pressed="true">Newest</button>\n'
     '        <button type="button" data-sort="most" aria-pressed="false">Most featured</button>\n'
@@ -333,14 +335,14 @@ SORT_HTML = (
 
 TOOLS_HTML = (
     '      <div class="voices-search" role="search" hidden>\n'
-    '        <label class="voices-search-label" for="voices-search">Search voices</label>\n'
+    '        <label class="voices-search-label" for="voices-search">Search Aeons</label>\n'
     '        <input class="voices-search-input" id="voices-search" type="search" '
-    'placeholder="Search voices by handle or topic&#8230;" autocomplete="off" spellcheck="false">\n'
+    'placeholder="Search Aeons by handle or topic&#8230;" autocomplete="off" spellcheck="false">\n'
     '      </div>\n'
 )
 
 STATUS_HTML = '      <p class="voices-status" role="status" aria-live="polite" hidden></p>\n'
-PAGER_HTML = '      <nav class="voices-pager" aria-label="Voices pages" hidden></nav>\n'
+PAGER_HTML = '      <nav class="voices-pager" aria-label="Aeons pages" hidden></nav>\n'
 
 SORT_SCRIPT = r"""  <script>
   (function () {
@@ -376,7 +378,7 @@ SORT_SCRIPT = r"""  <script>
       }
       return true;
     }
-    function plural(n) { return n === 1 ? " voice" : " voices"; }
+    function plural(n) { return n === 1 ? " Aeon" : " Aeons"; }
 
     function renderPager(pages) {
       pager.innerHTML = "";
@@ -413,7 +415,7 @@ SORT_SCRIPT = r"""  <script>
       all.forEach(function (el) { el.hidden = true; });
       shown.slice(start, end).forEach(function (el) { el.hidden = false; });
       if (!shown.length) {
-        status.textContent = "No voices match \u201c" + input.value.trim() + "\u201d";
+        status.textContent = "No Aeons match \u201c" + input.value.trim() + "\u201d";
       } else if (query && shown.length <= PAGE_SIZE) {
         status.textContent = "Showing " + shown.length + " of " + total + plural(total);
       } else {
@@ -534,20 +536,20 @@ def page_html(stacks: dict | None = None) -> str:
     descriptions = load_descriptions()
     shots = set(headshot_handles())
     records = collect(stacks)
-    url = ORIGIN + "/voices/"
+    url = ORIGIN + "/aeons/"
     ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        "name": "Voices",
+        "name": "Aeons",
         "url": url,
         "description": DESCRIPTION,
         "isPartOf": {"@type": "WebSite", "name": "Flip the Stock", "url": ORIGIN + "/"},
         "inLanguage": "en",
     }
-    header = sync_chrome.header("../", "Voices", True)
+    header = sync_chrome.header("../", "Aeons", True)
     footer = sync_chrome.footer("../", True)
     total = len(records)
-    total_line = '<p class="voices-total">%d %s</p>' % (total, "voice" if total == 1 else "voices")
+    total_line = '<p class="voices-total">%d %s</p>' % (total, "Aeon" if total == 1 else "Aeons")
     html = (
         '<!DOCTYPE html>\n'
         '<html lang="en">\n'
@@ -578,7 +580,7 @@ def page_html(stacks: dict | None = None) -> str:
         '    <div class="wrap">\n'
         '      <header class="sec-head">\n'
         '        <p class="ft-tag">Community</p>\n'
-        '        <h1>Voices</h1>\n'
+        '        <h1>Aeons</h1>\n'
         '        <p class="dek">%s</p>\n'
         '      </header>\n'
         '      <div class="voices-bar">\n'
@@ -625,11 +627,11 @@ def main(argv: list[str]) -> int:
     changed = build(check=check)
     if check:
         if changed:
-            print("voices/index.html is out of date")
+            print("aeons/index.html is out of date")
             return 1
-        print("voices/index.html is current")
+        print("aeons/index.html is current")
         return 0
-    print("updated voices/index.html" if changed else "voices/index.html unchanged")
+    print("updated aeons/index.html" if changed else "aeons/index.html unchanged")
     return 0
 
 

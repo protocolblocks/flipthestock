@@ -15,6 +15,7 @@ from pathlib import Path
 import bake_pages
 import build_voices
 import media_pages
+import redirect_pages
 import sync_chrome
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,10 +36,9 @@ def build_sitemap(stacks: dict, check: bool = False) -> bool:
 
     urls: list[tuple[str, str]] = [
         ("/", newest_any),
-        ("/memes/", newest_meme),
-        ("/videos/", newest_video),
+        ("/art/", newest_any),
+        ("/aeons/", newest_any),
         ("/events/", today),
-        ("/voices/", newest_any),
         ("/explained/", today),
         ("/contact/", today),
     ]
@@ -79,7 +79,9 @@ def main(argv: list[str]) -> int:
     if check:
         stale = []
         if build_voices.build(check=True):
-            stale.append("voices/index.html")
+            stale.append("aeons/index.html")
+        if redirect_pages.publish(build_voices.load_stacks(), check=True):
+            stale.append("redirect pages")
         if bake_pages.bake(check=True):
             stale.append("baked pages")
         if build_sitemap(build_voices.load_stacks(), check=True):
@@ -93,6 +95,8 @@ def main(argv: list[str]) -> int:
     sync_chrome.sync()
     build_voices.build(check=False)
     bake_pages.bake(check=False)
+    for rel in redirect_pages.publish(build_voices.load_stacks(), check=False):
+        print("updated", rel)
     if build_sitemap(build_voices.load_stacks(), check=False):
         print("updated sitemap.xml")
     else:
