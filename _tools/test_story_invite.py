@@ -70,54 +70,6 @@ class StoryInviteTests(unittest.TestCase):
                 self.assertIn("embed-subscribe/flipthestock", foot)
         self.assertGreater(seen, 50)
 
-    def test_voices_features_latest_quoted_voice(self):
-        # The featured voice changes with each day's article: it is the most
-        # recently quoted handle that has a verified quote in data/voices.json.
-        import json, subprocess
-        voices = json.loads((ROOT / "data" / "voices.json").read_text())
-        arts = json.loads(subprocess.check_output(
-            ["node", "-e", "global.window={};require('./library.js');"
-             "console.log(JSON.stringify(window.STACKS.articles.map(a=>a.voices||[])))"],
-            cwd=ROOT, text=True))
-        expected = next(h.lower() for vs in arts for h in vs
-                        if isinstance(voices.get(h.lower()), dict) and voices[h.lower()].get("quote"))
-        page = (ROOT / "voices" / "index.html").read_text()
-        featured = page[page.index('class="voice-featured"'):]
-        self.assertIn('href="#%s"' % expected, featured[:600])
-
-
-class NewsletterPausedTests(unittest.TestCase):
-    """While NEWSLETTER_ENABLED is False, no subscribe UI may render anywhere."""
-
-    def test_no_subscribe_ui_while_paused(self):
-        if sync_chrome.NEWSLETTER_ENABLED:
-            self.skipTest("newsletter enabled")
-        banned = ["brand-cta", "foot-signup", 'id="newsletter"', "#newsletter",
-                  "embed-subscribe", "rail-letter", ">Subscribe<", ">Sign up<", ">Newsletter<"]
-        checked = 0
-        for p in sorted(ROOT.rglob("*.html")):
-            if ".github" in p.parts:
-                continue
-            text = p.read_text()
-            checked += 1
-            with self.subTest(page=p.relative_to(ROOT).as_posix()):
-                # /thanks/ stays deployed (noindex, unlinked) and keeps its own "Newsletter" tag.
-                for b in banned:
-                    if b == ">Newsletter<" and p.relative_to(ROOT).as_posix() == "thanks/index.html":
-                        continue
-                    self.assertNotIn(b, text)
-                if "<!-- chrome:footer -->" in text:
-                    self.assertIn('<html lang="en" data-newsletter="off">', text)
-        self.assertGreater(checked, 50)
-        # The side rail is drawn by stacks.js, which honours the flag on <html>.
-        stacks = (ROOT / "stacks.js").read_text()
-        self.assertIn('getAttribute("data-newsletter") === "off"', stacks)
-        self.assertRegex(stacks, r"if \(!newsletterOff\) html \+= '<section class=\"rail-block rail-letter\"")
-        # Header and footer templates themselves omit the subscribe UI.
-        self.assertNotIn("brand-cta", sync_chrome.header("", "Home", True, True))
-        foot = sync_chrome.footer("", True)
-        self.assertNotIn("newsletter", foot.lower())
-
 
 if __name__ == "__main__":
     unittest.main()

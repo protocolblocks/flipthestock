@@ -224,9 +224,6 @@
     if (source && source !== url) {
       parts.push('<a class="text-link" href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Source</a>');
     }
-    if (articleSlug) {
-      parts.push('<a class="text-link" href="/articles/' + esc(articleSlug) + '/">Read the story</a>');
-    }
     return parts.join('<span class="event-sep"> · </span>');
   }
 
@@ -2313,4 +2310,321 @@
       '</section>';
     }).join("");
   };
+
+  // =========================================================================
+  // SPX6900 Art & Culture Archive — Homepage Renderers
+  // =========================================================================
+
+  function isGoldCoinMeme(meme) {
+    var hay = String((meme && meme.alt) || "") + " " + String((meme && meme.caption) || "");
+    return /gold.*coin|coin.*gold|gold spx|golden coin/i.test(hay);
+  }
+
+  function mediaCreatorHandle(entry) {
+    var credit = String((entry && entry.credit) || "");
+    var m = credit.match(/@([A-Za-z0-9_]{1,15})\b/);
+    if (m && m[1].toLowerCase() !== "flipthestock") return m[1];
+    var note = String((entry && entry.note) || "");
+    var nm = note.match(/\bon X as @([A-Za-z0-9_]{1,15})\b/);
+    if (nm && nm[1].toLowerCase() !== "flipthestock") return nm[1];
+    return "";
+  }
+
+  function videoThumbSrc(video, prefix) {
+    prefix = prefix || "";
+    var x = xPost(video);
+    if (x) {
+      var p = posterSrc(video.poster);
+      return p ? prefix + p : "";
+    }
+    var id = youtubeId(video);
+    return id ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : "";
+  }
+
+  function isLandscapeVideo(video) {
+    if (!video) return false;
+    var w = Number(video.width) || 0;
+    var h = Number(video.height) || 0;
+    if (!w || !h) return !!youtubeId(video);
+    return w >= h;
+  }
+
+  function pickHeroVideo(videos) {
+    for (var i = 0; i < videos.length; i++) {
+      var v = videos[i];
+      var w = Number(v.width) || 0;
+      var h = Number(v.height) || 0;
+      if (w && h && (w / h) >= 1.5 && videoThumbSrc(v, "")) return v;
+    }
+    for (var j = 0; j < videos.length; j++) {
+      if (isLandscapeVideo(videos[j]) && videoThumbSrc(videos[j], "")) return videos[j];
+    }
+    return videos[0] || null;
+  }
+
+  function playBadgeSvg() {
+    return '<span class="arc-play" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" focusable="false">' +
+      '<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.25-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14z"/>' +
+      '</svg></span>';
+  }
+
+  function creatorCreditHtml(entry, prefix) {
+    var handle = mediaCreatorHandle(entry);
+    if (!handle) return "";
+    return '<a class="arc-credit" href="' + esc((prefix || "") + "voices/#" + handle.toLowerCase()) + '">@' + esc(handle) + '</a>';
+  }
+
+  function shortNote(text, maxLen) {
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    // Strip leading "CreatorName, 15 December 2026. About thirty seconds. " boilerplate if present
+    s = s.replace(/^[A-Za-z0-9_\s]+,\s+\d{1,2}\s+[A-Z][a-z]+\s+\d{4}\.\s*(?:About\s+[^.]+\.\s*)?/, "");
+    if (s.length <= maxLen) return s;
+    var cut = s.slice(0, maxLen).replace(/\s+\S*$/, "");
+    return cut.replace(/[,;:\s]+$/, "") + "\u2026";
+  }
+
+  function nextGatheringsListHtml() {
+    var now = Date.now();
+    var upcoming = upcomingEvents(now);
+    var standing = standingEvents();
+    var items = [];
+    upcoming.slice(0, 2).forEach(function (ev) { items.push({ kind: "upcoming", ev: ev }); });
+    if (items.length < 3) {
+      standing.slice(0, 3 - items.length).forEach(function (ev) { items.push({ kind: "standing", ev: ev }); });
+    }
+    if (!items.length) {
+      return '<p class="arc-ev-empty">Upcoming Spaces and meetups will be posted here.</p>';
+    }
+    return '<ul class="arc-ev-list">' + items.map(function (row) {
+      var ev = row.ev;
+      var url = safeHttpUrl(ev.url);
+      var when = "";
+      if (row.kind === "standing") {
+        when = ev.schedule || "";
+      } else if (ev.when_label) {
+        when = ev.when_label;
+      } else {
+        var start = parseStamp(ev.start);
+        if (!isNaN(start)) {
+          var d = new Date(start);
+          when = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Edmonton" });
+          if (!ev.inferred) {
+            var t = clockInZone(d, "America/Edmonton");
+            if (t) when += " \u00b7 " + t + " MT";
+          }
+        }
+      }
+      var tag = ev.type === "in-person" ? "In person" : (row.kind === "standing" ? "Weekly Space" : "X Space");
+      var titleHtml = url
+        ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(ev.title) + '</a>'
+        : '<a href="events/">' + esc(ev.title) + '</a>';
+      return '<li class="arc-ev-item">' +
+        '<span class="arc-ev-meta"><span class="ft-tag">' + esc(tag) + '</span>' +
+        (when ? '<span class="arc-ev-when">' + esc(when) + '</span>' : '') + '</span>' +
+        '<h3 class="arc-ev-title">' + titleHtml + '</h3>' +
+        (ev.location ? '<p class="arc-ev-loc">' + esc(ev.location) + '</p>' : '') +
+        '</li>';
+    }).join("") + '</ul>';
+  }
+
+  function creatorRecordsFromMedia() {
+    var records = [], byKey = {};
+    function add(entry, kind, date) {
+      var handle = mediaCreatorHandle(entry);
+      if (!handle) return;
+      var key = handle.toLowerCase();
+      if (!byKey[key]) {
+        byKey[key] = { handle: handle, memes: 0, videos: 0, newest: date || "" };
+        records.push(byKey[key]);
+      }
+      if (kind === "meme") byKey[key].memes++;
+      else byKey[key].videos++;
+      if (date && date > byKey[key].newest) byKey[key].newest = date;
+    }
+    validMemes().forEach(function (m) { add(m, "meme", String(m.date || "")); });
+    validVideos().forEach(function (v) { add(v, "video", String(v.date || "")); });
+    var shots = Array.isArray(data().voiceHeadshots) ? data().voiceHeadshots : [];
+    records.sort(function (a, b) {
+      var aHas = shots.indexOf(a.handle.toLowerCase()) !== -1 ? 1 : 0;
+      var bHas = shots.indexOf(b.handle.toLowerCase()) !== -1 ? 1 : 0;
+      if (bHas !== aHas) return bHas - aHas;
+      if (b.newest !== a.newest) return b.newest > a.newest ? 1 : -1;
+      return (b.memes + b.videos) - (a.memes + a.videos);
+    });
+    return records;
+  }
+
+  window.renderHomeHero = function (root) {
+    if (!root) return;
+    var videos = validVideos();
+    var memes = validMemes();
+    var hero = pickHeroVideo(videos);
+    var creators = creatorRecordsFromMedia();
+
+    var leftHtml = "";
+    if (hero) {
+      var thumb = videoThumbSrc(hero, "");
+      var href = videoHref(hero, "videos/");
+      var when = postedDate(hero);
+      var credit = creatorCreditHtml(hero, "");
+      var note = shortNote(hero.note, 175);
+      leftHtml =
+        '<article class="arc-spotlight">' +
+          '<a class="arc-spotlight-media" href="' + esc(href) + '" aria-label="Watch ' + esc(hero.title) + '">' +
+            imgTag({
+              src: thumb,
+              alt: hero.title || "Featured SPX6900 video",
+              className: "arc-spotlight-img",
+              width: entrySize(hero, 1200, 675).width,
+              height: entrySize(hero, 1200, 675).height,
+              eager: true
+            }) +
+            playBadgeSvg() +
+          '</a>' +
+          '<div class="arc-spotlight-copy">' +
+            '<p class="ft-tag">Featured Film</p>' +
+            '<h2 class="arc-spotlight-title"><a href="' + esc(href) + '">' + esc(hero.title) + '</a></h2>' +
+            (note ? '<p class="arc-spotlight-note">' + esc(note) + '</p>' : '') +
+            '<p class="arc-meta">' +
+              (credit ? credit : '') +
+              (credit && when ? '<span class="arc-dot" aria-hidden="true"> · </span>' : '') +
+              (when ? '<span class="ft-stamp">' + esc(when) + '</span>' : '') +
+            '</p>' +
+          '</div>' +
+        '</article>';
+    }
+
+    var rightHtml =
+      '<aside class="arc-hero-rail" aria-label="Next gathering">' +
+        '<div class="arc-rail-head">' +
+          '<h2 class="arc-rail-title"><a href="events/">Next Gathering</a></h2>' +
+          '<a class="arc-more-link" href="events/">All events &rarr;</a>' +
+        '</div>' +
+        nextGatheringsListHtml() +
+        '<div class="arc-colophon">' +
+          '<p class="ft-tag">The Collection</p>' +
+          '<p class="arc-colophon-stats">' +
+            '<strong>' + memes.length + '</strong> memes' +
+            '<span class="arc-dot" aria-hidden="true"> · </span>' +
+            '<strong>' + videos.length + '</strong> videos' +
+            '<span class="arc-dot" aria-hidden="true"> · </span>' +
+            '<strong>' + creators.length + '</strong> creators' +
+          '</p>' +
+          '<p class="arc-colophon-link">New to SPX6900? <a class="text-link" href="explained/">Read Explained &rarr;</a></p>' +
+        '</div>' +
+      '</aside>';
+
+    root.innerHTML = '<div class="arc-hero-grid">' + leftHtml + rightHtml + '</div>';
+  };
+
+  window.renderHomeMemes = function (root) {
+    if (!root) return;
+    var memes = validMemes().filter(function (m) { return !isGoldCoinMeme(m); }).slice(0, 9);
+    if (!memes.length) {
+      root.innerHTML = empty("Nothing on the wall.", "Community memes will be curated here.");
+      return;
+    }
+    root.innerHTML = memes.map(function (meme, index) {
+      var src = safeImage(meme.src);
+      if (!src) return "";
+      var href = memeHref(meme, "memes/");
+      var credit = creatorCreditHtml(meme, "");
+      var size = entrySize(meme);
+      return '<figure class="arc-meme">' +
+        '<a class="arc-meme-frame" href="' + esc(href) + '">' +
+          imgTag({
+            src: "memes/" + src,
+            alt: meme.alt || meme.caption || ("SPX6900 meme " + (index + 1)),
+            className: "arc-meme-img",
+            width: size.width,
+            height: size.height,
+            eager: index < 3
+          }) +
+        '</a>' +
+        '<figcaption class="arc-meme-cap">' +
+          '<a class="arc-meme-title" href="' + esc(href) + '">' + esc(meme.caption) + '</a>' +
+          (credit ? '<span class="arc-meme-by">' + credit + '</span>' : '') +
+          nominatorHtml(meme) +
+        '</figcaption>' +
+      '</figure>';
+    }).join("");
+  };
+
+  window.renderHomeVideos = function (root) {
+    if (!root) return;
+    var all = validVideos();
+    var hero = pickHeroVideo(all);
+    var heroKey = hero ? videoKey(hero) : "";
+    var picks = all.filter(function (v) {
+      return videoKey(v) !== heroKey && isLandscapeVideo(v) && !!videoThumbSrc(v, "");
+    }).slice(0, 6);
+    if (!picks.length) {
+      root.innerHTML = empty("No films filed.", "Standout community videos will appear here.");
+      return;
+    }
+    root.innerHTML = picks.map(function (video) {
+      var thumb = videoThumbSrc(video, "");
+      var href = videoHref(video, "videos/");
+      var credit = creatorCreditHtml(video, "");
+      var when = postedDate(video);
+      var size = entrySize(video, 1200, 675);
+      return '<article class="arc-video">' +
+        '<a class="arc-video-frame" href="' + esc(href) + '" aria-label="Watch ' + esc(video.title) + '">' +
+          imgTag({
+            src: thumb,
+            alt: video.title || "",
+            className: "arc-video-img",
+            width: size.width,
+            height: size.height
+          }) +
+          playBadgeSvg() +
+        '</a>' +
+        '<div class="arc-video-body">' +
+          '<h3 class="arc-video-title"><a href="' + esc(href) + '">' + esc(video.title) + '</a></h3>' +
+          '<p class="arc-meta">' +
+            (credit ? credit : '') +
+            (credit && when ? '<span class="arc-dot" aria-hidden="true"> · </span>' : '') +
+            (when ? '<span class="ft-stamp">' + esc(when) + '</span>' : '') +
+          '</p>' +
+          nominatorHtml(video) +
+        nominatorHtml(video) +
+        '</div>' +
+      '</article>';
+    }).join("");
+  };
+
+  window.renderHomeVoices = function (root) {
+    if (!root) return;
+    var records = creatorRecordsFromMedia();
+    var described = records.filter(function (r) { return !!voiceDescription(r.handle); });
+    var picks = (described.length >= 8 ? described : records).slice(0, 8);
+    if (!picks.length) {
+      root.innerHTML = "";
+      return;
+    }
+    root.innerHTML = picks.map(function (r) {
+      var anchor = r.handle.toLowerCase();
+      var desc = voiceDescription(r.handle) || (
+        r.memes && r.videos ? "Featured SPX6900 meme and video creator."
+          : r.videos ? "Featured SPX6900 video creator."
+          : "Featured SPX6900 meme creator."
+      );
+      var parts = [];
+      if (r.memes) parts.push(r.memes === 1 ? "1 meme" : r.memes + " memes");
+      if (r.videos) parts.push(r.videos === 1 ? "1 video" : r.videos + " videos");
+      return '<article class="arc-voice">' +
+        '<a class="arc-voice-link" href="voices/#' + esc(anchor) + '">' +
+          voiceAvatarHtml(r.handle, 56, "") +
+          '<div class="arc-voice-copy">' +
+            '<h3 class="arc-voice-handle">@' + esc(r.handle) + '</h3>' +
+            '<p class="arc-voice-desc">' + esc(desc) + '</p>' +
+            (parts.length ? '<p class="arc-voice-count">' + esc(parts.join(" · ")) + '</p>' : '') +
+          '</div>' +
+        '</a>' +
+      '</article>';
+    }).join("");
+  };
+
 })();

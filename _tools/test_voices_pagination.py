@@ -52,8 +52,9 @@ class VoicesPaginationMarkupTests(unittest.TestCase):
         # Every article link to /voices/#handle lands on an entry that is in the page.
         ids = {a for a, _ in entries}
         linked = set()
-        for path in (ROOT / "articles").glob("*/index.html"):
-            linked.update(re.findall(r'href="\.\./\.\./voices/#([a-z0-9_]+)"', path.read_text()))
+        for folder in ("memes", "videos"):
+            for path in (ROOT / folder).glob("*/index.html"):
+                linked.update(re.findall(r'href="\.\./\.\./voices/#([a-z0-9_]+)"', path.read_text()))
         self.assertTrue(linked)
         self.assertEqual(linked - ids, set())
 
@@ -62,7 +63,7 @@ class VoicesPaginationMarkupTests(unittest.TestCase):
         self.assertIsNotNone(m)
         self.assertIn(m.group(1), m.group(2))
         block = re.search(r'<li class="voice-entry" id="%s".*?</li>' % re.escape(m.group(1)), self.page, re.S).group(0)
-        for title in re.findall(r'<li><a href="\.\./articles/[^"]+/">([^<]+)</a>', block):
+        for title in re.findall(r'<li><a href="\.\./(?:memes|videos)/[^"]+/">([^<]+)</a>', block):
             import html
             self.assertIn(html.unescape(title).lower(), html.unescape(m.group(2)))
 

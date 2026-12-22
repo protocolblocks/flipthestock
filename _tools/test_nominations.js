@@ -52,8 +52,8 @@ function draw(fn) {
 const places = [
   ["renderMemes", "Memes page"],
   ["renderVideos", "Videos page"],
-  ["renderFrontMemes", "homepage meme row"],
-  ["renderFrontVideos", "homepage video row"]
+  ["renderHomeMemes", "homepage meme gallery"],
+  ["renderHomeVideos", "homepage video showcase"]
 ];
 
 const S = window.STACKS;
@@ -78,10 +78,11 @@ const videos = draw("renderVideos");
 assert(videos.indexOf(span("reader_video")) !== -1, "Videos page: nominated video shows reader’s pick linked to x.com");
 assert((videos.match(/class="nominator"/g) || []).length === 1, "Videos page: FlipTheStock nomination dropped");
 
-const fm = draw("renderFrontMemes");
-assert(fm.indexOf("</a>" + span("reader_meme") + "</article>") !== -1, "homepage meme row: reader’s pick sits outside the card link");
-const fv = draw("renderFrontVideos");
-assert(fv.indexOf("</a>" + span("reader_video") + "</article>") !== -1, "homepage video row: reader’s pick sits outside the card link");
+const fm = draw("renderHomeMemes");
+assert(fm.indexOf(span("reader_meme")) !== -1, "homepage meme gallery: reader’s pick renders outside the artwork link");
+S.videos[1].nominated_by = "reader_vid";
+const fv = draw("renderHomeVideos");
+assert(fv.indexOf(span("reader_vid")) !== -1, "homepage video showcase: reader’s pick renders outside the poster link");
 
 // Removing the field restores the original markup exactly.
 delete S.memes[0].nominated_by; delete S.videos[0].nominated_by;

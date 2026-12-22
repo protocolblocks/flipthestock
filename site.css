@@ -3601,3 +3601,543 @@ body.home .week-brief + .ft-hero { margin-top: 24px; }
   .edition-select-label { display: inline; }
   .edition-rhythm { padding-left: 12px; border-left: 1px solid var(--line); width: auto; }
 }
+
+
+/* =========================================================================
+   SPX6900 Art & Culture Archive — FT Weekend Gallery Styling
+   ========================================================================= */
+
+.arc-home {
+  padding-top: 28px;
+  padding-bottom: 72px;
+}
+
+/* --- Editorial Hero Spotlight --- */
+.arc-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 0.85fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.arc-spotlight-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1f1d1b;
+  border: 1px solid rgba(51, 48, 46, 0.12);
+}
+
+.arc-spotlight-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.arc-spotlight-media:hover .arc-spotlight-img {
+  transform: scale(1.02);
+}
+
+.arc-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: rgba(31, 29, 27, 0.72);
+  border: 1.5px solid rgba(255, 241, 229, 0.55);
+  color: #fff1e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.arc-spotlight-media:hover .arc-play,
+.arc-video-frame:hover .arc-play {
+  background: var(--claret);
+  border-color: var(--claret);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.arc-spotlight-copy {
+  padding-top: 18px;
+}
+
+.arc-spotlight-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 6px 0 10px;
+  color: var(--ink);
+}
+
+.arc-spotlight-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.arc-spotlight-title a:hover {
+  color: var(--teal);
+}
+
+.arc-spotlight-note {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #4a4542;
+  margin: 0 0 12px;
+  max-width: 64ch;
+}
+
+.arc-meta {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.arc-credit {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.arc-credit:hover {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+.arc-dot {
+  color: var(--muted);
+  margin: 0 4px;
+}
+
+/* --- Hero Right Rail: Next Gathering + Colophon --- */
+.arc-hero-rail {
+  border-left: 1px solid var(--line);
+  padding-left: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.arc-rail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 8px;
+}
+
+.arc-rail-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.arc-rail-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.arc-more-link {
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.arc-more-link:hover {
+  text-decoration: underline;
+}
+
+.arc-ev-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.arc-ev-item {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.arc-ev-item:first-child {
+  padding-top: 0;
+}
+
+.arc-ev-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.arc-ev-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.arc-ev-when {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.arc-ev-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.arc-ev-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.arc-ev-title a:hover {
+  color: var(--teal);
+}
+
+.arc-ev-loc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.arc-colophon {
+  background: var(--wheat);
+  border-top: 3px solid var(--claret);
+  padding: 16px 18px;
+}
+
+.arc-colophon-stats {
+  margin: 6px 0 8px;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.arc-colophon-link {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* --- Shared Section Headers --- */
+.arc-section {
+  margin-top: 56px;
+}
+
+.arc-memes-sec {
+  border-top: 4px solid var(--ink);
+  padding-top: 22px;
+}
+
+.arc-voices-sec {
+  border-top: 1px solid var(--line);
+  padding-top: 26px;
+}
+
+.arc-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.arc-sec-title {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* --- Art-Book Masonry Gallery (Memes & Art) --- */
+.arc-masonry {
+  column-count: 3;
+  column-gap: 28px;
+}
+
+.arc-meme {
+  break-inside: avoid;
+  margin: 0 0 32px;
+  display: block;
+}
+
+.arc-meme-frame {
+  display: block;
+  overflow: hidden;
+  background: rgba(51, 48, 46, 0.04);
+  border: 1px solid rgba(51, 48, 46, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.arc-meme-frame:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(51, 48, 46, 0.1);
+}
+
+.arc-meme-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.arc-meme-cap {
+  padding: 10px 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.arc-meme-title {
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  line-height: 1.35;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.arc-meme-title:hover {
+  color: var(--teal);
+}
+
+.arc-meme-by {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* --- Featured Videos Band (Warm Wheat Editorial Feature) --- */
+.arc-videos-band {
+  background: var(--wheat);
+  border-top: 4px solid var(--claret);
+  padding: 32px 32px 36px;
+}
+
+.arc-video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.arc-video {
+  display: flex;
+  flex-direction: column;
+}
+
+.arc-video-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1f1d1b;
+  border: 1px solid rgba(51, 48, 46, 0.1);
+}
+
+.arc-video-frame .arc-play {
+  width: 46px;
+  height: 46px;
+}
+
+.arc-video-frame .arc-play svg {
+  width: 18px;
+  height: 18px;
+}
+
+.arc-video-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.arc-video-frame:hover .arc-video-img {
+  transform: scale(1.03);
+}
+
+.arc-video-body {
+  padding-top: 12px;
+}
+
+.arc-video-title {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.06rem;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.arc-video-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.arc-video-title a:hover {
+  color: var(--teal);
+}
+
+/* --- Community Voices Strip --- */
+.arc-voices-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.arc-voice {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.arc-voice-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.arc-voice-link .voice-avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.arc-voice-copy {
+  min-width: 0;
+}
+
+.arc-voice-handle {
+  margin: 0 0 4px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-voice-link:hover .arc-voice-handle {
+  color: var(--teal);
+}
+
+.arc-voice-desc {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: #4a4542;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.arc-voice-count {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* --- Full-width /memes/ and /videos/ galleries --- */
+.wall-gallery {
+  columns: 3;
+  column-gap: 28px;
+}
+
+.wall-gallery .meme {
+  break-inside: avoid;
+  margin-bottom: 28px;
+}
+
+.wall-gallery .meme-lead {
+  column-span: all;
+  margin-bottom: 36px;
+}
+
+@media (max-width: 960px) {
+  .arc-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .arc-hero-rail {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .arc-masonry,
+  .wall-gallery {
+    column-count: 2;
+    columns: 2;
+    column-gap: 22px;
+  }
+  .arc-video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .arc-voices-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .arc-home {
+    padding-top: 18px;
+    padding-bottom: 48px;
+  }
+  .arc-section {
+    margin-top: 40px;
+  }
+  .arc-sec-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .arc-masonry,
+  .wall-gallery {
+    column-count: 1;
+    columns: 1;
+  }
+  .arc-videos-band {
+    padding: 24px 18px 28px;
+  }
+  .arc-video-grid,
+  .arc-voices-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .arc-play {
+    width: 50px;
+    height: 50px;
+  }
+}

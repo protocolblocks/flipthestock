@@ -30,7 +30,6 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_articles  # noqa: E402
 import build_voices  # noqa: E402
 
 SIZE = 160
@@ -55,9 +54,8 @@ def save_headshot(handle: str, data: bytes) -> Path:
 
 
 def quoted_handles() -> list[str]:
-    stacks = build_articles.load_stacks()
-    articles = build_articles.valid_articles(build_articles.load_articles(stacks))
-    return [r["handle"] for r in build_voices.collect(articles)]
+    stacks = build_voices.load_stacks()
+    return [r["handle"] for r in build_voices.collect(stacks)]
 
 
 def missing() -> list[str]:
