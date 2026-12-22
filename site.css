@@ -4297,7 +4297,7 @@ a:hover { color: var(--bronze); }
 .arc-voice-desc { color: #4a4844; }
 
 /* --- Art archive --- */
-.art-page { padding-top: 56px; }
+main.art-page { padding-top: 56px; }
 .art-head { border-bottom: 1px solid var(--hairline); padding-bottom: 18px; margin-bottom: 44px; }
 .art-head h1 { font-size: 44px; }
 .art-filters { gap: 28px; }
