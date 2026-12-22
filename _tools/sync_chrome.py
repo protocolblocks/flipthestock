@@ -20,6 +20,7 @@ MEME_MARKER = "<!-- generated:meme"
 # file, link prefix, current nav label, newsletter input id, newsletter tag
 PAGES = [
     ("index.html", "", "Home", "newsletter-email-home", "homepage"),
+    ("archive/index.html", "../", "Archive", "newsletter-email-archive", "archive"),
     ("articles/index.html", "../", "Articles", "newsletter-email-articles", "articles"),
     ("articles/piece.html", "../", "Articles", "newsletter-email-article", "article"),
     ("memes/index.html", "../", "Memes", "newsletter-email-memes", "memes"),
@@ -42,7 +43,7 @@ PAGES = [
 # then run sync_chrome.py, build_articles.py and bake_pages.py and update tests.
 NEWSLETTER_ENABLED = False
 
-NAV = [("Home", ""), ("Articles", "articles/"), ("Voices", "voices/"), ("Events", "events/"),
+NAV = [("Home", ""), ("Archive", "archive/"), ("Articles", "articles/"), ("Voices", "voices/"), ("Events", "events/"),
        ("Memes", "memes/"), ("Videos", "videos/"), ("Diamond Hands", "diamond-hands/"),
        ("Market Data", "market-data/"), ("Explained", "explained/")]
 
@@ -137,7 +138,7 @@ def footer(p, has_form):
     a = lambda href, text: '<a href="%s">%s</a>' % (href, text)
     ext = lambda href, text: '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (href, text)
     cols = "\n".join([
-        col("Sections", [a(r, "Home"), a(p + "articles/", "Articles"), a(p + "market-data/", "Market Data"),
+        col("Sections", [a(r, "Home"), a(p + "archive/", "Archive"), a(p + "articles/", "Articles"), a(p + "market-data/", "Market Data"),
                          a(p + "diamond-hands/", "Diamond Hands"), a(p + "events/", "Events"), a(p + "videos/", "Videos"), a(p + "memes/", "Memes"),
                          a(p + "explained/", "Explained")]),
         col("Community", [a(p + "contact/", "Contact"), a(p + "voices/", "Voices"), a(p + "sources/", "Sources and method"),

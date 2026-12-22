@@ -2935,3 +2935,480 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
   .voices-search { flex: 1 1 100%; margin-left: 0; }
   .voices-page { min-width: 34px; padding: 0 8px; }
 }
+
+
+/* ==========================================================================
+   Weekly Cultural & Historical Archive (FT.com colour scheme)
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Dark-brown Weekly Edition bar sitting atop the contained hero band */
+.edition-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-top: 22px;
+  padding: 12px 20px;
+  background: #33251b;
+  color: var(--paper);
+}
+.edition-bar-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.edition-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #f2dfce;
+}
+.edition-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--paper);
+}
+.edition-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--claret);
+  color: var(--paper);
+}
+.edition-badge-light {
+  background: var(--claret);
+  color: var(--paper);
+}
+.edition-bar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.edition-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 241, 229, 0.32);
+  background: transparent;
+  color: var(--paper);
+  font: 600 13px/1 var(--sans, sans-serif);
+  padding: 7px 11px;
+  cursor: pointer;
+}
+.edition-btn:hover:not(:disabled) {
+  background: rgba(255, 241, 229, 0.14);
+}
+.edition-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.edition-select {
+  appearance: auto;
+  border: 1px solid rgba(255, 241, 229, 0.32);
+  background: #261b14;
+  color: var(--paper);
+  font: 500 13px/1.2 var(--sans, sans-serif);
+  padding: 6px 10px;
+  max-width: 240px;
+}
+.edition-archive-link {
+  display: inline-block;
+  padding: 7px 12px;
+  font: 700 12px/1 var(--sans, sans-serif);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: var(--claret);
+  color: var(--paper);
+}
+.edition-archive-link:hover {
+  background: #7c0c31;
+  color: var(--paper);
+}
+
+/* Connect edition bar seamlessly into the contained hero band */
+body.home .edition-bar + .ft-hero { margin-top: 0; }
+body.home .dispatch-strip + .ft-hero { margin-top: 0; }
+
+/* Subtle in-progress latest dispatch bar beneath edition bar */
+.dispatch-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 20px;
+  background: #ead5c1;
+  border-bottom: 1px solid #cdbfb0;
+  font-size: 14px;
+}
+.dispatch-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--claret);
+  white-space: nowrap;
+}
+.dispatch-link {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  flex: 1 1 280px;
+}
+.dispatch-link:hover {
+  color: var(--claret);
+  text-decoration: underline;
+}
+.dispatch-open {
+  appearance: none;
+  border: 1px solid var(--teal);
+  background: transparent;
+  color: var(--teal);
+  font: 600 12px/1 var(--sans, sans-serif);
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dispatch-open:hover {
+  background: var(--teal);
+  color: var(--paper);
+}
+
+.weekly-editions-list {
+  list-style: none;
+  padding-left: 0;
+}
+.weekly-editions-list li {
+  display: block;
+}
+.weekly-stories-extra {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.weekly-empty-note {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Meme of the Week & Video of the Week two-column showcase */
+.weekly-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.weekly-pick {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: var(--wheat);
+  border-top: 3px solid #33251b;
+}
+.weekly-pick-media {
+  display: block;
+  margin: 10px 0 14px;
+  text-decoration: none;
+}
+.weekly-thumb {
+  aspect-ratio: 16 / 10;
+}
+.weekly-pick-body h3 {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.weekly-pick-body h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.weekly-pick-body h3 a:hover {
+  color: var(--claret);
+}
+.weekly-pick-body .ft-dek {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #4d4845;
+}
+.weekly-pick-meta {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #cdbfb0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.weekly-credit-link {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+a.weekly-credit-link:hover {
+  text-decoration: underline;
+}
+.weekly-pick-empty h3 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  margin: 8px 0 8px;
+}
+
+/* ==========================================================================
+   Year -> Week Archive Page (/archive/)
+   ========================================================================== */
+.archive-head {
+  padding: 28px 0 20px;
+  border-bottom: 3px solid var(--ink);
+  margin-bottom: 26px;
+}
+.archive-head h1 {
+  font-family: var(--serif);
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.08;
+  margin: 6px 0 10px;
+  color: var(--ink);
+}
+.archive-head .dek {
+  max-width: 720px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.archive-year {
+  margin-bottom: 38px;
+}
+.archive-year-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #33251b;
+  margin-bottom: 18px;
+}
+.archive-year-head h2 {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 500;
+  margin: 0;
+  color: var(--ink);
+}
+.archive-year-count {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.archive-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.archive-week {
+  background: var(--wheat);
+  border: 1px solid #d7c7b7;
+  border-top: 3px solid #33251b;
+}
+.aw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 20px;
+  background: #33251b;
+  color: var(--paper);
+}
+.aw-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.aw-id {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2dfce;
+}
+.aw-label {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0;
+}
+.aw-label a {
+  color: var(--paper);
+  text-decoration: none;
+}
+.aw-label a:hover {
+  text-decoration: underline;
+}
+.aw-open {
+  display: inline-block;
+  padding: 7px 12px;
+  font: 700 12px/1 var(--sans, sans-serif);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: var(--claret);
+  color: var(--paper);
+}
+.aw-open:hover {
+  background: #7c0c31;
+  color: var(--paper);
+}
+.aw-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: 20px;
+  padding: 18px 20px 20px;
+}
+.aw-sublabel {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--claret);
+}
+.aw-story-title {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.22;
+  margin: 0 0 8px;
+}
+.aw-story-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.aw-story-title a:hover {
+  color: var(--claret);
+}
+.aw-story-dek {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #4d4845;
+}
+.aw-media-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.aw-media-link:hover strong {
+  color: var(--claret);
+}
+.aw-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #e5d2be;
+}
+.aw-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.aw-media-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.aw-media-text strong {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 15px;
+}
+.aw-creator {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal);
+}
+.aw-muted {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.aw-fig-list {
+  margin: 0;
+}
+.aw-fig-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid #cdbfb0;
+  font-size: 13px;
+}
+.aw-fig-list > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.aw-fig-list dt {
+  color: #5d5753;
+}
+.aw-fig-list dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 980px) {
+  .edition-bar {
+    margin-top: 16px;
+    padding: 12px 14px;
+  }
+  .dispatch-strip {
+    padding: 10px 14px;
+  }
+  .weekly-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .archive-head h1 {
+    font-size: 30px;
+  }
+  .aw-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+  .aw-head {
+    padding: 12px 16px;
+  }
+}

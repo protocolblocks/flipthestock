@@ -63,7 +63,7 @@ class NavTests(unittest.TestCase):
 
     def test_nav_order_keeps_existing_sections(self):
         labels = re.findall(r">([^<]+)</a>", nav((ROOT / "index.html").read_text()))
-        self.assertEqual(labels, ["Home", "Articles", "Voices", "Events", "Memes", "Videos", "Diamond Hands", "Market Data", "Explained"])
+        self.assertEqual(labels, ["Home", "Archive", "Articles", "Voices", "Events", "Memes", "Videos", "Diamond Hands", "Market Data", "Explained"])
 
 
 class HomeStripTests(unittest.TestCase):
@@ -82,13 +82,13 @@ class HomeStripTests(unittest.TestCase):
             re.S,
         )
 
-    def test_strip_is_baked_below_latest_and_above_memes(self):
+    def test_strip_is_baked_below_latest_and_above_explained(self):
         self.assertIn("<!-- baked:community-voices -->", self.strip)
         latest_end = self.home.index("<!-- /baked:news-grid -->")
         strip_at = self.home.index('id="community-voices"')
-        memes_at = self.home.index('id="memes"')
+        explained_at = self.home.index('id="explained"')
         self.assertLess(latest_end, strip_at)
-        self.assertLess(strip_at, memes_at)
+        self.assertLess(strip_at, explained_at)
         self.assertIn('renderCommunityVoices(document.getElementById("community-voices"))', self.home)
 
     def test_six_voices_with_heading_and_all_link(self):
@@ -137,15 +137,14 @@ class HomeStripTests(unittest.TestCase):
         grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
         self.assertNotIn("voices-strip", grid)
         self.assertNotIn("voices/#", grid)
-        articles = build_articles.valid_articles(self.data["articles"])
+        weeks = self.data["weeks"]
+        ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
         lead = re.search(r'<div class="ft-lead">(.*?)</div>', grid, re.S).group(1)
-        self.assertIn('href="articles/%s/"' % articles[0]["slug"], lead)
+        self.assertIn('href="articles/%s/"' % ed["leadStory"], lead)
         related = re.search(r'<ul class="ft-related">(.*?)</ul>', lead, re.S).group(1)
-        self.assertEqual(re.findall(r'href="articles/([^/"]+)/"', related), [a["slug"] for a in articles[1:3]])
-        top = re.search(r'aria-label="Top stories".*?<aside class="ft-most"', grid, re.S).group(0)
-        self.assertEqual(re.findall(r'<article class="ft-teaser"><a href="articles/([^/"]+)/"', top), [a["slug"] for a in articles[3:6]])
-        latest = re.search(r'<ol class="ft-most-list">(.*?)</ol>', grid, re.S).group(1)
-        self.assertEqual(re.findall(r'href="articles/([^/"]+)/"', latest), [a["slug"] for a in articles[6:11]])
+        self.assertEqual(re.findall(r'href="articles/([^/"]+)/"', related), ed["stories"][:2])
+        self.assertIn('aria-label="Stories of the week"', grid)
+        self.assertIn('aria-label="Meme and Video of the Week"', grid)
         self.assertEqual(grid.count('class="event event-compact"'), 2)
         self.assertIn('class="ft-feature ft-feature-fill"', grid)
 

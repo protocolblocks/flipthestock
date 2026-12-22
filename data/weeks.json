@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "defaultEdition": "2026-W51",
+  "publishSchedule": "Weekly on Sunday evenings (America/Edmonton)",
+  "editions": [
+    {
+      "id": "2026-W52",
+      "year": 2026,
+      "week": 52,
+      "label": "Week 52 · Dec 21–27, 2026",
+      "shortLabel": "Week 52 · Dec 21–27",
+      "startDate": "2026-12-21",
+      "endDate": "2026-12-27",
+      "status": "in_progress",
+      "leadStory": "altcoin-daily-interview",
+      "stories": [],
+      "memeOfTheWeek": null,
+      "videoOfTheWeek": null,
+      "gatherings": [
+        "mondaeon-2026-12-21",
+        "barcelona-2027-05-08"
+      ],
+      "figures": {
+        "unmoved_1y_pct": 55.1,
+        "unmoved_as_of": "2026-12-03",
+        "holders_total": 241806,
+        "holders_as_of": "2026-12-18T05:19:58-06:00",
+        "market_cap_usd": 223141825,
+        "price_usd": 0.239712,
+        "change_24h_pct": 1.16521,
+        "market_as_of": "2026-12-18T11:18:55+00:00",
+        "market_source": "CoinGecko"
+      }
+    },
+    {
+      "id": "2026-W51",
+      "year": 2026,
+      "week": 51,
+      "label": "Week 51 · Dec 14–20, 2026",
+      "shortLabel": "Week 51 · Dec 14–20",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-20",
+      "status": "published",
+      "leadStory": "reincarnation-of-bitcoin",
+      "stories": [
+        "the-index-that-never-closes",
+        "back-to-holding",
+        "beyond-the-meme"
+      ],
+      "memeOfTheWeek": {
+        "src": "wall/2026-12-18-stop-trading-angel.jpg",
+        "title": "Stop Trading angel",
+        "caption": "A retro-console angel issues a blunt reminder. Trading is off the table.",
+        "creator": "@Cyph3rDruid",
+        "sourceUrl": "https://x.com/Cyph3rDruid/status/2133758812154982448"
+      },
+      "videoOfTheWeek": {
+        "x": "https://x.com/CountryBitcoin/status/2133659418508075457",
+        "poster": "videos/posters/2026-12-17-studio-mic-duet.jpg",
+        "title": "An anime angel and a tattooed holder perform under a hanging studio mic",
+        "creator": "@CountryBitcoin",
+        "sourceUrl": "https://x.com/CountryBitcoin/status/2133659418508075457"
+      },
+      "gatherings": [
+        "volleyball-vol-28",
+        "amsterdam-crypto-curious-2026-12-18",
+        "spx-movie-talk-ep-9",
+        "mondaeon-2026-12-14"
+      ],
+      "figures": {
+        "unmoved_1y_pct": 55.1,
+        "unmoved_as_of": "2026-12-03",
+        "holders_total": 241806,
+        "holders_as_of": "2026-12-18T05:19:58-06:00",
+        "market_cap_usd": 223141825,
+        "price_usd": 0.239712,
+        "change_24h_pct": 1.16521,
+        "market_as_of": "2026-12-18T11:18:55+00:00",
+        "market_source": "CoinGecko"
+      }
+    },
+    {
+      "id": "2026-W50",
+      "year": 2026,
+      "week": 50,
+      "label": "Week 50 · Dec 7–13, 2026",
+      "shortLabel": "Week 50 · Dec 7–13",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-13",
+      "status": "published",
+      "leadStory": "rewards-in-spx6900",
+      "stories": [
+        "barcelona-in-may",
+        "crypto-needs-an-enemy",
+        "murad-doubles-down",
+        "held-for-a-year"
+      ],
+      "memeOfTheWeek": {
+        "src": "wall/2026-12-11-believers-curve.jpg",
+        "title": "The believers’ curve",
+        "caption": "Four strategies, one chart. Only the patient line leaves the page.",
+        "creator": "@prabhuiitdhn",
+        "sourceUrl": "https://x.com/prabhuiitdhn/status/2131097752486764911"
+      },
+      "videoOfTheWeek": {
+        "x": "https://x.com/MustStopMurad/status/2131123954639376464",
+        "poster": "videos/posters/2026-12-10-murads-supercycle-speech-recut-as-a-manifesto.jpg",
+        "title": "Murad’s supercycle speech, recut as a manifesto",
+        "creator": "@MustStopMurad",
+        "sourceUrl": "https://x.com/MustStopMurad/status/2131123954639376464"
+      },
+      "gatherings": [
+        "volleyball-vol-27",
+        "austin-crypto-curious-2026-12-12",
+        "mondaeon-2026-12-07"
+      ],
+      "figures": {
+        "unmoved_1y_pct": 55.1,
+        "unmoved_as_of": "2026-12-03",
+        "holders_total": 241850,
+        "holders_as_of": "2026-12-11",
+        "market_cap_usd": null,
+        "price_usd": null,
+        "change_24h_pct": null,
+        "market_as_of": null,
+        "market_source": null
+      }
+    },
+    {
+      "id": "2026-W49",
+      "year": 2026,
+      "week": 49,
+      "label": "Week 49 · Nov 30 – Dec 6, 2026",
+      "shortLabel": "Week 49 · Nov 30 – Dec 6",
+      "startDate": "2026-11-30",
+      "endDate": "2026-12-06",
+      "status": "published",
+      "leadStory": "art-basel-miami-party",
+      "stories": [
+        "austin-beginners-meetup",
+        "chipping-in-for-the-emergency-line",
+        "a-terminal-of-their-own",
+        "halfway-through-a-hundred-days"
+      ],
+      "memeOfTheWeek": {
+        "src": "wall/2026-12-04-billboard-truck.jpg",
+        "title": "Billboard truck on the avenue",
+        "caption": "Out-of-home advertising, SPX6900 edition. The message moves; the thesis stays parked.",
+        "creator": "@1watchoholics",
+        "sourceUrl": "https://x.com/1watchoholics/status/2128551146604396730"
+      },
+      "videoOfTheWeek": {
+        "x": "https://x.com/1watchoholics/status/2128641602818379938",
+        "poster": "videos/posters/2026-12-03-an-spx6900-billboard-truck-by-night.jpg",
+        "title": "An SPX6900 billboard truck, by night",
+        "creator": "@1watchoholics",
+        "sourceUrl": "https://x.com/1watchoholics/status/2128641602818379938"
+      },
+      "gatherings": [
+        "volleyball-vol-26",
+        "austin-crypto-curious-2026-12-05",
+        "art-basel-miami-2026"
+      ],
+      "figures": {
+        "unmoved_1y_pct": 55.1,
+        "unmoved_as_of": "2026-12-03",
+        "holders_total": 241964,
+        "holders_as_of": "2026-12-04",
+        "market_cap_usd": null,
+        "price_usd": null,
+        "change_24h_pct": null,
+        "market_as_of": null,
+        "market_source": null
+      }
+    },
+    {
+      "id": "2026-W48",
+      "year": 2026,
+      "week": 48,
+      "label": "Week 48 · Nov 23–29, 2026",
+      "shortLabel": "Week 48 · Nov 23–29",
+      "startDate": "2026-11-23",
+      "endDate": "2026-11-29",
+      "status": "published",
+      "leadStory": "london-aeons-met-in-the-rain",
+      "stories": [
+        "thanksgiving-on-the-timeline",
+        "wallstreetbets-believe-in-something",
+        "restraint-on-a-bad-day",
+        "volleyball-practice-vol-24",
+        "they-call-themselves-aeons",
+        "origin-story"
+      ],
+      "memeOfTheWeek": {
+        "src": "wall/2026-11-25-flip-the-stock-market-cap.jpg",
+        "title": "Flip the stock market cap",
+        "caption": "The ambition, stitched on a cap. Modest headwear, immodest goal.",
+        "creator": "@rootsie143",
+        "sourceUrl": "https://x.com/rootsie143/status/2125654813430169857"
+      },
+      "videoOfTheWeek": {
+        "x": "https://x.com/MustStopMurad/status/2124964992277446975",
+        "poster": "videos/posters/2026-11-23-only-seen-it-with-bitcoin.jpg",
+        "title": "Murad has only seen this once before, with Bitcoin",
+        "creator": "@MustStopMurad",
+        "sourceUrl": "https://x.com/MustStopMurad/status/2124964992277446975"
+      },
+      "gatherings": [
+        "sunday-spaces",
+        "mondaeon"
+      ],
+      "figures": {
+        "unmoved_1y_pct": null,
+        "unmoved_as_of": null,
+        "holders_total": 242629,
+        "holders_as_of": "2026-11-29",
+        "market_cap_usd": null,
+        "price_usd": null,
+        "change_24h_pct": null,
+        "market_as_of": null,
+        "market_source": null
+      }
+    },
+    {
+      "id": "2026-W47",
+      "year": 2026,
+      "week": 47,
+      "label": "Week 47 · Nov 16–22, 2026",
+      "shortLabel": "Week 47 · Nov 16–22",
+      "startDate": "2026-11-16",
+      "endDate": "2026-11-22",
+      "status": "published",
+      "leadStory": "murad-showed-up-later",
+      "stories": [
+        "two-sentences"
+      ],
+      "memeOfTheWeek": {
+        "src": "wall/no-chart.jpg",
+        "title": "We are here",
+        "caption": "Murad’s chart. One dot, and the rest of the grid left blank.",
+        "creator": "@MustStopMurad",
+        "sourceUrl": "https://x.com/MustStopMurad/status/1851221015289799104"
+      },
+      "videoOfTheWeek": {
+        "id": "B6Jzj1wjJTM",
+        "poster": "https://i.ytimg.com/vi/B6Jzj1wjJTM/hqdefault.jpg",
+        "title": "Persist Forever — Murad on SPX6900 as a belief system",
+        "creator": "@MustStopMurad",
+        "sourceUrl": "https://www.youtube.com/watch?v=B6Jzj1wjJTM"
+      },
+      "gatherings": [
+        "sunday-spaces"
+      ],
+      "figures": {
+        "unmoved_1y_pct": null,
+        "unmoved_as_of": null,
+        "holders_total": null,
+        "holders_as_of": null,
+        "market_cap_usd": null,
+        "price_usd": null,
+        "change_24h_pct": null,
+        "market_as_of": null,
+        "market_source": null
+      }
+    },
+    {
+      "id": "2026-W46",
+      "year": 2026,
+      "week": 46,
+      "label": "Week 46 · Nov 9–15, 2026",
+      "shortLabel": "Week 46 · Nov 9–15",
+      "startDate": "2026-11-09",
+      "endDate": "2026-11-15",
+      "status": "published",
+      "leadStory": "ethereum-is-home",
+      "stories": [],
+      "memeOfTheWeek": {
+        "src": "wall/nobody.jpg",
+        "title": "Nobody asked",
+        "caption": "Nobody asked. The official account answered anyway.",
+        "creator": "@spx6900",
+        "sourceUrl": "https://x.com/spx6900/status/2091625350920830980"
+      },
+      "videoOfTheWeek": {
+        "id": "Urr3BeFqEZY",
+        "poster": "https://i.ytimg.com/vi/Urr3BeFqEZY/hqdefault.jpg",
+        "title": "Must Stop Murad — Into the Cognisphere 058",
+        "creator": "@MustStopMurad",
+        "sourceUrl": "https://www.youtube.com/watch?v=Urr3BeFqEZY"
+      },
+      "gatherings": [
+        "nyc-central-park-2026-11-07"
+      ],
+      "figures": {
+        "unmoved_1y_pct": null,
+        "unmoved_as_of": null,
+        "holders_total": null,
+        "holders_as_of": null,
+        "market_cap_usd": null,
+        "price_usd": null,
+        "change_24h_pct": null,
+        "market_as_of": null,
+        "market_source": null
+      }
+    }
+  ]
+}

@@ -72,34 +72,23 @@ class BakedPages(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<h1\b", self.home)), 1)
         self.assertIn('<h1 class="logo-h1"><a class="logo" href="./">Flip the Stock</a></h1>', self.home)
 
-    def test_homepage_feature_uses_latest_article_image(self):
-        newest = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)[0]
+    def test_homepage_feature_uses_default_edition_lead_image(self):
+        weeks = self.stacks["weeks"]
+        ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
+        lead_art = next(a for a in self.stacks["articles"] if a["slug"] == ed["leadStory"])
         feature = re.search(r'<div class="ft-feature[^"]*">.*?</div>', self.home, re.S).group(0)
-        meme_row = re.search(r"<!-- baked:meme-row -->(.*?)<!-- /baked:meme-row -->", self.home, re.S).group(1)
-        lead_meme = self.stacks["memes"][0]["src"]
-        if newest.get("image"):
-            self.assertIn("ft-feature-fill", feature)
-            self.assertIn(newest["image"], feature)
-            self.assertIn("articles/%s/" % newest["slug"], feature)
-            self.assertIn('fetchpriority="high"', feature)
-            self.assertIn('class="pic pic-fill"', feature)
-            self.assertNotIn("ft-feature-panel", feature)
-            self.assertNotIn(newest["title"], feature)
-            self.assertNotIn("Featured meme", feature)
-            self.assertIn(lead_meme, meme_row)
-            self.assertIn("Featured meme", meme_row)
-            self.assertNotIn('fetchpriority="high"', meme_row)
-            self.assertIn('loading="lazy"', meme_row)
-        else:
-            self.assertIn("memes/", feature)
-            self.assertIn("Featured meme", feature)
-            self.assertNotIn("#m-", feature)
-            self.assertNotIn(lead_meme, meme_row)
+        self.assertIn("ft-feature-fill", feature)
+        self.assertIn(lead_art["image"], feature)
+        self.assertIn("articles/%s/" % lead_art["slug"], feature)
+        self.assertIn('fetchpriority="high"', feature)
+        self.assertIn('class="pic pic-fill"', feature)
+        self.assertIn(ed["memeOfTheWeek"]["src"], self.home)
 
-    def test_homepage_lead_story_is_newest_article(self):
-        newest = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)[0]
+    def test_homepage_lead_story_is_default_edition_lead(self):
+        weeks = self.stacks["weeks"]
+        ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
         lead = re.search(r'<div class="ft-lead">.*?</h2>', self.home, re.S).group(0)
-        self.assertIn("articles/%s/" % newest["slug"], lead)
+        self.assertIn("articles/%s/" % ed["leadStory"], lead)
 
     def test_no_relative_dates_are_baked(self):
         for page in bake_pages.all_pages():
@@ -125,43 +114,25 @@ class BakedPages(unittest.TestCase):
         self.assertIn(lead_slug + "/", memes)
         self.assertIn("memes/" + lead_slug + "/", home)
 
-    def test_homepage_latest_skips_stories_already_on_the_page(self):
-        articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
-        # Lead, two related headlines under it, three Top stories.
-        featured = [a["slug"] for a in articles[:6]]
-        next_five = [a["slug"] for a in articles[6:11]]
-        block = re.search(
-            r'<aside class="ft-most" id="most-read-slot".*?</aside>', self.home, re.S
+    def test_homepage_more_editions_skips_active_edition(self):
+        weeks = self.stacks["weeks"]
+        active = weeks["defaultEdition"]
+        aside = re.search(
+            r'<aside class="ft-most weekly-archive-aside".*?</aside>', self.home, re.S
         ).group(0)
-        self.assertGreaterEqual(len(articles), 7)
-        self.assertGreaterEqual(len(next_five), 1)
-        for slug in featured:
-            self.assertNotIn("articles/%s/" % slug, block, slug)
-        for slug in next_five:
-            self.assertIn("articles/%s/" % slug, block, slug)
+        self.assertNotIn('?week=%s"' % active, aside)
+        self.assertIn('href="archive/"', aside)
 
-    def test_featured_meme_and_video_use_site_added_date(self):
-        meme = self.stacks["memes"][0]
-        video = self.stacks["videos"][0]
-        self.assertRegex(meme.get("date") or "", r"^\d{4}-\d{2}-\d{2}$")
-        self.assertRegex(video.get("date") or "", r"^\d{4}-\d{2}-\d{2}$")
-        import datetime
-        y, mo, d = (int(x) for x in meme["date"].split("-"))
-        meme_stamp = "%d %s %d" % (d, datetime.date(y, mo, d).strftime("%B"), y)
-        meme_row = re.search(
-            r"<!-- baked:meme-row -->(.*?)<!-- /baked:meme-row -->", self.home, re.S
-        ).group(1)
-        video_row = re.search(
-            r"<!-- baked:video-row -->(.*?)<!-- /baked:video-row -->", self.home, re.S
-        ).group(1)
-        first_meme = meme_row.split("</article>", 1)[0]
-        first_video = video_row.split("</article>", 1)[0]
-        self.assertIn("Featured meme", first_meme)
-        self.assertIn(meme_stamp, first_meme)
-        self.assertIn("Featured video", first_video)
-        vy, vmo, vd = (int(x) for x in video["date"].split("-"))
-        video_stamp = "%d %s %d" % (vd, datetime.date(vy, vmo, vd).strftime("%B"), vy)
-        self.assertIn(video_stamp, first_video)
+    def test_featured_meme_and_video_of_the_week_baked(self):
+        weeks = self.stacks["weeks"]
+        ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
+        showcase = re.search(
+            r'<section class="ft-slice weekly-showcase".*?</section>', self.home, re.S
+        ).group(0)
+        self.assertIn("Meme of the Week", showcase)
+        self.assertIn("Video of the Week", showcase)
+        self.assertIn(ed["memeOfTheWeek"]["creator"], showcase)
+        self.assertIn(ed["videoOfTheWeek"]["creator"], showcase)
 
     def test_default_share_image_is_a_small_jpeg(self):
         jpg = ROOT / "assets/og.jpg"
@@ -199,13 +170,7 @@ class BakedPages(unittest.TestCase):
         def page_titles(html):
             return re.findall(r'<h2><a href="[^"]+">(.*?)</a></h2>', html)
 
-        video_row = re.search(
-            r"<!-- baked:video-row -->(.*?)<!-- /baked:video-row -->", self.home, re.S
-        ).group(1)
-        self.assertEqual(card_titles(video_row), [v["title"] for v in videos[:4]])
-        first_card = video_row.split("</article>", 1)[0]
-        self.assertIn("Featured video", first_card)
-        self.assertIn(videos[0]["title"], first_card)
+        self.assertIn(videos[0]["title"], self.home)
 
         videos_page = (ROOT / "videos/index.html").read_text()
         stack = re.search(
@@ -360,13 +325,14 @@ class BakedPages(unittest.TestCase):
         grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
         lead = re.search(r'<div class="ft-lead">.*?</ul></div>|<div class="ft-lead">.*?</div>', grid, re.S).group(0)
         feature = re.search(r'<div class="ft-feature[^"]*">.*?</ul></div>|<div class="ft-feature[^"]*">.*?</div>', grid, re.S).group(0)
-        articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
-        if len(articles) >= 2:
+        weeks = self.stacks["weeks"]
+        ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
+        if ed["stories"]:
             lead_list = re.search(r'<ul class="ft-related">(.*?)</ul>', lead, re.S)
             self.assertIsNotNone(lead_list, lead)
-            self.assertEqual(lead_list.group(1).count("<li>"), min(2, len(articles) - 1))
-            for a in articles[1:3]:
-                self.assertIn("articles/%s/" % a["slug"], lead_list.group(1))
+            self.assertEqual(lead_list.group(1).count("<li>"), min(2, len(ed["stories"])))
+            for slug in ed["stories"][:2]:
+                self.assertIn("articles/%s/" % slug, lead_list.group(1))
             self.assertNotIn("ft-stamp", lead_list.group(1))
             self.assertLess(lead.index("ft-stamp"), lead.index("ft-related"))
         self.assertNotIn("ft-related", feature)
@@ -386,28 +352,14 @@ class BakedPages(unittest.TestCase):
         home_tag = re.search(r"<body[^>]*>", self.home).group(0)
         self.assertIn('class="home"', home_tag)
 
-    def test_homepage_stories_do_not_repeat(self):
+    def test_homepage_edition_stories_match_weeks_json(self):
         grid = re.search(r"<!-- baked:news-grid -->(.*?)<!-- /baked:news-grid -->", self.home, re.S).group(1)
-        hero = re.search(r'<section class="ft-hero".*?</section>', grid, re.S).group(0)
-        rest = grid.replace(hero, "", 1)
-        top = re.search(r'<section class="ft-slice".*?<aside class="ft-most"', rest, re.S)
-        top_html = top.group(0) if top else ""
-        latest = re.search(r'<aside class="ft-most" id="most-read-slot".*?</aside>', grid, re.S).group(0)
-        def slugs(html):
-            return re.findall(r'href="articles/([a-z0-9-]+)/"', html)
-        groups = {"hero": slugs(hero), "top": slugs(top_html), "latest": slugs(latest)}
-        seen = {}
-        for name, items in groups.items():
-            for slug in set(items):
-                self.assertNotIn(slug, seen, "%s repeats in %s and %s" % (slug, seen.get(slug), name))
-                seen[slug] = name
-        articles = sorted(self.stacks["articles"], key=lambda a: a["date"], reverse=True)
-        if len(articles) >= 2:
-            self.assertEqual(set(groups["hero"]), {a["slug"] for a in articles[:3]})
-        if len(articles) >= 6:
-            self.assertEqual(set(groups["top"]), {a["slug"] for a in articles[3:6]})
-        if len(articles) >= 11:
-            self.assertEqual(set(groups["latest"]), {a["slug"] for a in articles[6:11]})
+        weeks = self.stacks["weeks"]
+        ed = next(e for e in weeks["editions"] if e["id"] == weeks["defaultEdition"])
+        stories_sec = re.search(r'<section class="ft-slice" aria-label="Stories of the week">.*?</section>', grid, re.S).group(0)
+        teasers = re.findall(r'<article class="ft-teaser"><a href="articles/([a-z0-9-]+)/"', stories_sec)
+        self.assertEqual(teasers, ed["stories"])
+        self.assertNotIn(ed["leadStory"], teasers)
 
     def test_homepage_next_gathering_hides_time_zone_hint(self):
         css = (ROOT / "site.css").read_text()
