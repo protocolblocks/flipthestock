@@ -36,7 +36,6 @@ def build_sitemap(stacks: dict, check: bool = False) -> bool:
 
     urls: list[tuple[str, str]] = [
         ("/", newest_any),
-        ("/art/", newest_any),
         ("/aeons/", newest_any),
         ("/events/", today),
         ("/explained/", today),

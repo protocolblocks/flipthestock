@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Old section URLs kept as clean redirect pages.
 
-    /memes/   -> /art/#memes   (old /memes/#m-<name> links still go to the meme page)
-    /videos/  -> /art/#videos  (old /videos/#v-<id> links still go to the video page)
+    /art/     -> /           (keeps #memes, #videos, ?type=memes, ?type=videos)
+    /memes/   -> /#memes   (old /memes/#m-<name> links still go to the meme page)
+    /videos/  -> /#videos  (old /videos/#v-<id> links still go to the video page)
     /voices/  -> /aeons/       (any #handle is carried over)
 
 Each page uses a meta refresh, a JS redirect, and a fallback link.
@@ -53,10 +54,12 @@ def pages(stacks: dict) -> dict[str, str]:
     memes = media_pages.valid_memes(stacks)
     tables = media_pages.hash_redirects(videos, memes, media_pages.video_slugs(videos), media_pages.meme_slugs(memes))
     return {
-        "memes/index.html": _page("Memes", "/art/#memes", "Art: Memes",
-                                  _item_script(tables["memes/index.html"], "/art/#memes")),
-        "videos/index.html": _page("Videos", "/art/#videos", "Art: Videos",
-                                   _item_script(tables["videos/index.html"], "/art/#videos")),
+        "memes/index.html": _page("Memes", "/#memes", "Art: Memes",
+                                  _item_script(tables["memes/index.html"], "/#memes")),
+        "videos/index.html": _page("Videos", "/#videos", "Art: Videos",
+                                   _item_script(tables["videos/index.html"], "/#videos")),
+        "art/index.html": _page("Art", "/", "Art",
+                                '<script>location.replace("/"+(location.search||"")+(location.hash||""));</script>'),
         "voices/index.html": _page("Voices", "/aeons/", "Aeons",
                                    '<script>location.replace("/aeons/"+(location.hash||""));</script>'),
     }

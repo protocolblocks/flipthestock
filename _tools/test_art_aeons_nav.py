@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the Art · Aeons · Events navigation, the /art/ gallery and filter markup,
+"""Checks the Art · Aeons · Events navigation, the homepage Art gallery and filter markup,
 the /aeons/ page, and the /memes/, /videos/, /voices/ redirect pages."""
 import re
 import sys
@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "_tools"))
 import build_voices  # noqa: E402
 import redirect_pages  # noqa: E402
 
-NAV_PAGES = ("index.html", "art/index.html", "aeons/index.html", "events/index.html",
+NAV_PAGES = ("index.html", "aeons/index.html", "events/index.html",
              "explained/index.html", "contact/index.html", "404.html")
 
 
@@ -31,7 +31,22 @@ class ThreeItemNavTests(unittest.TestCase):
             links = nav(read(page))
             self.assertIsNotNone(links, page)
             self.assertEqual([label for _, label in links], ["Art", "Aeons", "Events"], page)
-            self.assertEqual([href.split("/")[-2] for href, _ in links], ["art", "aeons", "events"], page)
+            self.assertEqual([href.split("/")[-2] for href, _ in links][1:], ["aeons", "events"], page)
+            art_href = links[0][0]
+            self.assertIn(art_href, ("./", "../", "../../", "/"), "%s: Art links to the homepage, got %s" % (page, art_href))
+
+    def test_art_is_current_on_homepage_and_piece_pages(self):
+        pages = ["index.html"] + [str(p.relative_to(ROOT)) for folder in ("memes", "videos")
+                                  for p in sorted((ROOT / folder).glob("*/index.html"))
+                                  if 'nav class="nav-links"' in p.read_text(encoding="utf-8")]
+        for page in pages:
+            self.assertRegex(read(page), r'<a href="(?:\./|(?:\.\./)+|/)" aria-current="page">Art</a>', page)
+
+    def test_footer_has_no_separate_home_link(self):
+        for page in NAV_PAGES:
+            foot = re.search(r'<footer class="site-foot">(.*?)</footer>', read(page), re.S).group(1)
+            self.assertNotIn(">Home</a>", foot, page)
+            self.assertRegex(foot, r'<a href="(?:\./|\.\./|/)">Art</a>', page)
 
     def test_detail_pages_use_three_item_nav(self):
         for folder in ("memes", "videos"):
@@ -56,14 +71,14 @@ class ThreeItemNavTests(unittest.TestCase):
 
 class ArtPageTests(unittest.TestCase):
     def setUp(self):
-        self.html = read("art/index.html")
+        self.html = read("index.html")
         self.block = re.search(r"<!-- baked:art-gallery -->(.*?)<!-- /baked:art-gallery -->", self.html, re.S).group(1)
 
     def test_gallery_holds_memes_and_videos(self):
         self.assertGreater(self.block.count('data-kind="meme"'), 0)
         self.assertGreater(self.block.count('data-kind="video"'), 0)
-        self.assertIn('href="../memes/', self.block)
-        self.assertIn('href="../videos/', self.block)
+        self.assertIn('href="memes/', self.block)
+        self.assertIn('href="videos/', self.block)
 
     def test_gallery_skips_gold_coin_memes(self):
         for name in ("birthday-invitation", "bitcoin-or-spx6900", "believers-on-the-map", "peaceful-life",
@@ -74,9 +89,12 @@ class ArtPageTests(unittest.TestCase):
         bar = re.search(r'<nav class="art-filters"[^>]*>(.*?)</nav>', self.html, re.S).group(1)
         self.assertEqual(re.findall(r'data-filter="([a-z]+)"[^>]*>([^<]+)</a>', bar),
                          [("all", "All"), ("memes", "Memes"), ("videos", "Videos")])
-        self.assertIn('href="/art/#memes"', bar)
-        self.assertIn('href="/art/#videos"', bar)
-        self.assertIn('src="../art.js', self.html)
+        self.assertIn('href="/#memes"', bar)
+        self.assertIn('href="/#videos"', bar)
+        self.assertIn('src="art.js', self.html)
+        for gone in ("home-hero", "home-memes", "home-videos", "home-voices", "arc-home"):
+            self.assertNotIn(gone, self.html, "homepage overview section %s should be gone" % gone)
+        self.assertEqual(self.block.count('data-kind="meme"') + self.block.count('data-kind="video"'), 42)
 
     def test_filter_script_reads_query_and_hash(self):
         js = read("art.js")
@@ -104,8 +122,9 @@ class AeonsPageTests(unittest.TestCase):
 
 class RedirectTests(unittest.TestCase):
     CASES = {
-        "memes/index.html": ("/art/#memes", "https://www.flipthestock.com/art/"),
-        "videos/index.html": ("/art/#videos", "https://www.flipthestock.com/art/"),
+        "memes/index.html": ("/#memes", "https://www.flipthestock.com/"),
+        "videos/index.html": ("/#videos", "https://www.flipthestock.com/"),
+        "art/index.html": ("/", "https://www.flipthestock.com/"),
         "voices/index.html": ("/aeons/", "https://www.flipthestock.com/aeons/"),
     }
 
@@ -116,6 +135,17 @@ class RedirectTests(unittest.TestCase):
             self.assertIn('<link rel="canonical" href="%s">' % canon, html, page)
             self.assertIn("location.replace(", html, page)
             self.assertIn('<a href="%s">' % target, html, page)
+
+    def test_art_redirect_keeps_query_and_hash(self):
+        self.assertIn('location.replace("/"+(location.search||"")+(location.hash||""))', read("art/index.html"))
+
+    def test_piece_pages_link_back_to_homepage_filters(self):
+        for folder, want in (("memes", "../../#memes"), ("videos", "../../#videos")):
+            for path in (ROOT / folder).glob("*/index.html"):
+                html = path.read_text(encoding="utf-8")
+                if "generated:" not in html:
+                    continue
+                self.assertIn('class="back" href="%s"' % want, html, str(path))
 
     def test_voices_redirect_keeps_handle_hash(self):
         self.assertIn('location.replace("/aeons/"+(location.hash||""))', read("voices/index.html"))
@@ -136,9 +166,9 @@ class RedirectTests(unittest.TestCase):
 
     def test_sitemap_lists_new_sections_not_redirects(self):
         xml = read("sitemap.xml")
-        for path in ("/art/", "/aeons/", "/events/", "/explained/"):
+        for path in ("/", "/aeons/", "/events/", "/explained/"):
             self.assertIn("<loc>https://www.flipthestock.com%s</loc>" % path, xml)
-        for path in ("/memes/", "/videos/", "/voices/"):
+        for path in ("/art/", "/memes/", "/videos/", "/voices/"):
             self.assertNotIn("<loc>https://www.flipthestock.com%s</loc>" % path, xml)
 
 

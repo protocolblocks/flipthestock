@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single source for the site chrome (FT-style header and footer).
+"""Single source for the site chrome (museum-gallery header and footer).
 
 Run from the repo root after editing the templates below:
     python3 _tools/sync_chrome.py
@@ -17,8 +17,7 @@ MEME_MARKER = "<!-- generated:meme"
 
 # file, link prefix, current nav label, newsletter input id, newsletter tag
 PAGES = [
-    ("index.html", "", None, "newsletter-email-home", "homepage"),
-    ("art/index.html", "../", "Art", "newsletter-email-art", "art"),
+    ("index.html", "", "Art", "newsletter-email-home", "homepage"),
     ("aeons/index.html", "../", "Aeons", "newsletter-email-aeons", "aeons"),
     ("events/index.html", "../", "Events", "newsletter-email-events", "events"),
     ("explained/index.html", "../", None, "newsletter-email-explained", "learn"),
@@ -33,7 +32,7 @@ NEWSLETTER_ENABLED = False
 # Art (all memes and videos), Aeons (the creators), Events. Explained lives in the footer.
 # Clicking FLIP THE STOCK returns to the homepage.
 NAV = [
-    ("Art", "art/"),
+    ("Art", ""),
     ("Aeons", "aeons/"),
     ("Events", "events/"),
 ]
@@ -50,21 +49,9 @@ def header(p, current, has_form, is_home=False):
     logo = '<a class="logo" href="%s">Flip the Stock</a>' % (p or "./")
     if is_home:
         logo = '<h1 class="logo-h1">%s</h1>' % logo
-    logo += '\n      <p class="mast-tagline">The art &amp; culture archive of the SPX6900 community</p>'
+    logo += '\n      <p class="mast-tagline">SPX6900 Art, Culture &amp; Community</p>'
     return '''<!-- chrome:header -->
   <header class="mast">
-    <div class="markets">
-      <div class="wrap markets-bar">
-        <p class="edition"></p>
-        <a class="ticker" href="https://www.coingecko.com/en/coins/spx6900" target="_blank" rel="noopener noreferrer" aria-label="SPX6900 price">
-          <span class="ticker-live" hidden>Live</span>
-          <span class="ticker-name">SPX6900</span>
-          <span class="ticker-price">—</span>
-          <span class="ticker-change" hidden></span>
-          <span class="ticker-source" hidden></span>
-        </a>
-      </div>
-    </div>
     <div class="wrap brand">
       %s%s
     </div>
@@ -99,8 +86,7 @@ def footer(p, has_form):
     ext = lambda href, text: '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (href, text)
     cols = "\n".join([
         col("Archive", [
-            a(r, "Home"),
-            a(p + "art/", "Art"),
+            a(r, "Art"),
             a(p + "aeons/", "Aeons"),
             a(p + "events/", "Events"),
             a(p + "explained/", "Explained"),
@@ -122,7 +108,7 @@ def footer(p, has_form):
 %s
       </nav>
       <div class="foot-print">
-        <p>Nothing here is an offer or financial advice. The token can go to zero. Prices in the top bar come from CoinGecko or DexScreener and may be delayed.</p>
+        <p>Nothing here is an offer or financial advice. The token can go to zero.</p>
         <p>© 2026 Flip the Stock. A user community site for SPX6900.</p>
       </div>
     </div>
@@ -210,7 +196,6 @@ ASSET_FILES = (
     "site.css",
     "library.js",
     "stacks.js",
-    "ticker.js",
     "learn-hero.js",
 )
 

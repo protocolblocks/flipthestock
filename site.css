@@ -58,19 +58,24 @@
 }
 
 :root {
-  --paper: #fff1e5;
-  --wheat: #f2dfce;
-  --ink: #33302e;
-  --muted: #66605c;
-  --line: #ccc1b7;
-  --claret: #990f3d;
-  --teal: #0d7680;
-  --navy: #262a33;
+  /* Museum gallery palette (John, December 22, 2026): warm gallery white,
+     stone surfaces, deep charcoal ink, hairline dividers. --claret and --teal
+     are kept as names for older rules but now resolve to ink and stone grey. */
+  --paper: #faf8f5;
+  --wheat: #f2efe9;
+  --stone: #efece6;
+  --ink: #181817;
+  --muted: #63605b;
+  --line: #e5e1d8;
+  --hairline: rgba(24, 24, 23, 0.10);
+  --bronze: #6b4f3a;
+  --claret: #181817;
+  --teal: #3f3d39;
+  --navy: #181817;
   --up: #3c6e4f;
   --serif: Newsreader, Georgia, serif;
   --sans: "Public Sans", "Segoe UI", sans-serif;
-  /* Wordmark: ft.com draws "FINANCIAL TIMES" as an SVG in Financier Display
-     (licensed). Frank Ruhl Libre 500 (OFL) is the closest open match. */
+  /* Wordmark: a refined high-contrast serif, Frank Ruhl Libre 500 (OFL). */
   --wordmark: "Frank Ruhl Libre", Newsreader, Georgia, serif;
   --wrap: 1180px;
 }
@@ -113,55 +118,6 @@ body > header, body > section, body > footer { width: 100%; }
    wordmark with Subscribe, uppercase section nav with a teal current marker.
    Markup comes from _tools/sync_chrome.py so every page matches. */
 .mast { position: static; background: var(--paper); border-bottom: 1px solid var(--line); }
-.markets { background: var(--navy); color: var(--paper); }
-.markets-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  min-height: 36px;
-  padding: 6px 0;
-}
-.edition { margin: 0; color: #d9cfc6; font-size: 12px; font-weight: 600; }
-.ticker {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: baseline;
-  gap: 0.2em 0.55em;
-  max-width: 100%;
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--paper);
-}
-.ticker:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
-.ticker-live, .ticker-source {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #d9cfc6;
-}
-.ticker-live::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 0.35em;
-  border-radius: 50%;
-  background: #d9cfc6;
-  vertical-align: 0.08em;
-}
-.ticker.is-live .ticker-live::before { background: #8fd1a2; }
-.ticker.is-delayed .ticker-live::before { background: #8a827a; }
-.ticker-name { letter-spacing: 0.04em; }
-.ticker-source { font-weight: 600; letter-spacing: 0.06em; }
-.ticker-price, .ticker-change { font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.ticker-change { padding: 1px 4px; border: 1px solid currentColor; }
-.ticker-change.is-up { color: #8fd1a2; }
-.ticker-change.is-down { color: #ff8aa8; }
 .brand {
   position: relative;
   display: flex;
@@ -1148,7 +1104,7 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
 }
 .meme-lead figcaption { padding: 22px 0 22px 24px; }
 .meme-lead .meme-title { font-size: 32px; line-height: 1.1; }
-.meme-lead button { aspect-ratio: 4 / 3; background: #f2dfce; }
+.meme-lead button { aspect-ratio: 4 / 3; background: var(--wheat); }
 
 /* Videos as an FT stream: rows with copy left, video right; the featured video spans the full width on top, text underneath. */
 .reel { display: block; min-width: 0; margin-top: 0; }
@@ -2084,8 +2040,6 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .learn-table code { font-size: 12px; word-break: break-all; }
   .doors { grid-template-columns: minmax(0, 1fr); }
   .frame, .frame-x { min-width: 0; max-width: 100%; }
-  .markets-bar { min-height: 32px; }
-  .edition { font-size: 11px; }
   .brand { justify-content: space-between; align-items: center; padding: 14px 0 12px; flex-wrap: wrap; gap: 8px 12px; }
   .logo { font-size: 36px; letter-spacing: 0; white-space: nowrap; flex-shrink: 0; }
   .brand-cta { position: static; transform: none; }
@@ -2117,8 +2071,8 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
     transition: opacity 0.15s ease;
     z-index: 1;
   }
-  .nav-bar::before { left: 0; background: linear-gradient(to right, var(--paper) 20%, rgba(255, 241, 229, 0)); }
-  .nav-bar::after { right: 0; background: linear-gradient(to left, var(--paper) 20%, rgba(255, 241, 229, 0)); }
+  .nav-bar::before { left: 0; background: linear-gradient(to right, var(--paper) 20%, rgba(250, 248, 245, 0)); }
+  .nav-bar::after { right: 0; background: linear-gradient(to left, var(--paper) 20%, rgba(250, 248, 245, 0)); }
   .nav-bar.nav-more-left::before { opacity: 1; }
   .nav-bar.nav-more-right::after { opacity: 1; }
   .page h1, .sec-head h1, .learn-lead h1 { font-size: 24px; }
@@ -2203,16 +2157,6 @@ main + .site-foot, dialog + .site-foot { margin-top: 48px; }
   .md-table .bar-col { min-width: 72px; width: 22%; }
   .chain .copy { margin-top: 4px; }
   .block, .page h1, .video, .meme { scroll-margin-top: 16px; }
-}
-/* The markets bar grows once the edition date and ticker have loaded.
-   These min-heights match that loaded height exactly, so the page does
-   not shift: 45px at 342–429px (360, 390 and similar phones), 48px at
-   341px and below. 430–640px stays 32px and tablet/desktop stays 36px. */
-@media (max-width: 429px) {
-  .markets-bar { min-height: 45px; }
-}
-@media (max-width: 341px) {
-  .markets-bar { min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
 
@@ -2975,7 +2919,7 @@ body.home .voices-strip .voices-strip-all { border-top: 0; padding-top: 0; }
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #f2dfce;
+  color: var(--wheat);
 }
 .edition-title {
   font-family: var(--serif);
@@ -3255,7 +3199,7 @@ a.weekly-credit-link:hover {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #f2dfce;
+  color: var(--wheat);
 }
 .aw-label {
   font-family: var(--serif);
@@ -3651,7 +3595,7 @@ body.home .week-brief + .ft-hero { margin-top: 24px; }
   border-radius: 50%;
   background: rgba(31, 29, 27, 0.72);
   border: 1.5px solid rgba(255, 241, 229, 0.55);
-  color: #fff1e5;
+  color: var(--paper);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4199,3 +4143,241 @@ body.home .week-brief + .ft-hero { margin-top: 24px; }
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
+
+/* ==========================================================================
+   Museum gallery redesign (John, December 22, 2026)
+   Warm-white / stone gallery: clean, airy, generous whitespace, no newspaper
+   chrome, refined serif masthead. Loaded last so it settles every page.
+   ========================================================================== */
+
+body { background: var(--paper); color: var(--ink); line-height: 1.5; }
+a:hover { color: var(--bronze); }
+::selection { background: #e8e2d6; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.skip { background: var(--ink); color: var(--paper); }
+
+/* --- Masthead: centred serif wordmark, quiet tagline, centred nav --- */
+.mast { background: var(--paper); border-bottom: 1px solid var(--hairline); }
+.brand {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 0 22px;
+}
+.logo {
+  font-family: var(--wordmark);
+  font-size: 60px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.mast-tagline {
+  margin: 14px 0 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-bar { border-top: 0; }
+.nav-links { justify-content: center; gap: 0 40px; padding: 0; }
+.nav-links a {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 0 14px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.nav-links a:hover { color: var(--ink); border-bottom-color: var(--hairline); }
+.nav-links a[aria-current="page"] { color: var(--ink); box-shadow: none; border-bottom-color: var(--ink); }
+
+/* --- Page rhythm --- */
+.page { padding: 48px 0 24px; }
+.arc-home { padding-top: 56px; padding-bottom: 88px; }
+.page h1, .sec-head h1, .learn-lead h1, .article h1 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.ft-tag, .kicker, .idx, .article-tag .ft-tag {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.sec-head { padding-bottom: 20px; margin-bottom: 36px; border-bottom: 1px solid var(--hairline); }
+.sec-head .dek, .dek { color: var(--muted); }
+.text-link, a.more, .back, a.credit, .credit-voice, .media-item .credit a,
+.media-item .credit .credit-voice, .nominator a, .event-cal .cal-link, .byline b {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(24, 24, 23, 0.28);
+  text-underline-offset: 3px;
+}
+.text-link:hover, a.more:hover, .back:hover, a.credit:hover, .event-cal .cal-link:hover { color: var(--bronze); }
+.col-head, .rail-block .ft-most-head, .rail-head {
+  border-top: 1px solid var(--hairline);
+  padding-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-head { border-top: 1px solid var(--hairline); padding-top: 14px; }
+.callout { border-left: 2px solid var(--ink); }
+
+/* --- Homepage spotlight --- */
+@media (min-width: 961px) { .arc-hero-grid { gap: 48px; grid-template-columns: minmax(0, 1.9fr) minmax(260px, 0.8fr); } }
+.arc-spotlight-media { border: 0; background: var(--stone); }
+.arc-play {
+  background: rgba(250, 248, 245, 0.92);
+  border: 1px solid rgba(24, 24, 23, 0.12);
+  color: var(--ink);
+}
+.arc-spotlight-media:hover .arc-play,
+.arc-video-frame:hover .arc-play {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.arc-spotlight-copy { padding-top: 24px; }
+.arc-spotlight-title { font-weight: 500; letter-spacing: -0.01em; }
+.arc-spotlight-title a:hover, .arc-ev-title a:hover, .arc-meme-title:hover, .arc-video-title a:hover { color: var(--bronze); }
+.arc-spotlight-note { color: #4a4844; }
+.arc-credit:hover { color: var(--bronze); }
+.arc-hero-rail { border-left: 1px solid var(--hairline); padding-left: 40px; gap: 28px; }
+.arc-rail-head { border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+.arc-rail-title { font-weight: 600; letter-spacing: 0.18em; font-size: 0.72rem; }
+.arc-more-link {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.arc-more-link:hover { color: var(--ink); }
+.arc-ev-item { border-bottom: 1px solid var(--hairline); padding: 16px 0; }
+.arc-ev-title { font-weight: 500; }
+.arc-colophon {
+  background: transparent;
+  border-top: 1px solid var(--hairline);
+  padding: 18px 0 0;
+}
+
+/* --- Homepage sections --- */
+.arc-section { margin-top: 88px; }
+.arc-memes-sec, .arc-voices-sec { border-top: 1px solid var(--hairline); padding-top: 36px; }
+.arc-sec-head { margin-bottom: 36px; align-items: flex-end; }
+.arc-sec-title { font-weight: 500; font-size: clamp(1.6rem, 2.4vw, 2rem); }
+
+/* --- Gallery works: unframed, generous gutters, wall-label captions --- */
+.arc-masonry { column-gap: 40px; }
+.arc-meme { margin: 0 0 52px; }
+.arc-meme-frame { border: 0; background: var(--stone); }
+.arc-meme-frame:hover { transform: none; box-shadow: none; }
+.arc-meme-frame img { transition: opacity 0.25s ease; }
+.arc-meme-frame:hover img { opacity: 0.92; }
+.arc-meme-cap { padding: 14px 0 0; gap: 6px; }
+.arc-meme-title { font-size: 1rem; line-height: 1.4; }
+.arc-meme-by, .art-by { font-size: 0.76rem; letter-spacing: 0.04em; color: var(--muted); }
+.art-kind { color: var(--muted); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+
+.arc-videos-band { background: transparent; border-top: 1px solid var(--hairline); padding: 36px 0 0; }
+.arc-video-grid { gap: 40px 32px; }
+.arc-video-frame { border: 0; background: var(--stone); }
+.arc-video-title { font-weight: 500; }
+
+.arc-voices-grid { gap: 32px 28px; }
+.arc-voice { border-top: 1px solid var(--hairline); padding-top: 18px; }
+.arc-voice-link:hover .arc-voice-handle { color: var(--bronze); }
+.arc-voice-desc { color: #4a4844; }
+
+/* --- Art archive --- */
+.art-page { padding-top: 56px; }
+.art-head { border-bottom: 1px solid var(--hairline); padding-bottom: 18px; margin-bottom: 44px; }
+.art-head h1 { font-size: 44px; }
+.art-filters { gap: 28px; }
+.art-filters a {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 2px 0 6px;
+  border-bottom: 1px solid transparent;
+}
+.art-filters a:hover { color: var(--ink); }
+.art-filters a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.art-page .art-nominate { border-top: 1px solid var(--hairline); color: var(--muted); }
+
+/* --- Aeons --- */
+.voices-grid .voice-entry { border-top: 1px solid var(--hairline); padding: 22px 0 24px; }
+.voices-grid .voice-entry:target,
+.voice-entry:target { background: var(--stone); box-shadow: -12px 0 0 var(--stone), 12px 0 0 var(--stone); }
+.voice-badge { background: var(--stone); border-color: var(--hairline); border-radius: 0; }
+.voice-latest-label { color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; font-size: 11px; }
+.voice-more summary { color: var(--ink); }
+.voices-sort button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -1px 0 var(--ink); }
+.voices-search-input { background: #fff; border-color: var(--line); }
+.voices-search-input:focus { border-color: var(--ink); }
+
+/* --- Events --- */
+.ev-next { border-top: 1px solid var(--ink); }
+.ev-countdown { color: var(--muted); }
+.ev-card { border-color: var(--hairline); }
+.ev-date { background: var(--stone); color: var(--ink); }
+.ev-date-mon { color: var(--muted); }
+
+/* --- Meme and video pages --- */
+.byline { border-color: var(--hairline); }
+.article-pic img, .shot img { background: var(--stone); }
+.ft-slice-head { background-image: none; border-top: 1px solid var(--hairline); }
+.share a, .share button { border-color: var(--line); }
+.share a:hover, .share button:hover { background: var(--ink); color: var(--paper); }
+
+/* --- Explained --- */
+.learn-toc { border-top: 1px solid var(--hairline); }
+.learn-toc a[aria-current="location"] { color: var(--ink); }
+.learn-toc a[aria-current="location"]::before { background: var(--ink); }
+
+/* --- Footer: quiet stone band instead of the dark newspaper footer --- */
+.site-foot {
+  margin-top: 72px;
+  background: var(--stone);
+  color: var(--muted);
+  border-top: 1px solid var(--hairline);
+}
+main + .site-foot, dialog + .site-foot { margin-top: 72px; }
+.foot-cols { padding: 48px 0 28px; }
+.foot-col h2 { color: var(--ink); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+.site-foot a { color: var(--muted); }
+.site-foot a:hover { color: var(--ink); }
+.foot-print { border-top: 1px solid var(--hairline); color: var(--muted); }
+.foot-strip { background: transparent; border-top: 1px solid var(--hairline); }
+.foot-strip-inner { color: var(--ink); min-height: 56px; }
+.site-foot .foot-logo, .site-foot .foot-logo:hover { color: var(--ink); font-size: 20px; letter-spacing: 0.08em; }
+
+@media (max-width: 980px) {
+  .brand { padding: 36px 0 16px; }
+  .logo { font-size: 44px; letter-spacing: 0.05em; }
+  .nav-links { justify-content: center; gap: 0 28px; }
+  .arc-hero-rail { border-left: 0; padding-left: 0; border-top: 1px solid var(--hairline); padding-top: 28px; }
+  .arc-section { margin-top: 64px; }
+}
+@media (max-width: 640px) {
+  .brand { padding: 28px 0 12px; }
+  .logo { font-size: 34px; letter-spacing: 0.04em; }
+  .mast-tagline { font-size: 10px; letter-spacing: 0.16em; margin-top: 10px; }
+  .nav-links { gap: 0 24px; }
+  .nav-links a { font-size: 11px; letter-spacing: 0.16em; }
+  .page { padding-top: 32px; }
+  .arc-home { padding-top: 28px; }
+  .art-head h1 { font-size: 34px; }
+  .arc-masonry { column-gap: 20px; }
+  .arc-meme { margin-bottom: 36px; }
+}
+

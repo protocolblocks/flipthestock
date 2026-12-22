@@ -1,6 +1,6 @@
-/* /art/ filter: All / Memes / Videos.
+/* Homepage Art gallery filter: All / Memes / Videos.
    Reads ?type=memes|videos first, then #memes|#videos, so direct links and the
-   old /memes/ and /videos/ redirects land on the right view. Filter clicks
+   old /art/, /memes/ and /videos/ redirects land on the right view. Filter clicks
    update the URL hash without reloading. */
 (function () {
   "use strict";

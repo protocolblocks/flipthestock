@@ -623,7 +623,7 @@ def page_html(
         url = "%s/videos/%s/" % (ORIGIN, slug)
         embed = x_embed_html(item) if x_post(item) else youtube_embed_html(item)
         back = "All videos"
-        back_href = "../../art/#videos"
+        back_href = "../../#videos"
         og_type = "video.other"
         key_fn = video_key
         input_id = "newsletter-email-video-%s" % slug
@@ -640,7 +640,7 @@ def page_html(
         url = "%s/memes/%s/" % (ORIGIN, slug)
         embed = meme_embed_html(item)
         back = "All memes"
-        back_href = "../../art/#memes"
+        back_href = "../../#memes"
         og_type = "article"
         key_fn = meme_key
         input_id = "newsletter-email-meme-%s" % slug
@@ -672,7 +672,7 @@ def page_html(
   <title>%s</title>
   <meta name="description" content="%s">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#fff1e5">
+  <meta name="theme-color" content="#faf8f5">
   <link rel="canonical" href="%s">
   %s
   <meta property="og:site_name" content="%s">
@@ -726,8 +726,6 @@ def page_html(
   %s
   <script src="../../library.js"></script>
   <script src="../../stacks.js"></script>
-  <script src="../../edition.js"></script>
-  <script src="../../ticker.js"></script>
   <script>
     if (typeof renderRail === "function") {
       renderRail(document.getElementById("media-rail"), "../../");

@@ -2627,7 +2627,7 @@
     }).join("");
   };
 
-  // /art/: every meme and video in one gallery, newest first. Gold-coin memes are
+  // Homepage Art gallery (/): every meme and video in one gallery, newest first. Gold-coin memes are
   // left out (site rule). Filtering (All / Memes / Videos) is handled by art.js.
   window.renderArt = function (root) {
     if (!root) return;
@@ -2654,12 +2654,12 @@
       var eager = index < 6;
       if (it.kind === "meme") {
         var meme = it.meme;
-        var href = memeHref(meme, "../memes/");
-        var credit = creatorCreditHtml(meme, "../");
+        var href = memeHref(meme, "memes/");
+        var credit = creatorCreditHtml(meme, "");
         var size = entrySize(meme);
         return '<figure class="arc-meme art-item" data-kind="meme">' +
           '<a class="arc-meme-frame" href="' + esc(href) + '">' +
-            imgTag({ src: "../memes/" + it.src, alt: meme.alt || meme.caption || "SPX6900 meme",
+            imgTag({ src: "memes/" + it.src, alt: meme.alt || meme.caption || "SPX6900 meme",
               className: "arc-meme-img", width: size.width, height: size.height, eager: eager }) +
           '</a>' +
           '<figcaption class="arc-meme-cap">' +
@@ -2671,8 +2671,8 @@
         '</figure>';
       }
       var video = it.video;
-      var vhref = videoHref(video, "../videos/");
-      var vcredit = creatorCreditHtml(video, "../");
+      var vhref = videoHref(video, "videos/");
+      var vcredit = creatorCreditHtml(video, "");
       var vsize = entrySize(video, 1280, 720);
       return '<figure class="arc-meme art-item art-item-video" data-kind="video">' +
         '<a class="arc-meme-frame art-video-frame" href="' + esc(vhref) + '" aria-label="Watch ' + esc(video.title) + '">' +

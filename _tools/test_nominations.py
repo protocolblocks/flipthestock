@@ -33,7 +33,7 @@ def nominator_span(handle: str) -> str:
 
 class NominationLines(unittest.TestCase):
     def test_art_page_invites_nominations(self):
-        page = "art/index.html"
+        page = "index.html"
         html = (ROOT / page).read_text()
         line = re.search(r'<p class="nominate[^"]*">(.*?)</p>', html, re.S)
         self.assertIsNotNone(line, page + ": nomination line present")
@@ -79,7 +79,7 @@ class NominatorField(unittest.TestCase):
         for folder in ("memes", "videos"):
             for page in (ROOT / folder).glob("*/index.html"):
                 self.assertNotIn('class="nominator"', page.read_text(), str(page))
-        for page in ("art/index.html", "index.html"):
+        for page in ("index.html",):
             self.assertNotIn('class="nominator"', (ROOT / page).read_text(), page)
 
     def _detail(self, kind, item, slug, items, slugs):
