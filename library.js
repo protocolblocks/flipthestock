@@ -50,6 +50,7 @@ window.STACKS = {
     "gg1nvestments",
     "gourmandalf",
     "grillapetrw",
+    "herbdon27753",
     "indocrypto_j",
     "inge__x__",
     "insight_voyager",
@@ -79,6 +80,7 @@ window.STACKS = {
     "spx6900",
     "spxaeon",
     "spxreigns",
+    "streetartaeon",
     "szelesmarton",
     "tracervibe",
     "wojakcto",
@@ -241,6 +243,28 @@ window.STACKS = {
       "quality": 6
     },
     {
+      "src": "wall/2026-12-13-alien-santa-banner.jpg",
+      "date": "2026-12-13",
+      "width": 745,
+      "height": 1280,
+      "alt": "A person in a green alien mascot costume, wearing a red Santa hat with white trim and a blue top, stands on a city pavement holding a white banner. The banner reads “SPX6900”, “Persist Forever” and “SPX6900 Flip the Stock Market”, with a QR code marked “Scan me” and “SPX6900”. Shop windows line the street behind.",
+      "caption": "An alien in a Santa hat holds up the SPX6900 banner on a city street.",
+      "credit": "Post on X · @herbdon27753",
+      "href": "https://x.com/herbdon27753/status/2132149713835098221",
+      "quality": 6
+    },
+    {
+      "src": "wall/2026-12-12-street-art-skate-ramp.jpg",
+      "date": "2026-12-12",
+      "width": 1206,
+      "height": 1162,
+      "alt": "A weathered concrete skate ramp covered in colourful graffiti at night, lit by a street lamp. A pink “SPX6900” logo sits above black stencilled text reading “Flip the Stock Market”, with “S&P 6900” and “Flip the System” below and the phrases “SPX6900”, “Flip the System” and “Flip the Stock Market” repeated in smaller letters.",
+      "caption": "SPX6900 street art lands on a graffiti-covered skate ramp.",
+      "credit": "Post on X · @Streetartaeon",
+      "href": "https://x.com/Streetartaeon/status/2131904765512515819",
+      "quality": 7
+    },
+    {
       "src": "wall/2026-12-11-believers-curve.jpg",
       "date": "2026-12-11",
       "width": 1000,
@@ -294,6 +318,17 @@ window.STACKS = {
       "credit": "Post on X · @Crypt0mer",
       "href": "https://x.com/Crypt0mer/status/2129112180436197769",
       "quality": 4
+    },
+    {
+      "src": "wall/2026-12-06-silver-haired-angel.jpg",
+      "date": "2026-12-06",
+      "width": 904,
+      "height": 1280,
+      "alt": "An anime illustration of a silver-haired angel with blue eyes, pointed ears and a gold laurel wreath, wearing a black suit, white shirt and black tie. She raises both open palms beside her head, and white wings spread behind her against a dark background.",
+      "caption": "A silver-haired angel in a black suit raises both hands.",
+      "credit": "Post on X · @MikeFlipthe500",
+      "href": "https://x.com/MikeFlipthe500/status/2129658412703379815",
+      "quality": 7
     },
     {
       "src": "wall/2026-12-04-billboard-truck.jpg",
@@ -461,7 +496,7 @@ window.STACKS = {
       "title": "Trust, persistence and memes in a glitching animated edit",
       "note": "Matt Beck, 22 December 2026. About a minute and a half. A grainy animated edit moving through blue static, a loading screen, clouds and a glowing light, dancing anime characters, and a gold SPX6900 coin in front of a classical columned building.",
       "credit": "Post on X · @Matthew_C_Beck",
-      "quality": 7,
+      "quality": 7
     },
     {
       "x": "https://x.com/CountryBitcoin/status/2133659418508075457",
@@ -472,7 +507,7 @@ window.STACKS = {
       "title": "An anime angel and a tattooed holder perform under a hanging studio mic",
       "note": "CountryBitcoin, 17 December 2026. About thirty seconds. A bright orange studio-backdrop edit in which a man with “SPX6900” across his forehead and “HODL” on his knuckles performs synchronised hand gestures beside an animated winged angel under a hanging condenser microphone, cut to a fast rap beat.",
       "credit": "Post on X · @CountryBitcoin",
-      "quality": 7,
+      "quality": 7
     },
     {
       "x": "https://x.com/gem_insider/status/2133234213306425567",
@@ -483,7 +518,7 @@ window.STACKS = {
       "title": "The stock market is very cooked, sung over a red heatmap",
       "note": "GEM INSIDER, 16 December 2026. About fifteen seconds. A retro, CRT-filtered meme in which a dancing chibi anime singer bounces in front of a heatmap of falling tech stocks to a synthesised chorus of “the stock market is very cooked”, before the screen turns pink and flashes “we will win, of course we win”.",
       "credit": "Post on X · @gem_insider",
-      "quality": 4,
+      "quality": 4
     },
     {
       "x": "https://x.com/CountryBitcoin/status/2132898392862818370",
@@ -494,7 +529,7 @@ window.STACKS = {
       "title": "A hall of SPX6900 clones, one standing still",
       "note": "CountryBitcoin, 15 December 2026. About thirty seconds. An AI-generated edit in which a man with “spx6900” written across his forehead turns to face a cavernous hall of identical clones, who headbang in unison when the beat drops while one in the centre stays perfectly still.",
       "credit": "Post on X · @CountryBitcoin",
-      "quality": 7,
+      "quality": 7
     },
     {
       "x": "https://x.com/Azurik27/status/2132648843695239309",
@@ -505,7 +540,7 @@ window.STACKS = {
       "title": "Bitcoin pins Warren Buffett, then a leap of faith",
       "note": "Azurik, 14 December 2026. About eight seconds. A wrestling edit in which a Bitcoin-headed fighter pins a Warren Buffett figure labelled “Standard & Poor’s 500”, before a wrestler leaps from the top of a steel cage towards a crowd captioned “Crypto Twitter”.",
       "credit": "Post on X · @Azurik27",
-      "quality": 5,
+      "quality": 5
     },
     {
       "x": "https://x.com/MustStopMurad/status/2132170520493785471",
@@ -516,7 +551,7 @@ window.STACKS = {
       "title": "Six-nine believers, set to a song",
       "note": "Murad, 13 December 2026. About two and a half minutes. An anime-styled music-video edit credited to @arcane_vault, set to an auto-tuned track whose lyrics run as subtitles (“I believe in somethin’”, “six-nine believers ain’t no chart”), closing on a glitching “Flip the stock market” card.",
       "credit": "Post on X · @MustStopMurad",
-      "quality": 9,
+      "quality": 9
     },
     {
       "x": "https://x.com/MustStopMurad/status/2131123954639376464",
@@ -527,7 +562,7 @@ window.STACKS = {
       "title": "Murad’s supercycle speech, recut as a manifesto",
       "note": "Murad, 10 December 2026. About a minute and forty seconds. An edit by @STPC_Pro that sets lines from his TOKEN2049 talk against film and anime clips and street footage of SPX6900 holders, building to the claim that a memecoin will flip the entire stock market.",
       "credit": "Post on X · @MustStopMurad",
-      "quality": 6,
+      "quality": 6
     },
     {
       "x": "https://x.com/_czarcan_/status/2130825557885784559",
@@ -538,7 +573,7 @@ window.STACKS = {
       "title": "Quantum fears, then a megaphone",
       "note": "_czarcan_, 9 December 2026. About a minute. A glitch-styled edit that sets news clips on Bitcoin and quantum-computing fears against dancing Aeons, Warren Buffett and the SPX6900 coin, and ends with Murad shouting “It’s going to 69 trillion” through a megaphone.",
       "credit": "Post on X · @_czarcan_",
-      "quality": 5,
+      "quality": 5
     },
     {
       "x": "https://x.com/MustStopMurad/status/2130395194805657938",
@@ -549,7 +584,7 @@ window.STACKS = {
       "title": "An SPX6900 billboard truck, by day",
       "note": "Murad, 8 December 2026. About twenty seconds. Street footage of a truck with LED screens parked outside a shopping centre, cycling through an SPX6900 QR code, the “flip the stock market” tagline and images of Warren Buffett, posted with the line “It will be everywhere, and the world will readjust.”",
       "credit": "Post on X · @MustStopMurad",
-      "quality": 6,
+      "quality": 6
     },
     {
       "x": "https://x.com/don_ninguno/status/2129990992640249879",
@@ -560,7 +595,7 @@ window.STACKS = {
       "title": "Spread the goodness, then flip the stock market",
       "note": "don_ninguno, 7 December 2026. About a minute. A speaker on sharing one’s goodness with everyone, cut with nature footage and closing on a call to join in and flip the stock market.",
       "credit": "Post on X · @don_ninguno",
-      "quality": 6,
+      "quality": 6
     },
     {
       "x": "https://x.com/sebstrail/status/2129676122577334582",
@@ -571,7 +606,18 @@ window.STACKS = {
       "title": "A public service announcement for the AeonTerminal",
       "note": "sebstrail, 6 December 2026. About three minutes and twenty seconds. A costumed skit, billed as a “Mike Flip The Stocks Exclusive”, recommending the AeonTerminal, a community web portal built by @MikeFlipthe500.",
       "credit": "Post on X · @sebstrail",
-      "quality": 5,
+      "quality": 5
+    },
+    {
+      "x": "https://x.com/1watchoholics/status/2129326689716945060",
+      "poster": "videos/posters/2026-12-05-spx6900-licence-plate.jpg",
+      "date": "2026-12-05",
+      "width": 675,
+      "height": 1200,
+      "title": "An SPX6900 licence plate on a black Mercedes",
+      "note": "1watchoholics, 5 December 2026. About fourteen seconds. A close-up of the rear of a glossy black Mercedes, its Ontario licence plate reading “SPX6900” in blue letters inside a Modena Fine Cars frame.",
+      "credit": "Post on X · @1watchoholics",
+      "quality": 6
     },
     {
       "x": "https://x.com/1watchoholics/status/2128641602818379938",
@@ -582,7 +628,7 @@ window.STACKS = {
       "title": "An SPX6900 billboard truck, by night",
       "note": "1watchoholics, 3 December 2026. About twenty-six seconds. A truck with lit screens on its sides, one showing an SPX6900 QR code and the other anime-style artwork with lines from the community’s “flip the stock market” verse, filmed on a palm-lined street.",
       "credit": "Post on X · @1watchoholics",
-      "quality": 7,
+      "quality": 7
     },
     {
       "x": "https://x.com/gourmandalf/status/2128105680133410952",
@@ -593,7 +639,7 @@ window.STACKS = {
       "title": "Warren Buffett, in SPX6900 colours",
       "note": "Gourmandalf, 2 December 2026. About forty-nine seconds. An edit of Warren Buffett beside the SPX6900 logo, posted with the caption “RIP” and the community’s motto, “Stop trading and believe in something”, after his death at 96 was reported.",
       "credit": "Post on X · @gourmandalf",
-      "quality": 6,
+      "quality": 6
     },
     {
       "x": "https://x.com/xOllywood35/status/2127771217583128775",
@@ -604,7 +650,7 @@ window.STACKS = {
       "title": "Three minutes from Sunday’s Space",
       "note": "xOllywood35, 1 December 2026. About three minutes and twenty seconds. A cut from Sunday’s SPX6900 Space on X, posted as the poster’s case for holding and buying steadily.",
       "credit": "Post on X · @xOllywood35",
-      "quality": 3,
+      "quality": 3
     },
     {
       "x": "https://x.com/GrillapeTRW/status/2127361894482682124",
@@ -615,7 +661,7 @@ window.STACKS = {
       "title": "SPX6900 heads to Art Basel",
       "note": "GrillapeTRW, 30 November 2026. About twenty seconds. A vertical clip counting down five days to an SPX6900 party during Art Basel in Miami on 4 December, cut with community memes.",
       "credit": "Post on X · @GrillapeTRW",
-      "quality": 6,
+      "quality": 6
     },
     {
       "x": "https://x.com/INGE__X__/status/2126986694318530706",
@@ -626,7 +672,7 @@ window.STACKS = {
       "title": "A fixed supply, divided among a growing number of believers",
       "note": "INGE, 29 November 2026. About twenty-three seconds. Splits 931 million tokens among one, ten and a hundred million hypothetical holders, assuming equal shares.",
       "credit": "Post on X · @INGE__X__",
-      "quality": 7,
+      "quality": 7
     },
     {
       "id": "ap49upiNLQ8",
@@ -650,6 +696,17 @@ window.STACKS = {
       "quality": 4
     },
     {
+      "x": "https://x.com/realcryptocow/status/2126189773618389079",
+      "poster": "videos/posters/2026-11-26-extreme-focus-one-track-mind.jpg",
+      "date": "2026-11-26",
+      "width": 1200,
+      "height": 1200,
+      "title": "Extreme focus, one track mind, in a glitching anime portrait",
+      "note": "realcryptocow, 26 November 2026. About three seconds. A glitch-art anime portrait of a white-haired figure whose face is covered by four stacked eyes spelling “6900”, framed by columns of red and blue symbols and percentages against black.",
+      "credit": "Post on X · @realcryptocow",
+      "quality": 7
+    },
+    {
       "x": "https://x.com/MustStopMurad/status/2124964992277446975",
       "poster": "videos/posters/2026-11-23-only-seen-it-with-bitcoin.jpg",
       "date": "2026-11-24",
@@ -658,7 +715,7 @@ window.STACKS = {
       "title": "Murad has only seen this once before, with Bitcoin",
       "note": "MustStopMurad, 23 November 2026. About fifty-three seconds. The clip sets SPX6900 next to Bitcoin, with credit to @STPC_Pro and @Cryptic_Mang.",
       "credit": "Post on X · @MustStopMurad",
-      "quality": 9,
+      "quality": 9
     },
     {
       "id": "tdh4QMHkXMU",

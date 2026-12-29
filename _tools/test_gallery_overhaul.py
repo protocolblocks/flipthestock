@@ -84,9 +84,13 @@ class GalleryOverhaulTests(unittest.TestCase):
         self.assertNotIn("<iframe", hero)
         css = read("site.css")
         self.assertIn("@keyframes art-hero-zoom", css)
-        self.assertRegex(css, r"art-hero-zoom\s*\{\s*from \{ transform: scale\(1\); \}\s*to \{ transform: scale\(1\.06\); \}")
-        self.assertRegex(css, r"img\.art-hero-media \{ animation: art-hero-zoom 20s")
-        self.assertIn("img.art-hero-media { animation: none; transform: none; }", css)
+        # Ken Burns: the image zooms from 1 to 1.1 over 24s inside a still matted frame.
+        self.assertRegex(css, r"art-hero-zoom\s*\{\s*from \{ transform: scale\(1\); \}\s*to \{ transform: scale\(1\.1\); \}")
+        self.assertRegex(css, r"\.art-hero-zoom > img\.art-hero-media \{[^}]*animation: art-hero-zoom 24s ease-in-out")
+        self.assertRegex(css, r"\.art-hero-zoom \{[^}]*overflow: hidden;")
+        self.assertIn('class="art-hero-mat"', hero)
+        self.assertIn('class="art-hero-zoom"', hero)
+        self.assertIn(".art-hero-zoom > img.art-hero-media { animation: none; transform: none; }", css)
 
     def test_viewing_room_controls(self):
         js = read("gallery.js")

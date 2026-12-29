@@ -53,7 +53,10 @@
 
   function heroMediaHtml(p) {
     var dims = (p.width && p.height) ? ' width="' + p.width + '" height="' + p.height + '"' : "";
-    return '<img class="art-hero-media" src="' + esc(p.image) + '" alt="' + esc(p.alt) + '"' + dims + ' decoding="async" fetchpriority="high">';
+    // The mat (padding, border, background, shadow) sits on the still frame; the image zooms inside it.
+    return '<span class="art-hero-mat"><span class="art-hero-zoom">' +
+      '<img class="art-hero-media" src="' + esc(p.image) + '" alt="' + esc(p.alt) + '"' + dims + ' decoding="async" fetchpriority="high">' +
+      "</span></span>";
   }
 
   function setupHero() {
@@ -88,11 +91,44 @@
       var mast = document.querySelector("header.mast");
       var mastH = mast ? Math.round(mast.getBoundingClientRect().height) : 0;
       var vh = window.innerHeight || docEl.clientHeight;
-      hero.style.setProperty("--hero-h", Math.max(320, vh - mastH) + "px");
+      var firstItem = gallery && gallery.querySelector(".art-item");
+      var heroBottom = hero.getBoundingClientRect().bottom;
+      var aboveItem = firstItem ? Math.max(0, Math.round(firstItem.getBoundingClientRect().top - heroBottom)) : 120;
+      var peek = 75;
+      var heroH = Math.max(260, Math.round(vh - mastH - aboveItem - peek));
+      hero.style.setProperty("--hero-h", heroH + "px");
+
+      var zoom = hero.querySelector(".art-hero-zoom");
+      var mat = hero.querySelector(".art-hero-mat");
+      var img = hero.querySelector("img.art-hero-media");
+      if (zoom && mat) {
+        var ar = (pick.width && pick.height)
+          ? (pick.width / pick.height)
+          : (img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1);
+        var st = window.getComputedStyle(stage);
+        var mt = window.getComputedStyle(mat);
+        var lb = window.getComputedStyle(label);
+        var padY = (parseFloat(st.paddingTop) || 0) + (parseFloat(st.paddingBottom) || 0);
+        var padX = (parseFloat(st.paddingLeft) || 0) + (parseFloat(st.paddingRight) || 0);
+        var matX = (parseFloat(mt.paddingLeft) || 0) + (parseFloat(mt.paddingRight) || 0) +
+          (parseFloat(mt.borderLeftWidth) || 0) + (parseFloat(mt.borderRightWidth) || 0);
+        var matY = (parseFloat(mt.paddingTop) || 0) + (parseFloat(mt.paddingBottom) || 0) +
+          (parseFloat(mt.borderTopWidth) || 0) + (parseFloat(mt.borderBottomWidth) || 0);
+        var labelH = label.getBoundingClientRect().height + (parseFloat(lb.marginTop) || 0);
+        var maxH = Math.max(120, Math.floor(heroH - padY - labelH - matY));
+        var maxW = Math.max(120, Math.floor(Math.min((stage.clientWidth || docEl.clientWidth) - padX, 1180) - matX));
+        var w = Math.min(maxW, maxH * ar);
+        var h = w / ar;
+        zoom.style.width = Math.round(w) + "px";
+        zoom.style.height = Math.round(h) + "px";
+      }
     }
     sizeHero();
+    window.addEventListener("load", sizeHero);
     window.addEventListener("resize", sizeHero);
     window.addEventListener("orientationchange", sizeHero);
+    var heroImg = hero.querySelector("img.art-hero-media");
+    if (heroImg && (!pick.width || !pick.height)) heroImg.addEventListener("load", sizeHero);
 
     if (reduceMotion) {
       hero.classList.add("art-hero-still");
@@ -102,9 +138,9 @@
     var ticking = false;
     function progress() {
       ticking = false;
-      var rect = hero.getBoundingClientRect();
-      var travel = hero.offsetHeight - stage.parentNode.offsetHeight;
-      var p = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
+      var travel = Math.max(1, hero.offsetHeight);
+      var y = window.pageYOffset || docEl.scrollTop || 0;
+      var p = Math.min(1, Math.max(0, y / travel));
       // Ease in and out so the shrink starts gently and settles gently.
       var eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       hero.style.setProperty("--p", eased.toFixed(4));
@@ -132,8 +168,14 @@
       });
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
     function watch() {
+      var vh = window.innerHeight || docEl.clientHeight;
       Array.prototype.forEach.call(gallery.querySelectorAll(".art-item"), function (item) {
         if (item.classList.contains("is-hung") || item.getAttribute("data-reveal") === "on") return;
+        var rect = item.getBoundingClientRect();
+        if (rect.height && rect.top < vh && rect.bottom > 0) {
+          item.classList.add("is-hung");
+          return;
+        }
         item.setAttribute("data-reveal", "on");
         io.observe(item);
       });
@@ -402,6 +444,31 @@
       event.preventDefault();
       open(fig);
     });
+
+    // The opening piece opens the viewing room on that piece, like a gallery piece.
+    // The small "View piece" link in the hero label still goes to the piece page.
+    // Enter on the focused hero link fires a click, so the keyboard works too.
+    var heroLink = document.querySelector("#art-hero .art-hero-link");
+    function heroFigure() {
+      if (!heroLink) return null;
+      var href = heroLink.getAttribute("href");
+      var figs = Array.prototype.slice.call(gallery.querySelectorAll(".art-item"));
+      for (var i = 0; i < figs.length; i++) {
+        var frame = figs[i].querySelector(".arc-meme-frame");
+        if (frame && frame.getAttribute("href") === href) return figs[i];
+      }
+      return null;
+    }
+    if (heroLink) {
+      heroLink.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        var fig = heroFigure();
+        if (!fig) return;
+        event.preventDefault();
+        open(fig);
+        opener = heroLink;
+      });
+    }
 
     closeBtn.addEventListener("click", close);
     prevBtn.addEventListener("click", function () { show(index - 1); });

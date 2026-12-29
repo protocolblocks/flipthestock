@@ -55,12 +55,12 @@ class CentredFooterTests(unittest.TestCase):
 
 
 class GalleryOrderTests(unittest.TestCase):
-    def test_gallery_has_52_works(self):
+    def test_gallery_has_57_works(self):
         figs = gallery_figures()
-        self.assertEqual(len(figs), 52)
+        self.assertEqual(len(figs), 57)
         kinds = [re.search(r'data-kind="(\w+)"', f).group(1) for f in figs]
-        self.assertEqual(kinds.count("meme"), 27)
-        self.assertEqual(kinds.count("video"), 25)
+        self.assertEqual(kinds.count("meme"), 30)
+        self.assertEqual(kinds.count("video"), 27)
 
     def test_baked_markup_keeps_newest_first_dom_order(self):
         hrefs = [re.search(r'href="([^"]+)"', f).group(1) for f in gallery_figures()]

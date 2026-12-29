@@ -132,7 +132,7 @@ class PiecePageTests(unittest.TestCase):
 
     def test_prev_next_follows_gallery_order(self):
         order = gallery_order()
-        self.assertEqual(len(order), 52)
+        self.assertEqual(len(order), 57)
         pos = {href: i for i, (_, href) in enumerate(order)}
         titles = {}
         for kind, href in order:
@@ -159,7 +159,7 @@ class PiecePageTests(unittest.TestCase):
                 else:
                     self.assertIsNone(m, "%s should omit %s" % (href, rel))
             self.assertLess(html.index('class="article-foot"'), html.index('class="art-pager"'), href)
-        self.assertEqual(checked, 52)
+        self.assertEqual(checked, 57)
 
 
 if __name__ == "__main__":
