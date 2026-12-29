@@ -326,7 +326,7 @@
       if (p.kind === "video" && p.youtube) {
         var id = encodeURIComponent(p.youtube);
         return '<iframe class="art-room-media art-room-embed" src="https://www.youtube-nocookie.com/embed/' + id +
-          '?autoplay=1&mute=1&loop=1&playlist=' + id + '&playsinline=1&rel=0" title="' + esc(p.alt) +
+          '?autoplay=1&loop=1&playlist=' + id + '&playsinline=1&rel=0" title="' + esc(p.alt) +
           '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
       }
       return '<img class="art-room-media" src="' + esc(p.image) + '" alt="' + esc(p.alt) + '"' + dims + ' decoding="async">';
