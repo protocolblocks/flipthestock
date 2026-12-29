@@ -90,6 +90,8 @@ function need(name) {
 const jobs = {
   "index.html": [
     ["art-gallery", "renderArt", []],
+    ["art-day-count", "renderArtDayCount", [""]],
+    ["year-strip", "renderArtYearStrip", [""]],
   ],
   "wall/index.html": [
     ["year-wall", "renderArtWall", ["../"]],

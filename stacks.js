@@ -350,7 +350,7 @@
   function standingItemHtml(event) {
     var host = hostHtml(event);
     var links = eventLinks(event);
-    return '<article class="event">' +
+    return '<article class="event' + (event.type === "in-person" ? " ev-in-person" : " ev-online") + '">' +
       '<p class="kicker">' + esc(typeLabel(event)) + '</p>' +
       '<h2>' + esc(event.title || "Gathering") + '</h2>' +
       (host ? '<p class="credit">Hosted by ' + host + '</p>' : "") +
@@ -491,7 +491,7 @@
       if (t) whenBits.push(esc(t));
     }
     var place = event.location ? esc(event.location) : (event.type === "online" ? "Online on X" : "");
-    return '<article class="ev-card' + (quiet ? " ev-card-quiet" : "") + '" data-event="' + esc(event.id || "") + '">' +
+    return '<article class="ev-card' + (quiet ? " ev-card-quiet" : "") + (event.type === "in-person" ? " ev-in-person" : " ev-online") + '" data-event="' + esc(event.id || "") + '">' +
       dateBlockHtml(event) +
       '<div class="ev-card-body">' +
       '<p class="kicker">' + flag + esc(typeLabel(event)) + '</p>' +
@@ -512,8 +512,9 @@
     var flag = event.inferred ? '<span class="flag">Expected</span>' : "";
     var t = event.when_label ? esc(String(event.when_label).replace(/^[^,]+,\s*/, "")) : esc(eventLocalTime(event));
     var place = event.location ? esc(event.location) : (event.type === "online" ? "Online on X" : "");
-    return '<section class="ev-next" aria-label="Next up">' +
+    return '<section class="ev-next' + (event.type === "in-person" ? " ev-in-person" : " ev-online") + '" aria-label="Next up">' +
       '<div class="ev-next-when">' +
+      dateBlockHtml(event) +
       '<p class="ft-tag">Next up</p>' +
       '<p class="ev-countdown" data-start="' + esc(event.start || "") + '">' + esc(countdownText(event)) + '</p>' +
       (parts ? '<p class="ev-next-date">' + esc(parts.full) + '</p>' : "") +
@@ -2857,6 +2858,58 @@
     }).join("");
     root.setAttribute("data-days", String(dayCount));
     root.setAttribute("data-filled", String(filled));
+  };
+
+  // Homepage pointers to The Year in Art (December 29, 2026): a quiet day
+  // counter by the filters and a thin strip of the year so far after the gallery.
+  function artYearSpan(prefix) {
+    var pieces = window.artPieces(prefix || "").filter(function (p) { return !!p.day; });
+    if (!pieces.length) return null;
+    var byDay = {};
+    var first = pieces[0].day;
+    var last = pieces[0].day;
+    pieces.forEach(function (p) {
+      (byDay[p.day] = byDay[p.day] || []).push(p);
+      if (p.day < first) first = p.day;
+      if (p.day > last) last = p.day;
+    });
+    var start = new Date(Date.UTC(+first.slice(0, 4), +first.slice(5, 7) - 1, +first.slice(8, 10)));
+    var lastDate = new Date(Date.UTC(+last.slice(0, 4), +last.slice(5, 7) - 1, +last.slice(8, 10)));
+    var day = Math.round((lastDate - start) / 86400000) + 1;
+    var total = 365;
+    while (day > total) total += 365;
+    return { byDay: byDay, start: start, day: day, total: total };
+  }
+
+  window.renderArtDayCount = function (root, prefix) {
+    if (!root) return;
+    var span = artYearSpan(prefix);
+    if (!span) { root.innerHTML = ""; return; }
+    root.innerHTML = '<a class="art-day-link" href="' + esc(prefix || "") + 'wall/">Day ' + span.day + " of " + span.total +
+      '<span class="art-day-sep" aria-hidden="true"> \u00b7 </span><span class="art-day-see">See the year</span></a>';
+  };
+
+  window.renderArtYearStrip = function (root, prefix) {
+    if (!root) return;
+    prefix = prefix || "";
+    var span = artYearSpan(prefix);
+    if (!span) { root.innerHTML = ""; return; }
+    var tiles = [];
+    var d = new Date(span.start.getTime());
+    for (var i = 0; i < span.total; i++) {
+      var list = span.byDay[wallIso(d)] || [];
+      if (list.length) {
+        tiles.push('<span class="year-strip-tile is-filled"><img src="' + esc(list[0].image) + '" alt="" loading="lazy" decoding="async"></span>');
+      } else if (i < span.day) {
+        tiles.push('<span class="year-strip-tile is-missed"></span>');
+      } else {
+        tiles.push('<span class="year-strip-tile"></span>');
+      }
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+    root.innerHTML = '<a class="year-strip-link" href="' + esc(prefix) + 'wall/" aria-label="The Year in Art, day ' + span.day + " of " + span.total + '">' +
+      '<span class="year-strip-tiles" aria-hidden="true">' + tiles.join("") + "</span>" +
+      '<span class="year-strip-caption">The Year in Art</span></a>';
   };
 
 })();

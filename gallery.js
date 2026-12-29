@@ -8,7 +8,6 @@
 (function () {
   "use strict";
   var gallery = document.getElementById("art-gallery");
-  if (!gallery) return;
   var docEl = document.documentElement;
   var reduceMotion = false;
   try { reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
@@ -349,7 +348,82 @@
     }, { passive: true });
   }
 
-  setupHero();
-  setupReveal();
-  setupLightbox();
+  /* ---------- Scroll hint on the opening piece ---------- */
+  function setupScrollHint() {
+    var hero = document.getElementById("art-hero");
+    var hint = hero && hero.querySelector(".art-scroll-hint");
+    if (!hint) return;
+    function update() {
+      var y = window.pageYOffset || docEl.scrollTop || 0;
+      hint.classList.toggle("is-hidden", y > 24);
+    }
+    hint.addEventListener("click", function (event) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var target = document.getElementById("art-gallery");
+      if (!target) return;
+      event.preventDefault();
+      var mast = document.querySelector("header.mast");
+      // Land at the top of the gallery section, below the opening piece's scroll travel.
+      var top = hero.getBoundingClientRect().bottom + (window.pageYOffset || 0);
+      if (hero.classList.contains("art-hero-still")) top = target.getBoundingClientRect().top + (window.pageYOffset || 0) - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  /* ---------- Fade in Aeons and Events as they enter the viewport ---------- */
+  function setupWallReveal() {
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+    var items = Array.prototype.slice.call(document.querySelectorAll(
+      ".voices-grid .voice-entry, #stack .ev-next, #stack .ev-card, #stack .ev-regulars .event, #stack .ev-month"
+    ));
+    if (!items.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-hung");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+    items.forEach(function (item) {
+      // Anything already on screen, or reached by a #handle link, shows straight away.
+      var rect = item.getBoundingClientRect();
+      if (rect.top < (window.innerHeight || docEl.clientHeight) && rect.bottom > 0) {
+        item.classList.add("is-hung");
+        return;
+      }
+      item.classList.add("wall-pending");
+      io.observe(item);
+    });
+    function revealTarget() {
+      var id = String(location.hash || "").slice(1);
+      var t = id && document.getElementById(id);
+      if (t) { t.classList.add("is-hung"); t.classList.remove("wall-pending"); }
+    }
+    window.addEventListener("hashchange", revealTarget);
+    revealTarget();
+    // Sorting, searching or paging can bring a pending piece into view without scrolling.
+    document.addEventListener("click", function () { setTimeout(showVisible, 60); });
+    document.addEventListener("input", function () { setTimeout(showVisible, 60); });
+    function showVisible() {
+      items.forEach(function (item) {
+        if (!item.classList.contains("wall-pending") || item.hidden) return;
+        var rect = item.getBoundingClientRect();
+        if (rect.height && rect.top < (window.innerHeight || docEl.clientHeight) && rect.bottom > 0) {
+          item.classList.add("is-hung");
+          item.classList.remove("wall-pending");
+          io.unobserve(item);
+        }
+      });
+    }
+  }
+
+  if (gallery) {
+    setupHero();
+    setupReveal();
+    setupLightbox();
+    setupScrollHint();
+  }
+  setupWallReveal();
 })();

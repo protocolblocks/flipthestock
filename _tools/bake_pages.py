@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RENDERER = Path(__file__).resolve().parent / "bake_render.js"
 
 PAGES = {
-    "index.html": ["art-gallery"],
+    "index.html": ["art-gallery", "art-day-count", "year-strip"],
     "wall/index.html": ["year-wall"],
     "events/index.html": ["stack"],
 }

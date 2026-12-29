@@ -157,6 +157,37 @@ def media_handle(entry: dict) -> str:
     return ""
 
 
+def video_image(video: dict) -> str:
+    """Thumbnail for a video: its local poster, else the YouTube still."""
+    poster = str(video.get("poster") or "")
+    if poster and re.fullmatch(r"[A-Za-z0-9_./-]+", poster) and ".." not in poster:
+        return "../" + poster
+    ident = media_pages.youtube_id(video)
+    if ident:
+        return "https://i.ytimg.com/vi/%s/hqdefault.jpg" % ident
+    return ""
+
+
+def featured_work_html(rec: dict) -> str:
+    """One small matted thumbnail of the Aeon's newest featured piece, beside the portrait."""
+    items = [("meme", m) for m in rec["memes"]] + [("video", v) for v in rec["videos"]]
+    items = [it for it in items if it[1].get("image")]
+    if not items:
+        return ""
+    # Newest first; on the same day a meme comes before a video, matching the lists below.
+    items.sort(key=lambda it: (str(it[1].get("date") or ""), it[0] == "meme"), reverse=True)
+    kind, item = items[0]
+    folder = "memes" if kind == "meme" else "videos"
+    label = "Featured meme" if kind == "meme" else "Featured video"
+    title = str(item.get("title") or "")
+    return (
+        '<a class="voice-work voice-work-%s" href="../%s/%s/" aria-label="%s: %s">'
+        '<span class="voice-work-frame"><img src="%s" alt="" loading="lazy" decoding="async"></span>'
+        '<span class="voice-work-label">%s</span></a>'
+        % (kind, folder, esc(item["slug"]), esc(label), esc(title), esc(item["image"]), esc(label))
+    )
+
+
 def collect(stacks: dict | None = None) -> list[dict]:
     """Collect creator records from memes and videos, newest first."""
     stacks = stacks if stacks is not None else load_stacks()
@@ -176,6 +207,7 @@ def collect(stacks: dict | None = None) -> list[dict]:
             "slug": slug,
             "title": str(meme.get("caption") or "").strip(),
             "date": date,
+            "image": ("../memes/" + media_pages.meme_key(meme)) if media_pages.meme_key(meme) else "",
         }))
     for video in videos:
         slug = video_slugs.get(media_pages.video_key(video))
@@ -187,6 +219,7 @@ def collect(stacks: dict | None = None) -> list[dict]:
             "slug": slug,
             "title": str(video.get("title") or "").strip(),
             "date": date,
+            "image": video_image(video),
         }))
 
     appearances.sort(key=lambda row: row[0], reverse=True)
@@ -307,8 +340,10 @@ def entries_html(records: list[dict], descriptions: dict[str, str], shots: set) 
         body = media_html(rec, "meme") + media_html(rec, "video")
         out.append(
             '        <li class="voice-entry" id="%s" data-newest="%d" data-count="%d" data-name="%s" data-date="%s" data-search="%s">\n'
-            '          <div class="voice-top">%s\n'
-            '            <h2 class="voice-handle"><a class="voice-self" href="#%s">@%s</a> %s</h2>\n'
+            '          <div class="voice-hang"><span class="voice-frame">%s</span>%s</div>\n'
+            '          <div class="voice-top">\n'
+            '            <h2 class="voice-handle"><a class="voice-self" href="#%s">%s</a> %s</h2>\n'
+            '            <p class="voice-label"><a href="#%s">@%s</a></p>\n'
             '          </div>\n'
             '          <p class="voice-desc">%s</p>\n'
             '%s'
@@ -316,8 +351,9 @@ def entries_html(records: list[dict], descriptions: dict[str, str], shots: set) 
             '        </li>'
             % (
                 esc(anchor), index, count, esc(anchor), esc(newest), esc(search),
-                avatar_html(handle, 64, shots),
+                avatar_html(handle, 160, shots), featured_work_html(rec),
                 esc(anchor), esc(handle), x_link(handle),
+                esc(anchor), esc(handle),
                 esc(desc), body, badges,
             )
         )
@@ -595,6 +631,7 @@ def page_html(stacks: dict | None = None) -> str:
         '    </div>\n'
         '  </main>\n'
         '  %s\n'
+        '  <script src="../gallery.js"></script>\n'
         '%s'
         '</body>\n'
         '</html>\n'
