@@ -74,32 +74,6 @@ DESCRIPTION:A beginner-friendly meetup\, 4–7 p.m. Central\, at an outside
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
-UID:volleyball-vol-26@flipthestock.com
-DTSTAMP:20261206T190000Z
-DTSTART:20261206T190000Z
-SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 26
-LOCATION:Online on X
-DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
-  posted on Saturday.\nExpected: this date follows the usual pattern and ha
- s not been confirmed yet.\nHosted by @MustStopMurad\nAnnounced here: https
- ://x.com/MustStopMurad/status/2126824413571985785\nAll gatherings: https:/
- /www.flipthestock.com/events/
-URL:https://www.flipthestock.com/events/
-END:VEVENT
-BEGIN:VEVENT
-UID:mondaeon-2026-12-07@flipthestock.com
-DTSTAMP:20261207T211500Z
-DTSTART:20261207T211500Z
-SUMMARY:Mondaeon
-LOCATION:Online on X
-DESCRIPTION:Usually 4:15 p.m. Eastern\, 9:15 p.m. UTC\, with @sebstrail. Th
- e link is typically posted the same day.\nExpected: this date follows the 
- usual pattern and has not been confirmed yet.\nHosted by @MikeFlipthe500\n
- Announced here: https://x.com/MikeFlipthe500/status/2127455577076879717\nA
- ll gatherings: https://www.flipthestock.com/events/
-URL:https://www.flipthestock.com/events/
-END:VEVENT
-BEGIN:VEVENT
 UID:austin-crypto-curious-2026-12-12@flipthestock.com
 DTSTAMP:20261213T010000Z
 DTSTART:20261212T220000Z
@@ -111,44 +85,6 @@ DESCRIPTION:A beginner-friendly meetup\, 4–7 p.m. Central\, at Central Ma
  /www.meetup.com/crypto-curious-austin-bitcoin-memecoins-what-s-next/events
  /317752778/\nAnnounced here: https://x.com/ilyaeon_alt/status/213039984744
  6630734\nAll gatherings: https://www.flipthestock.com/events/
-URL:https://www.flipthestock.com/events/
-END:VEVENT
-BEGIN:VEVENT
-UID:volleyball-vol-27@flipthestock.com
-DTSTAMP:20261213T190000Z
-DTSTART:20261213T190000Z
-SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 27
-LOCATION:Online on X
-DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
-  posted on Saturday.\nHosted by @MustStopMurad\nAnnounced here: https://x.
- com/MustStopMurad/status/2131911617524715917\nAll gatherings: https://www.
- flipthestock.com/events/
-URL:https://www.flipthestock.com/events/
-END:VEVENT
-BEGIN:VEVENT
-UID:mondaeon-2026-12-14@flipthestock.com
-DTSTAMP:20261214T211500Z
-DTSTART:20261214T211500Z
-SUMMARY:Mondaeon
-LOCATION:Online on X
-DESCRIPTION:Usually 4:15 p.m. Eastern\, 9:15 p.m. UTC\, with @sebstrail. Th
- e link is typically posted the same day.\nExpected: this date follows the 
- usual pattern and has not been confirmed yet.\nHosted by @MikeFlipthe500\n
- Announced here: https://x.com/MikeFlipthe500/status/2127455577076879717\nA
- ll gatherings: https://www.flipthestock.com/events/
-URL:https://www.flipthestock.com/events/
-END:VEVENT
-BEGIN:VEVENT
-UID:spx-movie-talk-ep-9@flipthestock.com
-DTSTAMP:20261218T010000Z
-DTSTART:20261218T010000Z
-SUMMARY:SPX Movie Talk – Ep. 9: The Creative Process
-LOCATION:https://x.com/i/spaces/1VNzzYLQjNABEX
-DESCRIPTION:An X Space on art\, stories and the creative process\, 8 p.m. E
- astern on Thursday. Announced by the host\, @devibrule\, who said @leongab
- an may co-host.\nHosted by @devibrule\nX Space: https://x.com/i/spaces/1VN
- zzYLQjNABEX\nAnnounced here: https://x.com/devibrule/status/21332951769026
- 72645\nAll gatherings: https://www.flipthestock.com/events/
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
@@ -166,29 +102,44 @@ DESCRIPTION:The regular Crypto Curious Amsterdam meetup\, 7:30 p.m. local t
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
-UID:volleyball-vol-28@flipthestock.com
-DTSTAMP:20261220T190000Z
-DTSTART:20261220T190000Z
-SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 28
+UID:into-the-cognisphere-2026-12-29@flipthestock.com
+DTSTAMP:20261230T010000Z
+DTSTART:20261230T010000Z
+SUMMARY:Into the Cognisphere
+LOCATION:Online on X
+DESCRIPTION:A conversation with @archm1chael about the past year’s accomp
+ lishments\, at 8 p.m. Eastern (1 a.m. UTC on 30 December). Announced by @C
+ ountryBitcoin.\nHosted by Community\nAnnounced here: https://x.com/Country
+ Bitcoin/status/2137611035884597271\nAll gatherings: https://www.flipthesto
+ ck.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+BEGIN:VEVENT
+UID:volleyball-vol-30@flipthestock.com
+DTSTAMP:20270103T190000Z
+DTSTART:20270103T190000Z
+SUMMARY:SPX6900 Sunday Spaces Volleyball Practice Vol. 30
 LOCATION:Online on X
 DESCRIPTION:Usually 2 p.m. Eastern\, 7 p.m. UTC. The live link is typically
   posted on Saturday.\nExpected: this date follows the usual pattern and ha
  s not been confirmed yet.\nHosted by @MustStopMurad\nAnnounced here: https
- ://x.com/MustStopMurad/status/2131911617524715917\nAll gatherings: https:/
+ ://x.com/MustStopMurad/status/2065173015537631578\nAll gatherings: https:/
  /www.flipthestock.com/events/
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT
-UID:mondaeon-2026-12-21@flipthestock.com
-DTSTAMP:20261221T211500Z
-DTSTART:20261221T211500Z
-SUMMARY:Mondaeon
-LOCATION:Online on X
-DESCRIPTION:Usually 4:15 p.m. Eastern\, 9:15 p.m. UTC\, with @sebstrail. Th
- e link is typically posted the same day.\nExpected: this date follows the 
- usual pattern and has not been confirmed yet.\nHosted by @MikeFlipthe500\n
- Announced here: https://x.com/MikeFlipthe500/status/2127455577076879717\nA
- ll gatherings: https://www.flipthestock.com/events/
+UID:barcelona-pre-meetup-2027-03-05@flipthestock.com
+DTSTAMP:20270307T225900Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:SPX6900 Barcelona Pre-Meetup
+LOCATION:Barcelona\, Spain (venue to be announced)
+DESCRIPTION:Aeons from different local chapters meet to prepare for the Bar
+ celona conference. The main day is Saturday\, 6 March\; most people are ex
+ pected to arrive on Friday afternoon. Announced by @InnerCapital89.\nFrida
+ y\, 5–7 March 2027 · Times to be announced.\nHosted by @InnerCapital89\
+ nAnnounced here: https://x.com/InnerCapital89/status/2134749028013191418\n
+ All gatherings: https://www.flipthestock.com/events/
 URL:https://www.flipthestock.com/events/
 END:VEVENT
 BEGIN:VEVENT

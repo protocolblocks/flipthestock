@@ -80,13 +80,21 @@ assert((videos.match(/class="nominator"/g) || []).length === 1, "Videos page: Fl
 
 const fm = draw("renderHomeMemes");
 assert(fm.indexOf(span("reader_meme")) !== -1, "homepage meme gallery: reader’s pick renders outside the artwork link");
-S.videos[1].nominated_by = "reader_vid";
+// The newest landscape video is the hero, which is not part of this showcase.
+// Pick the first landscape video shown after the hero.
+const landscapeVideos = S.videos.filter(v => v.poster && v.width >= v.height);
+var showcaseVideo = landscapeVideos[1];
+var showcaseVideoPrevious = showcaseVideo.nominated_by;
+showcaseVideo.nominated_by = "reader_vid";
+
 const fv = draw("renderHomeVideos");
 assert(fv.indexOf(span("reader_vid")) !== -1, "homepage video showcase: reader’s pick renders outside the poster link");
 
 // Removing the field restores the original markup exactly.
 delete S.memes[0].nominated_by; delete S.videos[0].nominated_by;
 delete S.memes[1]?.nominated_by; delete S.videos[1]?.nominated_by;
+if (showcaseVideoPrevious === undefined) delete showcaseVideo.nominated_by;
+else showcaseVideo.nominated_by = showcaseVideoPrevious;
 places.forEach(([fn, name]) => assert(draw(fn) === baseline[fn], name + ": markup unchanged when nominated_by is removed"));
 
 // Handle cleaning.

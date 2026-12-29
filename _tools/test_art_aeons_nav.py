@@ -94,7 +94,7 @@ class ArtPageTests(unittest.TestCase):
         self.assertIn('src="art.js', self.html)
         for gone in ("home-hero", "home-memes", "home-videos", "home-voices", "arc-home"):
             self.assertNotIn(gone, self.html, "homepage overview section %s should be gone" % gone)
-        self.assertEqual(self.block.count('data-kind="meme"') + self.block.count('data-kind="video"'), 42)
+        self.assertEqual(self.block.count('data-kind="meme"') + self.block.count('data-kind="video"'), 52)
 
     def test_filter_script_reads_query_and_hash(self):
         js = read("art.js")

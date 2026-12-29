@@ -55,16 +55,16 @@ class CentredFooterTests(unittest.TestCase):
 
 
 class GalleryOrderTests(unittest.TestCase):
-    def test_gallery_has_42_works(self):
+    def test_gallery_has_52_works(self):
         figs = gallery_figures()
-        self.assertEqual(len(figs), 42)
+        self.assertEqual(len(figs), 52)
         kinds = [re.search(r'data-kind="(\w+)"', f).group(1) for f in figs]
-        self.assertEqual(kinds.count("meme"), 18)
-        self.assertEqual(kinds.count("video"), 24)
+        self.assertEqual(kinds.count("meme"), 27)
+        self.assertEqual(kinds.count("video"), 25)
 
     def test_baked_markup_keeps_newest_first_dom_order(self):
         hrefs = [re.search(r'href="([^"]+)"', f).group(1) for f in gallery_figures()]
-        self.assertEqual(hrefs[0], "memes/2026-12-18-stop-trading-angel/")
+        self.assertEqual(hrefs[0], "memes/2026-12-28-barcelona-2027-organizers/")
         self.assertEqual(hrefs[-1], "memes/binance/")
 
     def test_css_no_longer_uses_column_count_for_art_gallery(self):
@@ -116,8 +116,8 @@ class GalleryDateTests(unittest.TestCase):
 
     def test_newest_work_date_text(self):
         href, by = self.rows()[0]
-        self.assertIn("@Cyph3rDruid", by)
-        self.assertIn('datetime="2026-12-18">Dec 18, 2026</time>', by)
+        self.assertIn("@MikeFlipthe500", by)
+        self.assertIn('datetime="2026-12-28">Dec 28, 2026</time>', by)
 
     def test_older_memes_without_date_field_use_filename_date(self):
         rows = dict(self.rows())

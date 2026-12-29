@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flip the Stock//Gatherings calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Into the Cognisphere
+X-WR-CALDESC:X Spaces and in-person meetups for the SPX6900 community\, fro
+ m Flip the Stock.
+BEGIN:VEVENT
+UID:into-the-cognisphere-2026-12-29@flipthestock.com
+DTSTAMP:20261230T010000Z
+DTSTART:20261230T010000Z
+SUMMARY:Into the Cognisphere
+LOCATION:Online on X
+DESCRIPTION:A conversation with @archm1chael about the past year’s accomp
+ lishments\, at 8 p.m. Eastern (1 a.m. UTC on 30 December). Announced by @C
+ ountryBitcoin.\nHosted by Community\nAnnounced here: https://x.com/Country
+ Bitcoin/status/2137611035884597271\nAll gatherings: https://www.flipthesto
+ ck.com/events/
+URL:https://www.flipthestock.com/events/
+END:VEVENT
+END:VCALENDAR
