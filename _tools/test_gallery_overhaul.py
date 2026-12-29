@@ -50,14 +50,16 @@ class GalleryOverhaulTests(unittest.TestCase):
         # The score is never shown to visitors.
         self.assertNotRegex(gallery, r">\s*Quality")
 
-    def test_preview_clips_exist_and_youtube_falls_back(self):
+    def test_no_local_video_clips_remain(self):
+        self.assertFalse((ROOT / "assets" / "art-video").exists())
+        for rel in ["library.js", "stacks.js", "gallery.js", "index.html", "wall/index.html"]:
+            self.assertNotIn("assets/art-video", read(rel), rel)
+            self.assertNotIn("data-clip", read(rel), rel)
+        self.assertNotIn('"clip"', read("library.js"))
         videos = [p for p in self.data["all"] if p["kind"] == "video"]
-        clips = [p for p in videos if p["clip"]]
-        self.assertTrue(clips)
-        for p in clips:
-            self.assertTrue((ROOT / p["clip"]).is_file(), p["clip"])
+        self.assertTrue(videos)
         for p in videos:
-            self.assertTrue(p["clip"] or p["youtube"], p["href"])
+            self.assertNotIn("clip", p, p["href"])
 
     def test_homepage_opening_piece_markup(self):
         html = read("index.html")
@@ -75,8 +77,16 @@ class GalleryOverhaulTests(unittest.TestCase):
         self.assertIn("Math.max(Math.ceil(sorted.length * 0.1), 12)", js)
         self.assertIn("b.quality - a.quality", js)
         self.assertIn("prefers-reduced-motion", js)
-        self.assertRegex(js, r"muted loop playsinline autoplay")
-        self.assertIn("youtube-nocookie.com/embed/", js)
+        # The opening piece is memes only, shown as a still image with a slow zoom.
+        self.assertIn('all.filter(function (p) { return p.kind === "meme"; })', js)
+        hero = js[js.index("function heroMediaHtml"):js.index("function setupHero")]
+        self.assertNotIn("<video", hero)
+        self.assertNotIn("<iframe", hero)
+        css = read("site.css")
+        self.assertIn("@keyframes art-hero-zoom", css)
+        self.assertRegex(css, r"art-hero-zoom\s*\{\s*from \{ transform: scale\(1\); \}\s*to \{ transform: scale\(1\.06\); \}")
+        self.assertRegex(css, r"img\.art-hero-media \{ animation: art-hero-zoom 20s")
+        self.assertIn("img.art-hero-media { animation: none; transform: none; }", css)
 
     def test_viewing_room_controls(self):
         js = read("gallery.js")

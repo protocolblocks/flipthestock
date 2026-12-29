@@ -29,7 +29,9 @@
   }
 
   /* ---------- Opening piece ---------- */
-  function pickHero(list) {
+  // The opening piece is always a meme (December 29, 2026).
+  function pickHero(all) {
+    var list = all.filter(function (p) { return p.kind === "meme"; });
     if (!list.length) return null;
     var sorted = list.slice().sort(function (a, b) {
       return b.quality - a.quality || b.date.localeCompare(a.date);
@@ -51,16 +53,6 @@
 
   function heroMediaHtml(p) {
     var dims = (p.width && p.height) ? ' width="' + p.width + '" height="' + p.height + '"' : "";
-    if (p.kind === "video" && p.clip) {
-      return '<video class="art-hero-media" src="' + esc(p.clip) + '" poster="' + esc(p.image) + '"' + dims +
-        ' muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-label="' + esc(p.alt) + '"></video>';
-    }
-    if (p.kind === "video" && p.youtube) {
-      var id = encodeURIComponent(p.youtube);
-      return '<span class="art-hero-frame"><iframe class="art-hero-media art-hero-embed" src="https://www.youtube-nocookie.com/embed/' + id +
-        '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&playsinline=1&rel=0&modestbranding=1" title="' + esc(p.alt) +
-        '" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1"></iframe></span>';
-    }
     return '<img class="art-hero-media" src="' + esc(p.image) + '" alt="' + esc(p.alt) + '"' + dims + ' decoding="async" fetchpriority="high">';
   }
 
@@ -91,14 +83,6 @@
     hero.hidden = false;
     docEl.classList.add("has-art-hero");
 
-    var video = mediaLink.querySelector("video");
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.setAttribute("muted", "");
-      var play = video.play();
-      if (play && play.catch) play.catch(function () {});
-    }
 
     function sizeHero() {
       var mast = document.querySelector("header.mast");
@@ -180,8 +164,8 @@
       handleHref: credit ? credit.getAttribute("href") : "",
       date: time ? time.textContent.trim() : "",
       datetime: time ? time.getAttribute("datetime") : "",
-      clip: fig.getAttribute("data-clip") || "",
-      youtube: fig.getAttribute("data-youtube") || ""
+      youtube: fig.getAttribute("data-youtube") || "",
+      x: fig.getAttribute("data-x") || ""
     };
   }
 
@@ -222,13 +206,123 @@
     var index = 0;
     var opener = null;
     var isOpen = false;
+    var embedSeq = 0;
+
+    // widgets.js is fetched only the first time an X video opens in the room.
+    function loadXWidgets(done) {
+      function ready() { return !!(window.twttr && window.twttr.widgets && window.twttr.widgets.createTweet); }
+      if (ready()) { done(true); return; }
+      var script = document.getElementById("twitter-wjs");
+      if (!script) {
+        script = document.createElement("script");
+        script.id = "twitter-wjs";
+        script.async = true;
+        script.src = "https://platform.twitter.com/widgets.js";
+        document.body.appendChild(script);
+      }
+      var settled = false;
+      var finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        done(ok);
+      };
+      script.addEventListener("load", function () {
+        if (ready()) { finish(true); return; }
+        if (window.twttr && window.twttr.ready) window.twttr.ready(function () { finish(ready()); });
+        else setTimeout(function () { finish(ready()); }, 0);
+      });
+      script.addEventListener("error", function () { finish(false); });
+      setTimeout(function () { finish(ready()); }, 8000);
+    }
+
+    function failXEmbed(box) {
+      if (!box) return;
+      box.classList.remove("is-ready");
+      box.classList.add("is-failed");
+      var post = box.querySelector(".art-room-x-post");
+      if (post) post.innerHTML = "";
+      var note = box.querySelector(".art-room-x-note");
+      if (note) note.textContent = "Watch on X";
+    }
+
+    function mountXEmbed(seq) {
+      var box = stage.querySelector(".art-room-x");
+      if (!box) return;
+      var id = box.getAttribute("data-x-id");
+      var post = box.querySelector(".art-room-x-post");
+      loadXWidgets(function (ok) {
+        if (seq !== embedSeq || !isOpen || !box.isConnected) return;
+        if (!ok) { failXEmbed(box); return; }
+        post.innerHTML = "";
+        var watcher = null;
+        if (window.MutationObserver) {
+          watcher = new MutationObserver(function () {
+            if (seq !== embedSeq || !box.isConnected) { watcher.disconnect(); return; }
+            if (post.querySelector("iframe")) {
+              watcher.disconnect();
+              clearTimeout(timer);
+              box.classList.add("is-ready");
+            }
+          });
+          watcher.observe(post, { childList: true, subtree: true });
+        }
+        var timer = setTimeout(function () {
+          if (seq === embedSeq && !box.classList.contains("is-ready")) failXEmbed(box);
+        }, 10000);
+        var result;
+        try {
+          result = window.twttr.widgets.createTweet(id, post, {
+            theme: "dark",
+            conversation: "none",
+            dnt: true,
+            align: "center"
+          });
+        } catch (e) {
+          clearTimeout(timer);
+          failXEmbed(box);
+          return;
+        }
+        Promise.resolve(result).then(function (el) {
+          if (seq !== embedSeq || !box.isConnected) {
+            // Moved on while the embed was loading: drop it so nothing keeps playing.
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+            if (post) post.innerHTML = "";
+            return;
+          }
+          clearTimeout(timer);
+          if (!el && !post.querySelector("iframe")) { failXEmbed(box); return; }
+          box.classList.add("is-ready");
+        }, function () {
+          clearTimeout(timer);
+          if (seq === embedSeq) failXEmbed(box);
+        });
+      });
+    }
+
+    // X videos play through X's own embedded post, full length and with sound.
+    function xPostId(url) {
+      var m = String(url || "").match(/^https:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/(\d+)/);
+      return m ? m[1] : "";
+    }
+
+    function xEmbedHtml(p) {
+      var dims = (p.width && p.height) ? ' width="' + p.width + '" height="' + p.height + '"' : "";
+      return '<div class="art-room-x" data-x-id="' + esc(xPostId(p.x)) + '">' +
+        '<a class="art-room-x-fallback" href="' + esc(p.x) + '" target="_blank" rel="noopener noreferrer">' +
+          '<img class="art-room-media" src="' + esc(p.image) + '" alt="' + esc(p.alt) + '"' + dims + ' decoding="async">' +
+          '<span class="art-room-x-note">Loading video</span>' +
+        "</a>" +
+        '<div class="art-room-x-post">' +
+          '<blockquote class="twitter-tweet" data-theme="dark" data-conversation="none" data-dnt="true" data-media-max-width="550">' +
+            '<a href="' + esc(p.x) + '">' + esc(p.title || p.alt || "Watch on X") + "</a>" +
+          "</blockquote>" +
+        "</div>" +
+      "</div>";
+    }
 
     function mediaHtml(p) {
       var dims = (p.width && p.height) ? ' width="' + p.width + '" height="' + p.height + '"' : "";
-      if (p.kind === "video" && p.clip) {
-        return '<video class="art-room-media" src="' + esc(p.clip) + '" poster="' + esc(p.image) + '"' + dims +
-          ' muted loop playsinline autoplay preload="metadata" aria-label="' + esc(p.alt) + '"></video>';
-      }
+      if (p.kind === "video" && xPostId(p.x)) return xEmbedHtml(p);
       if (p.kind === "video" && p.youtube) {
         var id = encodeURIComponent(p.youtube);
         return '<iframe class="art-room-media art-room-embed" src="https://www.youtube-nocookie.com/embed/' + id +
@@ -243,7 +337,14 @@
       index = (i + list.length) % list.length;
       var fig = list[index];
       var p = readItem(fig);
-      stage.innerHTML = '<a class="art-room-piece" href="' + esc(p.href) + '" tabindex="-1" aria-hidden="true">' + mediaHtml(p) + "</a>";
+      embedSeq++;
+      // Replacing the stage also removes any X or YouTube player, which stops its audio.
+      if (xPostId(p.x) && p.kind === "video") {
+        stage.innerHTML = xEmbedHtml(p);
+        mountXEmbed(embedSeq);
+      } else {
+        stage.innerHTML = '<a class="art-room-piece" href="' + esc(p.href) + '" tabindex="-1" aria-hidden="true">' + mediaHtml(p) + "</a>";
+      }
       stage.classList.toggle("is-portrait", Number(p.height) > Number(p.width));
       label.innerHTML =
         '<span class="art-room-kind">' + (p.kind === "video" ? "Video" : "Meme") + "</span>" +
@@ -257,8 +358,6 @@
       var many = list.length > 1;
       prevBtn.hidden = !many;
       nextBtn.hidden = !many;
-      var v = stage.querySelector("video");
-      if (v) { v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
       room.classList.remove("is-changing");
       void room.offsetWidth;
       room.classList.add("is-changing");
@@ -268,10 +367,10 @@
       list = visibleItems();
       index = Math.max(0, list.indexOf(fig));
       opener = fig.querySelector(".arc-meme-frame") || document.activeElement;
+      isOpen = true;
       show(index);
       room.hidden = false;
       docEl.classList.add("art-room-open");
-      isOpen = true;
       window.requestAnimationFrame(function () { room.classList.add("is-open"); });
       closeBtn.focus({ preventScroll: true });
     }
@@ -286,6 +385,9 @@
         room.hidden = true;
         stage.innerHTML = "";
       };
+      embedSeq++;
+      // Stop any embedded player straight away rather than after the fade.
+      stage.innerHTML = "";
       if (reduceMotion) finish(); else setTimeout(finish, 260);
       if (opener && opener.focus) opener.focus({ preventScroll: true });
     }

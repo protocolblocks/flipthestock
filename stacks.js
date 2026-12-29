@@ -2714,17 +2714,12 @@
   };
 
 
-  // Hidden quality score (1 to 10) and optional silent preview clip, December 29, 2026.
+  // Hidden quality score (1 to 10), December 29, 2026.
   // The score is never shown; the homepage opening piece and the viewing room read it.
   function artQuality(entry) {
     var q = Number(entry && entry.quality);
     if (!isFinite(q) || q <= 0) return 5;
     return Math.max(1, Math.min(10, q));
-  }
-
-  function artClip(entry) {
-    var clip = safeImage(entry && entry.clip);
-    return clip && /\.mp4$/.test(clip) ? clip : "";
   }
 
   function artIsoDate(entry, kind) {
@@ -2738,8 +2733,8 @@
 
   function artPieceAttrs(entry, kind, thumb) {
     var out = ' data-quality="' + artQuality(entry) + '"';
-    var clip = kind === "video" ? artClip(entry) : "";
-    if (clip) out += ' data-clip="' + esc(clip) + '"';
+    var x = kind === "video" ? xPost(entry) : null;
+    if (x) out += ' data-x="' + esc(x.href) + '"';
     var yt = kind === "video" && !xPost(entry) ? youtubeId(entry) : "";
     if (yt) out += ' data-youtube="' + esc(yt) + '"';
     return out;
@@ -2764,7 +2759,7 @@
         title: meme.caption || "",
         handle: mediaCreatorHandle(meme) || "",
         width: size.width, height: size.height,
-        quality: artQuality(meme), clip: "", youtube: ""
+        quality: artQuality(meme), youtube: ""
       });
     });
     validVideos().forEach(function (video, i) {
@@ -2772,7 +2767,6 @@
       if (!thumb) return;
       var size = entrySize(video, 1280, 720);
       var image = /^https?:/.test(thumb) ? thumb : prefix + thumb.replace(/^\//, "");
-      var clip = artClip(video);
       items.push({
         kind: "video", date: String(video.date || ""), order: i,
         day: artIsoDate(video, "video"),
@@ -2784,7 +2778,6 @@
         handle: mediaCreatorHandle(video) || "",
         width: size.width, height: size.height,
         quality: artQuality(video),
-        clip: clip ? prefix + clip : "",
         youtube: !xPost(video) ? youtubeId(video) : ""
       });
     });
@@ -2800,6 +2793,18 @@
   var WALL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function wallPad(n) { return (n < 10 ? "0" : "") + n; }
   function wallIso(d) { return d.getUTCFullYear() + "-" + wallPad(d.getUTCMonth() + 1) + "-" + wallPad(d.getUTCDate()); }
+
+  // One piece per calendar day on The Year in Art: the highest quality score wins.
+  // Ties go to the newest, then to the piece that comes first in the gallery.
+  function wallBestOfDay(byDay) {
+    var best = {};
+    Object.keys(byDay).forEach(function (day) {
+      best[day] = byDay[day].slice().sort(function (a, b) {
+        return b.quality - a.quality || String(b.date).localeCompare(String(a.date));
+      })[0];
+    });
+    return best;
+  }
 
   window.renderArtWall = function (root, prefix) {
     if (!root) return;
@@ -2824,6 +2829,7 @@
     var current = null;
     var dayCount = 0;
     var filled = 0;
+    var wallBest = wallBestOfDay(byDay);
     for (var d = new Date(start.getTime()); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
       var iso = wallIso(d);
       var key = iso.slice(0, 7);
@@ -2838,7 +2844,7 @@
         continue;
       }
       filled++;
-      list.forEach(function (p) {
+      [wallBest[iso]].forEach(function (p) {
         current.count++;
         var label = (p.handle ? "@" + p.handle : p.title) + ", " + ART_MONTHS[Number(iso.slice(5, 7)) - 1] + " " + Number(iso.slice(8, 10)) + ", " + iso.slice(0, 4);
         current.tiles.push('<li class="wall-tile wall-filled">' +
@@ -2878,7 +2884,7 @@
     var day = Math.round((lastDate - start) / 86400000) + 1;
     var total = 365;
     while (day > total) total += 365;
-    return { byDay: byDay, start: start, day: day, total: total };
+    return { byDay: byDay, best: wallBestOfDay(byDay), start: start, day: day, total: total };
   }
 
   window.renderArtDayCount = function (root, prefix) {
@@ -2897,9 +2903,9 @@
     var tiles = [];
     var d = new Date(span.start.getTime());
     for (var i = 0; i < span.total; i++) {
-      var list = span.byDay[wallIso(d)] || [];
-      if (list.length) {
-        tiles.push('<span class="year-strip-tile is-filled"><img src="' + esc(list[0].image) + '" alt="" loading="lazy" decoding="async"></span>');
+      var best = span.best[wallIso(d)];
+      if (best) {
+        tiles.push('<span class="year-strip-tile is-filled"><img src="' + esc(best.image) + '" alt="" loading="lazy" decoding="async"></span>');
       } else if (i < span.day) {
         tiles.push('<span class="year-strip-tile is-missed"></span>');
       } else {

@@ -4642,7 +4642,12 @@ a.art-pager-slot:hover .art-pager-label { color: var(--ink); }
   box-sizing: border-box;
 }
 .art-hero-link > .art-hero-media { max-height: calc(var(--hero-h, 80vh) - 120px); }
-video.art-hero-media { background: #111110; }
+/* Very slow, subtle zoom on the opening meme while it is on screen. */
+img.art-hero-media { animation: art-hero-zoom 20s ease-out both; }
+@keyframes art-hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
 .art-hero-frame {
   display: block;
   height: calc(var(--hero-h, 80vh) - 120px);
@@ -4736,6 +4741,43 @@ html.art-room-open, html.art-room-open body { overflow: hidden; }
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
 }
 .art-room-embed { width: min(1100px, calc(100vw - 200px)); aspect-ratio: 16 / 9; height: auto; border: 0; }
+/* X videos in the viewing room: X's own embedded post, with sound. */
+.art-room-x {
+  position: relative;
+  width: min(550px, calc(100vw - 200px));
+  max-width: 100%;
+  max-height: calc(100vh - 190px);
+  max-height: calc(100dvh - 190px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3835 transparent;
+}
+.art-room-x-fallback {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+}
+.art-room-x-note {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 6px 9px;
+  background: rgba(17, 17, 16, 0.78);
+  color: #d8d3cb;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.art-room-x-post { display: none; }
+.art-room-x-post iframe { display: block; margin: 0 auto; max-width: 100% !important; }
+.art-room-x.is-ready { width: min(550px, calc(100vw - 200px)); }
+.art-room-x.is-ready .art-room-x-fallback { display: none; }
+.art-room-x.is-ready .art-room-x-post { display: block; animation: art-room-in 0.45s ease both; }
+.art-room-x.is-failed .art-room-x-post { display: none; }
 .art-room.is-changing .art-room-media { animation: art-room-in 0.45s ease both; }
 @keyframes art-room-in { from { opacity: 0; } to { opacity: 1; } }
 .art-room-label {
@@ -4790,6 +4832,7 @@ html.art-room-open, html.art-room-open body { overflow: hidden; }
   .art-room { padding: 60px 14px 64px; }
   .art-room-media { max-width: calc(100vw - 28px); max-height: calc(100vh - 210px); max-height: calc(100dvh - 210px); }
   .art-room-embed { width: calc(100vw - 28px); }
+  .art-room-x, .art-room-x.is-ready { width: calc(100vw - 28px); max-height: calc(100vh - 210px); max-height: calc(100dvh - 210px); }
   .art-room-nav {
     top: auto;
     bottom: 8px;
@@ -4950,6 +4993,7 @@ body.wall-page { overflow-x: clip; }
   .art-gallery .arc-meme-frame, .wall-link { transition: none; }
   .art-room, .art-room-media { transition: none; animation: none !important; }
   .art-hero-stage { transform: none; opacity: 1; }
+  img.art-hero-media { animation: none; transform: none; }
 }
 
 
