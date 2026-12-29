@@ -91,6 +91,11 @@ class GalleryOverhaulTests(unittest.TestCase):
         self.assertIn('class="art-hero-mat"', hero)
         self.assertIn('class="art-hero-zoom"', hero)
         self.assertIn(".art-hero-zoom > img.art-hero-media { animation: none; transform: none; }", css)
+        # Hero wall label says "Featured art" + @handle with no date, and hero fills the first screen (no peek).
+        setup = js[js.index("function setupHero"):js.index("function setupReveal")]
+        self.assertIn('<span class="art-hero-kind">Featured art</span>', setup)
+        self.assertNotIn("<time", setup)
+        self.assertNotIn("peek", setup)
 
     def test_viewing_room_controls(self):
         js = read("gallery.js")

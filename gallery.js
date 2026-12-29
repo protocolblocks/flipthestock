@@ -12,16 +12,10 @@
   var reduceMotion = false;
   try { reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
-  }
-  function dateLabel(iso) {
-    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!m) return "";
-    return MONTHS[Number(m[2]) - 1] + " " + Number(m[3]) + ", " + m[1];
   }
   function pieces() {
     if (typeof window.artPieces !== "function") return [];
@@ -72,14 +66,11 @@
     mediaLink.innerHTML = heroMediaHtml(pick);
     mediaLink.setAttribute("href", pick.href);
     mediaLink.setAttribute("aria-label", "View " + (pick.title || "this piece"));
-    var when = dateLabel(pick.day);
     label.innerHTML =
-      '<span class="art-hero-kind">' + (pick.kind === "video" ? "Video" : "Meme") + "</span>" +
-      '<span class="art-hero-by">' +
-        (pick.handle ? '<a class="art-hero-handle" href="aeons/#' + esc(pick.handle.toLowerCase()) + '">@' + esc(pick.handle) + "</a>" : "") +
-        (pick.handle && when ? '<span class="art-date-sep" aria-hidden="true">\u00b7</span>' : "") +
-        (when ? '<time datetime="' + esc(pick.day) + '">' + esc(when) + "</time>" : "") +
-      "</span>" +
+      '<span class="art-hero-kind">Featured art</span>' +
+      (pick.handle
+        ? '<span class="art-hero-by"><a class="art-hero-handle" href="aeons/#' + esc(pick.handle.toLowerCase()) + '">@' + esc(pick.handle) + "</a></span>"
+        : "") +
       '<a class="art-hero-view" href="' + esc(pick.href) + '">View piece</a>';
     hero.setAttribute("data-piece", pick.href);
     hero.setAttribute("data-pool", String(pick.poolSize));
@@ -91,11 +82,7 @@
       var mast = document.querySelector("header.mast");
       var mastH = mast ? Math.round(mast.getBoundingClientRect().height) : 0;
       var vh = window.innerHeight || docEl.clientHeight;
-      var firstItem = gallery && gallery.querySelector(".art-item");
-      var heroBottom = hero.getBoundingClientRect().bottom;
-      var aboveItem = firstItem ? Math.max(0, Math.round(firstItem.getBoundingClientRect().top - heroBottom)) : 120;
-      var peek = 75;
-      var heroH = Math.max(260, Math.round(vh - mastH - aboveItem - peek));
+      var heroH = Math.max(320, Math.round(vh - mastH));
       hero.style.setProperty("--hero-h", heroH + "px");
 
       var zoom = hero.querySelector(".art-hero-zoom");
