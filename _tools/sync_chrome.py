@@ -22,6 +22,7 @@ PAGES = [
     ("events/index.html", "../", "Events", "newsletter-email-events", "events"),
     ("explained/index.html", "../", None, "newsletter-email-explained", "learn"),
     ("contact/index.html", "../", None, "newsletter-email-contact", "contact"),
+    ("wall/index.html", "../", None, None, None),
     ("thanks/index.html", "../", None, None, None),
     ("404.html", "/", None, None, None),
 ]
@@ -72,13 +73,14 @@ def promo(input_id=None, tag=None):
 
 def footer(p, has_form):
     """Single centred column under Flip the Stock: Art, Aeons, Events, Explained,
-    Contact (December 22, 2026). Relative prefixes come from the page table."""
+    The Year in Art, Explained, Contact (The Year in Art added December 29, 2026). Relative prefixes come from the page table."""
     r = p or "./"
     a = lambda href, text: '<a href="%s">%s</a>' % (href, text)
     links = [
         a(r, "Art"),
         a(p + "aeons/", "Aeons"),
         a(p + "events/", "Events"),
+        a(p + "wall/", "The Year in Art"),
         a(p + "explained/", "Explained"),
         a(p + "contact/", "Contact"),
     ]
@@ -177,6 +179,8 @@ ASSET_FILES = (
     "library.js",
     "stacks.js",
     "learn-hero.js",
+    "gallery.js",
+    "wall.js",
 )
 
 

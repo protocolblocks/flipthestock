@@ -25,6 +25,7 @@ RENDERER = Path(__file__).resolve().parent / "bake_render.js"
 
 PAGES = {
     "index.html": ["art-gallery"],
+    "wall/index.html": ["year-wall"],
     "events/index.html": ["stack"],
 }
 

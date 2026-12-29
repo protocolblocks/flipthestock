@@ -33,7 +33,7 @@ def all_pages():
 def gallery_order():
     html = read("index.html")
     g = html[html.index('id="art-gallery"'):]
-    return re.findall(r'<figure class="arc-meme art-item[^"]*" data-kind="(\w+)"><a[^>]*href="([^"]+)"', g)
+    return re.findall(r'<figure class="arc-meme art-item[^"]*" data-kind="(\w+)"[^>]*><a[^>]*href="([^"]+)"', g)
 
 
 class HeaderAlignmentTests(unittest.TestCase):
@@ -59,7 +59,7 @@ class FooterTests(unittest.TestCase):
             self.assertNotIn("<h2>", m.group(1), str(page))
             self.assertNotIn("foot-col\"", m.group(1), str(page))
             links = re.findall(r">([^<]+)</a>", m.group(1))
-            self.assertEqual(links, ["Art", "Aeons", "Events", "Explained", "Contact"], str(page))
+            self.assertEqual(links, ["Art", "Aeons", "Events", "The Year in Art", "Explained", "Contact"], str(page))
             self.assertNotIn("coingecko", m.group(1).lower(), str(page))
             self.assertNotIn("spx6900.com", m.group(1), str(page))
         self.assertGreater(checked, 40)

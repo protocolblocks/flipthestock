@@ -14,8 +14,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ORDER = ["Art", "Aeons", "Events", "Explained", "Contact"]
-TARGETS = {"Art": "", "Aeons": "aeons/", "Events": "events/", "Explained": "explained/", "Contact": "contact/"}
+ORDER = ["Art", "Aeons", "Events", "The Year in Art", "Explained", "Contact"]
+TARGETS = {"Art": "", "Aeons": "aeons/", "Events": "events/", "The Year in Art": "wall/", "Explained": "explained/", "Contact": "contact/"}
 
 
 def read(rel):

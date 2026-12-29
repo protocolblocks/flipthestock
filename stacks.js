@@ -2681,7 +2681,7 @@
         var href = memeHref(meme, "memes/");
         var credit = creatorCreditHtml(meme, "");
         var size = entrySize(meme);
-        return '<figure class="arc-meme art-item" data-kind="meme">' +
+        return '<figure class="arc-meme art-item" data-kind="meme"' + artPieceAttrs(meme, "meme", "") + '>' +
           '<a class="arc-meme-frame" href="' + esc(href) + '">' +
             imgTag({ src: "memes/" + it.src, alt: meme.alt || meme.caption || "SPX6900 meme",
               className: "arc-meme-img", width: size.width, height: size.height, eager: eager }) +
@@ -2697,7 +2697,7 @@
       var vhref = videoHref(video, "videos/");
       var vcredit = creatorCreditHtml(video, "");
       var vsize = entrySize(video, 1280, 720);
-      return '<figure class="arc-meme art-item art-item-video" data-kind="video">' +
+      return '<figure class="arc-meme art-item art-item-video" data-kind="video"' + artPieceAttrs(video, "video", it.src) + '>' +
         '<a class="arc-meme-frame art-video-frame" href="' + esc(vhref) + '" aria-label="Watch ' + esc(video.title) + '">' +
           imgTag({ src: it.src, alt: video.title || "SPX6900 video", className: "arc-meme-img",
             width: vsize.width, height: vsize.height, eager: eager }) +
@@ -2710,6 +2710,153 @@
         '</figcaption>' +
       '</figure>';
     }).join("");
+  };
+
+
+  // Hidden quality score (1 to 10) and optional silent preview clip, December 29, 2026.
+  // The score is never shown; the homepage opening piece and the viewing room read it.
+  function artQuality(entry) {
+    var q = Number(entry && entry.quality);
+    if (!isFinite(q) || q <= 0) return 5;
+    return Math.max(1, Math.min(10, q));
+  }
+
+  function artClip(entry) {
+    var clip = safeImage(entry && entry.clip);
+    return clip && /\.mp4$/.test(clip) ? clip : "";
+  }
+
+  function artIsoDate(entry, kind) {
+    var iso = String((entry && entry.date) || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) && kind === "meme") {
+      var m = String((entry && entry.src) || "").match(/(?:^|\/)(\d{4}-\d{2}-\d{2})-/);
+      iso = m ? m[1] : "";
+    }
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : "";
+  }
+
+  function artPieceAttrs(entry, kind, thumb) {
+    var out = ' data-quality="' + artQuality(entry) + '"';
+    var clip = kind === "video" ? artClip(entry) : "";
+    if (clip) out += ' data-clip="' + esc(clip) + '"';
+    var yt = kind === "video" && !xPost(entry) ? youtubeId(entry) : "";
+    if (yt) out += ' data-youtube="' + esc(yt) + '"';
+    return out;
+  }
+
+  // Every art piece with the details the opening piece, viewing room and year wall need.
+  // prefix is the relative path back to the site root ("" on /, "../" on /wall/).
+  window.artPieces = function (prefix) {
+    prefix = prefix || "";
+    var items = [];
+    validMemes().forEach(function (meme, i) {
+      var src = safeImage(meme.src);
+      if (!src) return;
+      var size = entrySize(meme);
+      items.push({
+        kind: "meme", date: String(meme.date || ""), order: i,
+        day: artIsoDate(meme, "meme"),
+        gold: isGoldCoinMeme(meme),
+        href: memeHref(meme, prefix + "memes/"),
+        image: prefix + "memes/" + src,
+        alt: meme.alt || meme.caption || "SPX6900 meme",
+        title: meme.caption || "",
+        handle: mediaCreatorHandle(meme) || "",
+        width: size.width, height: size.height,
+        quality: artQuality(meme), clip: "", youtube: ""
+      });
+    });
+    validVideos().forEach(function (video, i) {
+      var thumb = videoThumbSrc(video, "");
+      if (!thumb) return;
+      var size = entrySize(video, 1280, 720);
+      var image = /^https?:/.test(thumb) ? thumb : prefix + thumb.replace(/^\//, "");
+      var clip = artClip(video);
+      items.push({
+        kind: "video", date: String(video.date || ""), order: i,
+        day: artIsoDate(video, "video"),
+        gold: false,
+        href: videoHref(video, prefix + "videos/"),
+        image: image,
+        alt: video.title || "SPX6900 video",
+        title: video.title || "",
+        handle: mediaCreatorHandle(video) || "",
+        width: size.width, height: size.height,
+        quality: artQuality(video),
+        clip: clip ? prefix + clip : "",
+        youtube: !xPost(video) ? youtubeId(video) : ""
+      });
+    });
+    items.sort(function (a, b) {
+      return b.date.localeCompare(a.date) || (a.kind === b.kind ? a.order - b.order : (a.kind === "meme" ? -1 : 1));
+    });
+    return items;
+  };
+
+  // The Year in Art (/wall/): every dated piece placed on its day, grouped by month,
+  // across a 365-day span that starts on the earliest dated piece.
+  // Days without a piece show as faint placeholders. Undated classics stay off.
+  var WALL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function wallPad(n) { return (n < 10 ? "0" : "") + n; }
+  function wallIso(d) { return d.getUTCFullYear() + "-" + wallPad(d.getUTCMonth() + 1) + "-" + wallPad(d.getUTCDate()); }
+
+  window.renderArtWall = function (root, prefix) {
+    if (!root) return;
+    prefix = prefix || "";
+    var pieces = window.artPieces(prefix).filter(function (p) { return !!p.day; });
+    if (!pieces.length) { root.innerHTML = ""; return; }
+    var byDay = {};
+    var first = pieces[0].day;
+    var last = pieces[0].day;
+    pieces.forEach(function (p) {
+      (byDay[p.day] = byDay[p.day] || []).push(p);
+      if (p.day < first) first = p.day;
+      if (p.day > last) last = p.day;
+    });
+    var start = new Date(Date.UTC(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, Number(first.slice(8, 10))));
+    var end = new Date(start.getTime());
+    end.setUTCDate(end.getUTCDate() + 364);
+    // If pieces ever run past the first span, keep extending by whole spans.
+    while (wallIso(end) < last) end.setUTCDate(end.getUTCDate() + 365);
+
+    var months = [];
+    var current = null;
+    var dayCount = 0;
+    var filled = 0;
+    for (var d = new Date(start.getTime()); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+      var iso = wallIso(d);
+      var key = iso.slice(0, 7);
+      if (!current || current.key !== key) {
+        current = { key: key, year: d.getUTCFullYear(), month: d.getUTCMonth(), tiles: [], count: 0 };
+        months.push(current);
+      }
+      dayCount++;
+      var list = byDay[iso] || [];
+      if (!list.length) {
+        current.tiles.push('<li class="wall-tile wall-empty" aria-hidden="true"><span class="wall-day">' + d.getUTCDate() + "</span></li>");
+        continue;
+      }
+      filled++;
+      list.forEach(function (p) {
+        current.count++;
+        var label = (p.handle ? "@" + p.handle : p.title) + ", " + ART_MONTHS[Number(iso.slice(5, 7)) - 1] + " " + Number(iso.slice(8, 10)) + ", " + iso.slice(0, 4);
+        current.tiles.push('<li class="wall-tile wall-filled">' +
+          '<a class="wall-link" href="' + esc(p.href) + '" aria-label="' + esc(label) + '">' +
+            '<img src="' + esc(p.image) + '" alt="' + esc(p.alt) + '" loading="lazy" decoding="async">' +
+            (p.kind === "video" ? '<span class="wall-video" aria-hidden="true"></span>' : "") +
+          "</a>" +
+          '<span class="wall-tip" aria-hidden="true">' + esc(label) + "</span>" +
+        "</li>");
+      });
+    }
+    root.innerHTML = months.map(function (m) {
+      return '<section class="wall-month" aria-labelledby="wall-' + m.key + '">' +
+        '<h2 class="wall-month-name" id="wall-' + m.key + '">' + WALL_MONTHS[m.month] + ' <span class="wall-month-year">' + m.year + "</span></h2>" +
+        '<ol class="wall-grid">' + m.tiles.join("") + "</ol>" +
+      "</section>";
+    }).join("");
+    root.setAttribute("data-days", String(dayCount));
+    root.setAttribute("data-filled", String(filled));
   };
 
 })();

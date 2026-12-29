@@ -94,7 +94,8 @@ window.STACKS = {
       "alt": "A low-poly 3D scene in front of the Sagrada Família in Barcelona, with construction cranes beside the towers. A silver-haired winged angel stands between a pink-haired woman and another woman in a black-and-white dress, while the women hand yellow flyers to passers-by. An SPX6900 logo floats above.",
       "caption": "Flyers go out in Barcelona ahead of the 2027 conference.",
       "credit": "Post on X · @MikeFlipthe500",
-      "href": "https://x.com/MikeFlipthe500/status/2137514944543207831"
+      "href": "https://x.com/MikeFlipthe500/status/2137514944543207831",
+      "quality": 8
     },
     {
       "src": "wall/2026-12-27-spx6900-club.jpg",
@@ -104,7 +105,8 @@ window.STACKS = {
       "alt": "A grainy film still of several men standing in a dim room. A shirtless man with a cigarette stands at the centre, and a beige SPX6900 globe logo appears in the upper right corner.",
       "caption": "A film crew gathers. The SPX6900 logo has joined them.",
       "credit": "Post on X · @jaworski_t26709",
-      "href": "https://x.com/jaworski_t26709/status/2137133479163007389"
+      "href": "https://x.com/jaworski_t26709/status/2137133479163007389",
+      "quality": 7
     },
     {
       "src": "wall/2026-12-26-cant-be-stopped.jpg",
@@ -114,7 +116,8 @@ window.STACKS = {
       "alt": "A large crowd fills a tree-lined city street at night. One person holds up a yellow flag displaying the black SPX6900 logo.",
       "caption": "A yellow SPX6900 flag rises above a crowded night street.",
       "credit": "Post on X · @Kahoon",
-      "href": "https://x.com/Kahoon/status/2136849113270407564"
+      "href": "https://x.com/Kahoon/status/2136849113270407564",
+      "quality": 8
     },
     {
       "src": "wall/2026-12-25-streetartaeon-wall-mural.jpg",
@@ -124,7 +127,8 @@ window.STACKS = {
       "alt": "Street art on a worn concrete wall. A black stencilled child reaches upward toward a large yellow circle bearing the SPX6900 logo in black lettering.",
       "caption": "A child reaches for the SPX6900 logo on a city wall.",
       "credit": "Post on X · @MikeFlipthe500",
-      "href": "https://x.com/MikeFlipthe500/status/2136620280604930075"
+      "href": "https://x.com/MikeFlipthe500/status/2136620280604930075",
+      "quality": 8
     },
     {
       "src": "wall/2026-12-24-merry-spxmas.jpg",
@@ -134,7 +138,8 @@ window.STACKS = {
       "alt": "An anime illustration of a smiling silver-haired winged angel with a gold laurel wreath, holding a mug of whipped cream topped with a candy cane. Behind her are a Christmas tree with an SPX6900 star, a wreath and a note reading “Merry SPXmas”.",
       "caption": "A winged angel enjoys a Christmas drink beside the tree.",
       "credit": "Post on X · @MikeFlipthe500",
-      "href": "https://x.com/MikeFlipthe500/status/2136152753055613102"
+      "href": "https://x.com/MikeFlipthe500/status/2136152753055613102",
+      "quality": 9
     },
     {
       "src": "wall/2026-12-23-human-unity.jpg",
@@ -144,7 +149,8 @@ window.STACKS = {
       "alt": "A collage of photographs showing SPX6900 community groups posing outdoors beside a car, holding a yellow “STOP THE STOCK MARKET” sign, gathering at an entrance and in a pub, meeting at night, and standing beside a large yellow balloon and an SPX6900 flag.",
       "caption": "Different cities, different rooms, the same community.",
       "credit": "Post on X · @INGE__X__",
-      "href": "https://x.com/INGE__X__/status/2135698056838312057"
+      "href": "https://x.com/INGE__X__/status/2135698056838312057",
+      "quality": 7
     },
     {
       "src": "wall/2026-12-21-spx6900-night-drive.jpg",
@@ -154,7 +160,8 @@ window.STACKS = {
       "alt": "Six anime and doll-like characters ride together at night in a yellow convertible. One wears headphones and pearls, another wears white sunglasses, and a third has a glowing green visor. A blurred white sign passes in the dark background.",
       "caption": "A packed convertible, and nobody is in the mood for outside noise.",
       "credit": "Post on X · @Yannick472699",
-      "href": "https://x.com/Yannick472699/status/2135098220879794449"
+      "href": "https://x.com/Yannick472699/status/2135098220879794449",
+      "quality": 7
     },
     {
       "src": "wall/2026-12-20-los-angeles-meetup.jpg",
@@ -164,7 +171,8 @@ window.STACKS = {
       "alt": "People and anime-style characters gather around a Korean barbecue table covered with small dishes, drinks and a central grill, in front of a red tiled wall. A woman at the front waves toward the camera.",
       "caption": "The Los Angeles Aeons sit down to a shared meal.",
       "credit": "Post on X · @aeonbro",
-      "href": "https://x.com/aeonbro/status/2134731838782595550"
+      "href": "https://x.com/aeonbro/status/2134731838782595550",
+      "quality": 7
     },
     {
       "src": "wall/2026-12-19-the-world-and-the-aeon.jpg",
@@ -174,7 +182,8 @@ window.STACKS = {
       "alt": "A black ink drawing of two silhouettes facing each other on an off-white background. The figure on the left is labelled “The world” and has a square white gap in its chest. The figure on the right, labelled “Aeon”, wears a broad-brimmed hat and has several notches cut into its outline. The Aeon holds out a gold square marked with the SPX6900 logo.",
       "caption": "One figure has a missing piece. The other has brought an offer.",
       "credit": "Post on X · @SzelesMarton",
-      "href": "https://x.com/SzelesMarton/status/2134224012179902943"
+      "href": "https://x.com/SzelesMarton/status/2134224012179902943",
+      "quality": 8
     },
     {
       "src": "wall/2026-12-18-stop-trading-angel.jpg",
@@ -184,7 +193,8 @@ window.STACKS = {
       "alt": "A low-poly 3D illustration of a silver-haired winged angel with a golden halo and laurel wreath pointing a pixelated pistol toward the viewer against a pixelated orange fire backdrop. Gothic white lettering at the top left reads “Stop Trading” above the white “S&P 6900” logo, and a purple and yellow badge at the bottom left reads “69 TRILLION” flanked by two crosshairs.",
       "caption": "A retro-console angel issues a blunt reminder. Trading is off the table.",
       "credit": "Post on X · @Cyph3rDruid",
-      "href": "https://x.com/Cyph3rDruid/status/2133758812154982448"
+      "href": "https://x.com/Cyph3rDruid/status/2133758812154982448",
+      "quality": 6
     },
     {
       "src": "wall/2026-12-17-birthday-invitation.jpg",
@@ -194,7 +204,8 @@ window.STACKS = {
       "alt": "A cartoon drawing of a bearded man with long dreadlocks and glasses taking a selfie with his phone. Behind him, a bald cartoon figure tapes a poster to a striped wall. The poster reads “(birthday) INVITATION” above a drawing of a party-hatted face blowing a party horn, with the lines “Date: Dec 16th”, “Time: Midnight”, “Place: Wojak’s house” and “RSVP:”. A gold SPX6900 coin hangs on the wall to the left.",
       "caption": "A birthday invitation goes up on the wall. The coin keeps its place beside it.",
       "credit": "Post on X · @wojakcto",
-      "href": "https://x.com/wojakcto/status/2133203502453178583"
+      "href": "https://x.com/wojakcto/status/2133203502453178583",
+      "quality": 5
     },
     {
       "src": "wall/2026-12-16-bitcoin-or-spx6900.jpg",
@@ -204,7 +215,8 @@ window.STACKS = {
       "alt": "A close-up anime illustration of a girl with pale blue hair and wide pink eyes with star-shaped pupils, against a grey wall. She holds a gold Bitcoin coin in one hand and a gold SPX6900 coin in the other, both raised in front of her mouth.",
       "caption": "Two gold coins, one decision. The eyes give nothing away.",
       "credit": "Post on X · @Matthew_C_Beck",
-      "href": "https://x.com/Matthew_C_Beck/status/2132857385035374834"
+      "href": "https://x.com/Matthew_C_Beck/status/2132857385035374834",
+      "quality": 6
     },
     {
       "src": "wall/2026-12-15-flip-it-together.jpg",
@@ -214,7 +226,8 @@ window.STACKS = {
       "alt": "A grainy digital painting of a young woman with half-white, half-black hair, gold cross-stitch clips in her hair, wearing a black T-shirt against a dark red background. She reaches one open hand towards the viewer. White text across the middle reads: “let’s flip the stock market together”.",
       "caption": "An open hand and a plain offer. The target needs company.",
       "credit": "Post on X · @maddox00000",
-      "href": "https://x.com/maddox00000/status/2132535666344902856"
+      "href": "https://x.com/maddox00000/status/2132535666344902856",
+      "quality": 8
     },
     {
       "src": "wall/2026-12-14-lisbon-sticker.jpg",
@@ -224,7 +237,8 @@ window.STACKS = {
       "alt": "A grey metal gas meter box on a weathered wall in Lisbon, embossed and labelled “GÁS”. A yellow sticker reading “SPX6900” in large black letters, with smaller text including “Open this bag if the system is getting to you”, is stuck across the door below a sticker of a smiling cap tagged @CAP_SCRAP.",
       "caption": "A Lisbon gas box, labelled twice: once for the utility, once for the belief.",
       "credit": "Post on X · @AeonReborn",
-      "href": "https://x.com/AeonReborn/status/2131736266962317597"
+      "href": "https://x.com/AeonReborn/status/2131736266962317597",
+      "quality": 6
     },
     {
       "src": "wall/2026-12-11-believers-curve.jpg",
@@ -234,7 +248,8 @@ window.STACKS = {
       "alt": "A black chart with four labelled lines. Green “Believers” runs flat, then curves sharply upward to the top of the frame. “Investors” rises gently, “Traders” slopes slightly down, and red “Gamblers” plunges off the bottom. A dashed vertical line marked “We are here” sits just before the believers’ curve turns up.",
       "caption": "Four strategies, one chart. Only the patient line leaves the page.",
       "credit": "Post on X · @prabhuiitdhn",
-      "href": "https://x.com/prabhuiitdhn/status/2131097752486764911"
+      "href": "https://x.com/prabhuiitdhn/status/2131097752486764911",
+      "quality": 4
     },
     {
       "src": "wall/2026-12-10-look-into-spx6900.jpg",
@@ -244,7 +259,8 @@ window.STACKS = {
       "alt": "A red and black banner headlined “Flip the Stock Market” over a close-up of an eye. Below it: a red-tinted portrait of a woman framed by the words “Persist” and “Forever”, a square target marked “69T”, the lines “Open your eyes”, “The system is broken” and “Join the movement”, the words “Look into SPX6900”, and the SPX6900 logo.",
       "caption": "A recruitment poster in three steps, with a 69 trillion target in the middle.",
       "credit": "Post on X · @MustStopMurad",
-      "href": "https://x.com/MustStopMurad/status/2130758279760658648"
+      "href": "https://x.com/MustStopMurad/status/2130758279760658648",
+      "quality": 5
     },
     {
       "src": "wall/2026-12-09-growth.jpg",
@@ -254,7 +270,8 @@ window.STACKS = {
       "alt": "A four-panel meme titled “Growth” showing close-ups of one anime eye. Panel one, in dark grey with tears of blood, swears at the future and says “I need my bags now.” Panel two, a calm violet eye: “I’ll keep playing even tho I know it’s rigged.” Panel three, a single tear of blood: “The rigged game survives on participation.” Panel four, faded to white with the SPX6900 logo: “I’ll build wealth by refusing the game that exploits everyone.”",
       "caption": "Four stages of investor development. The last one involves declining to trade at all.",
       "credit": "Post on X · @Matthew_C_Beck",
-      "href": "https://x.com/Matthew_C_Beck/status/2130499660452429932"
+      "href": "https://x.com/Matthew_C_Beck/status/2130499660452429932",
+      "quality": 6
     },
     {
       "src": "wall/2026-12-08-royal-flush.jpg",
@@ -264,7 +281,8 @@ window.STACKS = {
       "alt": "A hand lifts the corner of five playing cards on a green felt table, revealing hearts that spell out SPX, 6, 9, 0, 0, with a small picture of a blonde anime girl on the last card.",
       "caption": "A peek at the hole cards. The holder has already decided how this hand ends.",
       "credit": "Post on X · @Kinger362458",
-      "href": "https://x.com/Kinger362458/status/2129914823659925743"
+      "href": "https://x.com/Kinger362458/status/2129914823659925743",
+      "quality": 5
     },
     {
       "src": "wall/2026-12-07-why-do-you-persist.jpg",
@@ -274,7 +292,8 @@ window.STACKS = {
       "alt": "A two-panel still from The Matrix Revolutions in the rain. Top: Agent Smith shouts, captioned “Why, Mr. Cryptomer, why? Why do you persist?” Bottom: Neo, soaked and calm, answers, captioned “Because I choose to.”",
       "caption": "Asked to justify the position, the holder cites neither price nor chart. Conviction, it turns out, is a choice.",
       "credit": "Post on X · @Crypt0mer",
-      "href": "https://x.com/Crypt0mer/status/2129112180436197769"
+      "href": "https://x.com/Crypt0mer/status/2129112180436197769",
+      "quality": 4
     },
     {
       "src": "wall/2026-12-04-billboard-truck.jpg",
@@ -284,7 +303,8 @@ window.STACKS = {
       "alt": "A box truck parked on a city street carrying two large LED screens: one shows Warren Buffett eating an orange ice lolly beside the SPX6900 logo, the other a pink-haired anime girl holding an SPX6900 coin next to scrolling text that reads “Every dream you had was squandered by corporate guidance. Bid the protest, flip the stock market.” A white SUV is parked in front.",
       "caption": "Out-of-home advertising, SPX6900 edition. The message moves; the thesis stays parked.",
       "credit": "Post on X · @1watchoholics",
-      "href": "https://x.com/1watchoholics/status/2128551146604396730"
+      "href": "https://x.com/1watchoholics/status/2128551146604396730",
+      "quality": 6
     },
     {
       "src": "wall/2026-12-03-believers-on-the-map.jpg",
@@ -294,7 +314,8 @@ window.STACKS = {
       "alt": "A satellite map of North America, the Atlantic and Europe crowded with hundreds of small profile pictures and usernames of SPX6900 holders, many tagged SPX6900, with a large translucent gold SPX6900 coin laid over the middle of the ocean.",
       "caption": "A census by avatar. Both shores are filling up; the supply is not.",
       "credit": "Post on X · @INGE__X__",
-      "href": "https://x.com/INGE__X__/status/2128031589279895614"
+      "href": "https://x.com/INGE__X__/status/2128031589279895614",
+      "quality": 6
     },
     {
       "src": "wall/2026-12-02-peaceful-life.jpg",
@@ -304,7 +325,8 @@ window.STACKS = {
       "alt": "A smiling blonde anime girl on a sunny palm-lined beach holds up a gold SPX6900 coin beside a small cream puppy, framed by shattered glass that opens onto a dark backdrop of red falling candlestick charts. Bold white text below reads: Peaceful life over greed.",
       "caption": "Through the broken screen, the beach. The red candles stay behind the glass.",
       "credit": "Post on X · @1d34h4z4rd",
-      "href": "https://x.com/1d34h4z4rd/status/2127804527382565301"
+      "href": "https://x.com/1d34h4z4rd/status/2127804527382565301",
+      "quality": 6
     },
     {
       "src": "wall/2026-12-01-crystal-hands.jpg",
@@ -314,7 +336,8 @@ window.STACKS = {
       "alt": "A translucent crystal hand, scattered with small diamond shards, holds up a glossy gold SPX6900 coin against a plain white background.",
       "caption": "Diamond hands, rendered literally. The coin stays put.",
       "credit": "Post on X · @MrrAnderson11",
-      "href": "https://x.com/MrrAnderson11/status/2127340824006402065"
+      "href": "https://x.com/MrrAnderson11/status/2127340824006402065",
+      "quality": 6
     },
     {
       "src": "wall/2026-11-29-protect-tiny.jpg",
@@ -324,7 +347,8 @@ window.STACKS = {
       "alt": "Two anime girls, one in glasses and one in a green visor, cup their hands beneath a glowing gold SPX6900 coin on an orange background, with the words Protect Tiny above and Tiny Coin below.",
       "caption": "Small coin, big protection detail.",
       "credit": "Post on X · @1d34h4z4rd",
-      "href": "https://x.com/1d34h4z4rd/status/2126993618892103688"
+      "href": "https://x.com/1d34h4z4rd/status/2126993618892103688",
+      "quality": 7
     },
     {
       "src": "wall/2026-11-28-wall-street.jpg",
@@ -333,7 +357,8 @@ window.STACKS = {
       "alt": "A collage of Wall Street traders clutching their faces beneath a cracked WALL ST sign, a green bull and falling tickers. A large SPX6900 coin sits at the top, with the words Flip the Stock Market in green, and a board showing the S&P 500 down and SPX6900 up 69,000 per cent.",
       "caption": "The floor, mid-panic. The only green on the board is SPX6900.",
       "credit": "Post on X · @Yannick472699",
-      "href": "https://x.com/Yannick472699/status/2126564509691351288"
+      "href": "https://x.com/Yannick472699/status/2126564509691351288",
+      "quality": 6
     },
     {
       "src": "wall/2026-11-27-sp6900-daydream.jpg",
@@ -342,7 +367,8 @@ window.STACKS = {
       "alt": "A young woman in a navy top sits cross-legged with her eyes closed against a blue sky, as glowing rings stamped with SPX6900 ripple from her head toward a dreamlike forest scene with two anime figures on a wooden bridge. A chrome S&P 6900 logo sits in the corner.",
       "caption": "Meditation, with a ticker. The vision arrives in concentric rings.",
       "credit": "Post on X · @spxaeon",
-      "href": "https://x.com/spxaeon/status/2126001237867073852"
+      "href": "https://x.com/spxaeon/status/2126001237867073852",
+      "quality": 7
     },
     {
       "src": "wall/2026-11-25-flip-the-stock-market-cap.jpg",
@@ -351,7 +377,8 @@ window.STACKS = {
       "alt": "A young woman with a dark shag haircut and a black leather jacket stands on an escalator, wearing a faded grey and blue baseball cap embroidered with the words: All I want is to flip the stock market.",
       "caption": "The ambition, stitched on a cap. Modest headwear, immodest goal.",
       "credit": "Post on X · @rootsie143",
-      "href": "https://x.com/rootsie143/status/2125654813430169857"
+      "href": "https://x.com/rootsie143/status/2125654813430169857",
+      "quality": 6
     },
     {
       "src": "wall/2026-11-24-flip-the-stock-market-poster.jpg",
@@ -360,7 +387,8 @@ window.STACKS = {
       "alt": "An anime-style illustration of a long-haired blonde elf with a cross painted on her cheek, seated on a stool beside a small winged figure holding an SPX6900 coin. Text reads: be delusional enough to believe that it's possible, be disciplined enough to prove yourself right. SPX6900, flip the stock market.",
       "caption": "Delusion first, discipline second. The poster asks for both.",
       "credit": "Post on X · @MustStopMurad",
-      "href": "https://x.com/MustStopMurad/status/2125323275823915420"
+      "href": "https://x.com/MustStopMurad/status/2125323275823915420",
+      "quality": 9
     },
     {
       "src": "wall/2026-11-24-spiritual-gold.jpg",
@@ -369,7 +397,8 @@ window.STACKS = {
       "alt": "A three-row graphic: a gold coin labeled Physical Gold (Backed by Physics), the Bitcoin logo labeled Digital Gold (Backed by Math), and an SPX6900 coin labeled Spiritual Gold (Backed by Belief).",
       "caption": "Three kinds of gold. The last is SPX6900, backed by belief.",
       "credit": "Post on X · @matuaxbt",
-      "href": "https://x.com/matuaxbt/status/2125361383726608473"
+      "href": "https://x.com/matuaxbt/status/2125361383726608473",
+      "quality": 4
     },
     {
       "src": "wall/2026-11-23-painting-the-wall.jpg",
@@ -378,7 +407,8 @@ window.STACKS = {
       "alt": "A man in a backwards cap and tank top rolls teal paint onto a wall, captioned Me in November 2026 instead of buying SPX6900 at $0.25.",
       "caption": "The regret trade. A fresh coat of paint where a position should have been.",
       "credit": "Post on X · @ChandlerCharts",
-      "href": "https://x.com/ChandlerCharts/status/2124911722431680991"
+      "href": "https://x.com/ChandlerCharts/status/2124911722431680991",
+      "quality": 7
     },
     {
       "src": "wall/stop-trading.jpg",
@@ -387,7 +417,8 @@ window.STACKS = {
       "alt": "Concentric arrows around an SPX6900 coin: DCA, hold, chill, shill, stop trading, believe in something, persist forever, flip the stock market.",
       "caption": "The loop. Stop trading on the inside, flip the stock market on the outside.",
       "credit": "Post on X · @spx6900",
-      "href": "https://x.com/spx6900/status/1890781118124949944"
+      "href": "https://x.com/spx6900/status/1890781118124949944",
+      "quality": 6
     },
     {
       "src": "wall/no-chart.jpg",
@@ -396,7 +427,8 @@ window.STACKS = {
       "alt": "A dark empty chart with green text reading We are here and an arrow pointing at a single dot.",
       "caption": "Murad’s chart. One dot, and the rest of the grid left blank.",
       "credit": "Post on X · @MustStopMurad",
-      "href": "https://x.com/MustStopMurad/status/1851221015289799104"
+      "href": "https://x.com/MustStopMurad/status/1851221015289799104",
+      "quality": 4
     },
     {
       "src": "wall/nobody.jpg",
@@ -405,7 +437,8 @@ window.STACKS = {
       "alt": "A pixel-art portrait captioned I am truly only interested in flipping the stock market.",
       "caption": "Nobody asked. The official account answered anyway.",
       "credit": "Post on X · @spx6900",
-      "href": "https://x.com/spx6900/status/2091625350920830980"
+      "href": "https://x.com/spx6900/status/2091625350920830980",
+      "quality": 5
     },
     {
       "src": "wall/binance.jpg",
@@ -414,7 +447,8 @@ window.STACKS = {
       "alt": "A two-panel meme. Top, a remote pointed at a football game, labeled Others on Sunday. Bottom, a figure in a church pew under an SPX6900 logo, labeled Me on Sunday.",
       "caption": "Sunday, in the reply the official account sent Binance.",
       "credit": "Post on X · @spx6900",
-      "href": "https://x.com/spx6900/status/1873346400764985513"
+      "href": "https://x.com/spx6900/status/1873346400764985513",
+      "quality": 6
     }
   ],
   "videos": [
@@ -426,7 +460,9 @@ window.STACKS = {
       "height": 496,
       "title": "Trust, persistence and memes in a glitching animated edit",
       "note": "Matt Beck, 22 December 2026. About a minute and a half. A grainy animated edit moving through blue static, a loading screen, clouds and a glowing light, dancing anime characters, and a gold SPX6900 coin in front of a classical columned building.",
-      "credit": "Post on X · @Matthew_C_Beck"
+      "credit": "Post on X · @Matthew_C_Beck",
+      "quality": 7,
+      "clip": "assets/art-video/2026-12-22-trust-persistence-and-memes.mp4"
     },
     {
       "x": "https://x.com/CountryBitcoin/status/2133659418508075457",
@@ -436,7 +472,9 @@ window.STACKS = {
       "height": 1200,
       "title": "An anime angel and a tattooed holder perform under a hanging studio mic",
       "note": "CountryBitcoin, 17 December 2026. About thirty seconds. A bright orange studio-backdrop edit in which a man with “SPX6900” across his forehead and “HODL” on his knuckles performs synchronised hand gestures beside an animated winged angel under a hanging condenser microphone, cut to a fast rap beat.",
-      "credit": "Post on X · @CountryBitcoin"
+      "credit": "Post on X · @CountryBitcoin",
+      "quality": 7,
+      "clip": "assets/art-video/2026-12-17-studio-mic-duet.mp4"
     },
     {
       "x": "https://x.com/gem_insider/status/2133234213306425567",
@@ -446,7 +484,9 @@ window.STACKS = {
       "height": 861,
       "title": "The stock market is very cooked, sung over a red heatmap",
       "note": "GEM INSIDER, 16 December 2026. About fifteen seconds. A retro, CRT-filtered meme in which a dancing chibi anime singer bounces in front of a heatmap of falling tech stocks to a synthesised chorus of “the stock market is very cooked”, before the screen turns pink and flashes “we will win, of course we win”.",
-      "credit": "Post on X · @gem_insider"
+      "credit": "Post on X · @gem_insider",
+      "quality": 4,
+      "clip": "assets/art-video/2026-12-16-the-stock-market-is-very-cooked.mp4"
     },
     {
       "x": "https://x.com/CountryBitcoin/status/2132898392862818370",
@@ -456,7 +496,9 @@ window.STACKS = {
       "height": 675,
       "title": "A hall of SPX6900 clones, one standing still",
       "note": "CountryBitcoin, 15 December 2026. About thirty seconds. An AI-generated edit in which a man with “spx6900” written across his forehead turns to face a cavernous hall of identical clones, who headbang in unison when the beat drops while one in the centre stays perfectly still.",
-      "credit": "Post on X · @CountryBitcoin"
+      "credit": "Post on X · @CountryBitcoin",
+      "quality": 7,
+      "clip": "assets/art-video/2026-12-15-a-hall-of-spx6900-clones.mp4"
     },
     {
       "x": "https://x.com/Azurik27/status/2132648843695239309",
@@ -466,7 +508,9 @@ window.STACKS = {
       "height": 836,
       "title": "Bitcoin pins Warren Buffett, then a leap of faith",
       "note": "Azurik, 14 December 2026. About eight seconds. A wrestling edit in which a Bitcoin-headed fighter pins a Warren Buffett figure labelled “Standard & Poor’s 500”, before a wrestler leaps from the top of a steel cage towards a crowd captioned “Crypto Twitter”.",
-      "credit": "Post on X · @Azurik27"
+      "credit": "Post on X · @Azurik27",
+      "quality": 5,
+      "clip": "assets/art-video/2026-12-14-bitcoin-pins-warren-buffett-then-a-leap-of-faith.mp4"
     },
     {
       "x": "https://x.com/MustStopMurad/status/2132170520493785471",
@@ -476,7 +520,9 @@ window.STACKS = {
       "height": 675,
       "title": "Six-nine believers, set to a song",
       "note": "Murad, 13 December 2026. About two and a half minutes. An anime-styled music-video edit credited to @arcane_vault, set to an auto-tuned track whose lyrics run as subtitles (“I believe in somethin’”, “six-nine believers ain’t no chart”), closing on a glitching “Flip the stock market” card.",
-      "credit": "Post on X · @MustStopMurad"
+      "credit": "Post on X · @MustStopMurad",
+      "quality": 9,
+      "clip": "assets/art-video/2026-12-13-six-nine-believers-aint-no-chart.mp4"
     },
     {
       "x": "https://x.com/MustStopMurad/status/2131123954639376464",
@@ -486,7 +532,9 @@ window.STACKS = {
       "height": 675,
       "title": "Murad’s supercycle speech, recut as a manifesto",
       "note": "Murad, 10 December 2026. About a minute and forty seconds. An edit by @STPC_Pro that sets lines from his TOKEN2049 talk against film and anime clips and street footage of SPX6900 holders, building to the claim that a memecoin will flip the entire stock market.",
-      "credit": "Post on X · @MustStopMurad"
+      "credit": "Post on X · @MustStopMurad",
+      "quality": 6,
+      "clip": "assets/art-video/2026-12-10-murads-supercycle-speech-recut-as-a-manifesto.mp4"
     },
     {
       "x": "https://x.com/_czarcan_/status/2130825557885784559",
@@ -496,7 +544,9 @@ window.STACKS = {
       "height": 720,
       "title": "Quantum fears, then a megaphone",
       "note": "_czarcan_, 9 December 2026. About a minute. A glitch-styled edit that sets news clips on Bitcoin and quantum-computing fears against dancing Aeons, Warren Buffett and the SPX6900 coin, and ends with Murad shouting “It’s going to 69 trillion” through a megaphone.",
-      "credit": "Post on X · @_czarcan_"
+      "credit": "Post on X · @_czarcan_",
+      "quality": 5,
+      "clip": "assets/art-video/2026-12-09-quantum-fears-and-a-megaphone.mp4"
     },
     {
       "x": "https://x.com/MustStopMurad/status/2130395194805657938",
@@ -506,7 +556,9 @@ window.STACKS = {
       "height": 464,
       "title": "An SPX6900 billboard truck, by day",
       "note": "Murad, 8 December 2026. About twenty seconds. Street footage of a truck with LED screens parked outside a shopping centre, cycling through an SPX6900 QR code, the “flip the stock market” tagline and images of Warren Buffett, posted with the line “It will be everywhere, and the world will readjust.”",
-      "credit": "Post on X · @MustStopMurad"
+      "credit": "Post on X · @MustStopMurad",
+      "quality": 6,
+      "clip": "assets/art-video/2026-12-08-an-spx6900-billboard-truck-by-day.mp4"
     },
     {
       "x": "https://x.com/don_ninguno/status/2129990992640249879",
@@ -516,7 +568,9 @@ window.STACKS = {
       "height": 1080,
       "title": "Spread the goodness, then flip the stock market",
       "note": "don_ninguno, 7 December 2026. About a minute. A speaker on sharing one’s goodness with everyone, cut with nature footage and closing on a call to join in and flip the stock market.",
-      "credit": "Post on X · @don_ninguno"
+      "credit": "Post on X · @don_ninguno",
+      "quality": 6,
+      "clip": "assets/art-video/2026-12-07-spread-the-goodness-then-flip-the-stock-market.mp4"
     },
     {
       "x": "https://x.com/sebstrail/status/2129676122577334582",
@@ -526,7 +580,9 @@ window.STACKS = {
       "height": 1200,
       "title": "A public service announcement for the AeonTerminal",
       "note": "sebstrail, 6 December 2026. About three minutes and twenty seconds. A costumed skit, billed as a “Mike Flip The Stocks Exclusive”, recommending the AeonTerminal, a community web portal built by @MikeFlipthe500.",
-      "credit": "Post on X · @sebstrail"
+      "credit": "Post on X · @sebstrail",
+      "quality": 5,
+      "clip": "assets/art-video/2026-12-06-a-public-service-announcement-for-the-aeonterminal.mp4"
     },
     {
       "x": "https://x.com/1watchoholics/status/2128641602818379938",
@@ -536,7 +592,9 @@ window.STACKS = {
       "height": 576,
       "title": "An SPX6900 billboard truck, by night",
       "note": "1watchoholics, 3 December 2026. About twenty-six seconds. A truck with lit screens on its sides, one showing an SPX6900 QR code and the other anime-style artwork with lines from the community’s “flip the stock market” verse, filmed on a palm-lined street.",
-      "credit": "Post on X · @1watchoholics"
+      "credit": "Post on X · @1watchoholics",
+      "quality": 7,
+      "clip": "assets/art-video/2026-12-03-an-spx6900-billboard-truck-by-night.mp4"
     },
     {
       "x": "https://x.com/gourmandalf/status/2128105680133410952",
@@ -546,7 +604,9 @@ window.STACKS = {
       "height": 720,
       "title": "Warren Buffett, in SPX6900 colours",
       "note": "Gourmandalf, 2 December 2026. About forty-nine seconds. An edit of Warren Buffett beside the SPX6900 logo, posted with the caption “RIP” and the community’s motto, “Stop trading and believe in something”, after his death at 96 was reported.",
-      "credit": "Post on X · @gourmandalf"
+      "credit": "Post on X · @gourmandalf",
+      "quality": 6,
+      "clip": "assets/art-video/2026-12-02-warren-buffett-in-spx6900-colours.mp4"
     },
     {
       "x": "https://x.com/xOllywood35/status/2127771217583128775",
@@ -556,7 +616,9 @@ window.STACKS = {
       "height": 720,
       "title": "Three minutes from Sunday’s Space",
       "note": "xOllywood35, 1 December 2026. About three minutes and twenty seconds. A cut from Sunday’s SPX6900 Space on X, posted as the poster’s case for holding and buying steadily.",
-      "credit": "Post on X · @xOllywood35"
+      "credit": "Post on X · @xOllywood35",
+      "quality": 3,
+      "clip": "assets/art-video/2026-12-01-three-minutes-from-sundays-space.mp4"
     },
     {
       "x": "https://x.com/GrillapeTRW/status/2127361894482682124",
@@ -566,7 +628,9 @@ window.STACKS = {
       "height": 1200,
       "title": "SPX6900 heads to Art Basel",
       "note": "GrillapeTRW, 30 November 2026. About twenty seconds. A vertical clip counting down five days to an SPX6900 party during Art Basel in Miami on 4 December, cut with community memes.",
-      "credit": "Post on X · @GrillapeTRW"
+      "credit": "Post on X · @GrillapeTRW",
+      "quality": 6,
+      "clip": "assets/art-video/2026-11-30-spx6900-heads-to-art-basel.mp4"
     },
     {
       "x": "https://x.com/INGE__X__/status/2126986694318530706",
@@ -576,25 +640,30 @@ window.STACKS = {
       "height": 708,
       "title": "A fixed supply, divided among a growing number of believers",
       "note": "INGE, 29 November 2026. About twenty-three seconds. Splits 931 million tokens among one, ten and a hundred million hypothetical holders, assuming equal shares.",
-      "credit": "Post on X · @INGE__X__"
+      "credit": "Post on X · @INGE__X__",
+      "quality": 7,
+      "clip": "assets/art-video/2026-11-29-finite-supply-unlimited-believers.mp4"
     },
     {
       "id": "ap49upiNLQ8",
       "date": "2026-11-29",
       "title": "Snippets from Sunday’s Volleyball Practice Space",
-      "note": "Leon, 29 November 2026. About seventeen minutes and thirty-five seconds. A cut of Sunday’s Volleyball Practice Space, with Murad and other regulars, on YouTube as @leon-spx and on X as @leongaban."
+      "note": "Leon, 29 November 2026. About seventeen minutes and thirty-five seconds. A cut of Sunday’s Volleyball Practice Space, with Murad and other regulars, on YouTube as @leon-spx and on X as @leongaban.",
+      "quality": 3
     },
     {
       "id": "8QfHmsC_CS0",
       "date": "2026-11-28",
       "title": "The Truth About SPX6900",
-      "note": "SPX Filmmaker, 2 February 2026. About two minutes and thirty-eight seconds. A short titled “The Truth About SPX6900”."
+      "note": "SPX Filmmaker, 2 February 2026. About two minutes and thirty-eight seconds. A short titled “The Truth About SPX6900”.",
+      "quality": 6
     },
     {
       "id": "n1_dvGj82zA",
       "date": "2026-11-27",
       "title": "Bitcoin and SPX6900, argued by the Flip The Stock Market crew",
-      "note": "Flip The Stock Market, 25 November 2026. A livestream of about an hour and six minutes. Four co-hosts set Bitcoin’s fixed supply against SPX6900’s complaint about the wider system, and conclude that plenty of people hold both."
+      "note": "Flip The Stock Market, 25 November 2026. A livestream of about an hour and six minutes. Four co-hosts set Bitcoin’s fixed supply against SPX6900’s complaint about the wider system, and conclude that plenty of people hold both.",
+      "quality": 4
     },
     {
       "x": "https://x.com/MustStopMurad/status/2124964992277446975",
@@ -604,37 +673,44 @@ window.STACKS = {
       "height": 675,
       "title": "Murad has only seen this once before, with Bitcoin",
       "note": "MustStopMurad, 23 November 2026. About fifty-three seconds. The clip sets SPX6900 next to Bitcoin, with credit to @STPC_Pro and @Cryptic_Mang.",
-      "credit": "Post on X · @MustStopMurad"
+      "credit": "Post on X · @MustStopMurad",
+      "quality": 9,
+      "clip": "assets/art-video/2026-11-23-only-seen-it-with-bitcoin.mp4"
     },
     {
       "id": "tdh4QMHkXMU",
       "date": "2026-11-23",
       "title": "Murad: The SPX6900 Memecoin Will Flip The US Stock Market",
-      "note": "NGMI, 22 October 2025. About an hour. Murad on the genesis of the token and why he calls it a movement coin."
+      "note": "NGMI, 22 October 2025. About an hour. Murad on the genesis of the token and why he calls it a movement coin.",
+      "quality": 5
     },
     {
       "id": "dgEjKVT_KsU",
       "date": "2026-11-23",
       "title": "Murad explores his memecoin thesis and support for SPX6900",
-      "note": "The Block, 16 July 2025. Fifty-five minutes with Tim Copeland and Kelvin Sparks. SPX6900 as a meeting point, and the flip as a talking point."
+      "note": "The Block, 16 July 2025. Fifty-five minutes with Tim Copeland and Kelvin Sparks. SPX6900 as a meeting point, and the flip as a talking point.",
+      "quality": 5
     },
     {
       "id": "B6Jzj1wjJTM",
       "date": "2026-11-23",
       "title": "Persist Forever — Murad on SPX6900 as a belief system",
-      "note": "Southern Fried Chad, 24 September 2025. About forty-nine minutes. The case that the token is a belief system rather than a trade."
+      "note": "Southern Fried Chad, 24 September 2025. About forty-nine minutes. The case that the token is a belief system rather than a trade.",
+      "quality": 5
     },
     {
       "id": "nFnwrFWfW9w",
       "date": "2026-11-23",
       "title": "Murad with threadguy, on memecoins in 2026",
-      "note": "TG Podcast, 20 November 2025. An hour and twelve minutes. Bitcoin, the old list of memes, and the SPX pitch inside a longer interview."
+      "note": "TG Podcast, 20 November 2025. An hour and twelve minutes. Bitcoin, the old list of memes, and the SPX pitch inside a longer interview.",
+      "quality": 5
     },
     {
       "id": "Urr3BeFqEZY",
       "date": "2026-11-23",
       "title": "Must Stop Murad — Into the Cognisphere 058",
-      "note": "Southern Fried Chad, 18 November 2026. A livestream of about an hour and forty-six minutes, with Murad as the guest."
+      "note": "Southern Fried Chad, 18 November 2026. A livestream of about an hour and forty-six minutes, with Murad as the guest.",
+      "quality": 5
     }
   ],
   "events": [

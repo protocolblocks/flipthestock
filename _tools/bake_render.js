@@ -91,6 +91,9 @@ const jobs = {
   "index.html": [
     ["art-gallery", "renderArt", []],
   ],
+  "wall/index.html": [
+    ["year-wall", "renderArtWall", ["../"]],
+  ],
   "events/index.html": [
     ["stack", "renderEvents", []],
   ],

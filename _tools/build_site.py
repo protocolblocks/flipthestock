@@ -40,6 +40,7 @@ def build_sitemap(stacks: dict, check: bool = False) -> bool:
         ("/events/", today),
         ("/explained/", today),
         ("/contact/", today),
+        ("/wall/", newest_any),
     ]
     for meme in memes:
         slug = meme_slugs.get(media_pages.meme_key(meme))

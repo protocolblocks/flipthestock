@@ -1,0 +1,355 @@
+/* Homepage opening piece, hung-gallery reveal and viewing room (December 29, 2026).
+   - Opening piece: one work chosen on the client at random from the top
+     max(10% of the gallery, 12) pieces by hidden quality score. It fills the
+     screen under the masthead and shrinks and fades as the visitor scrolls into
+     the gallery. Without JS the section stays hidden and the gallery shows as before.
+   - Reveal: gallery pieces fade in as they enter the viewport.
+   - Viewing room: clicking a gallery piece opens it large on a near-black ground. */
+(function () {
+  "use strict";
+  var gallery = document.getElementById("art-gallery");
+  if (!gallery) return;
+  var docEl = document.documentElement;
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function dateLabel(iso) {
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return "";
+    return MONTHS[Number(m[2]) - 1] + " " + Number(m[3]) + ", " + m[1];
+  }
+  function pieces() {
+    if (typeof window.artPieces !== "function") return [];
+    return window.artPieces("").filter(function (p) { return !p.gold; });
+  }
+
+  /* ---------- Opening piece ---------- */
+  function pickHero(list) {
+    if (!list.length) return null;
+    var sorted = list.slice().sort(function (a, b) {
+      return b.quality - a.quality || b.date.localeCompare(a.date);
+    });
+    var n = Math.min(sorted.length, Math.max(Math.ceil(sorted.length * 0.1), 12));
+    var pool = sorted.slice(0, n);
+    var r = Math.random();
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        r = buf[0] / 4294967296;
+      }
+    } catch (e) {}
+    var pick = pool[Math.floor(r * pool.length)] || pool[0];
+    pick.poolSize = pool.length;
+    return pick;
+  }
+
+  function heroMediaHtml(p) {
+    var dims = (p.width && p.height) ? ' width="' + p.width + '" height="' + p.height + '"' : "";
+    if (p.kind === "video" && p.clip) {
+      return '<video class="art-hero-media" src="' + esc(p.clip) + '" poster="' + esc(p.image) + '"' + dims +
+        ' muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-label="' + esc(p.alt) + '"></video>';
+    }
+    if (p.kind === "video" && p.youtube) {
+      var id = encodeURIComponent(p.youtube);
+      return '<span class="art-hero-frame"><iframe class="art-hero-media art-hero-embed" src="https://www.youtube-nocookie.com/embed/' + id +
+        '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&playsinline=1&rel=0&modestbranding=1" title="' + esc(p.alt) +
+        '" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1"></iframe></span>';
+    }
+    return '<img class="art-hero-media" src="' + esc(p.image) + '" alt="' + esc(p.alt) + '"' + dims + ' decoding="async" fetchpriority="high">';
+  }
+
+  function setupHero() {
+    var hero = document.getElementById("art-hero");
+    if (!hero) return;
+    var pick = pickHero(pieces());
+    if (!pick) return;
+    var stage = hero.querySelector(".art-hero-stage");
+    var label = hero.querySelector(".art-hero-label");
+    var mediaLink = hero.querySelector(".art-hero-link");
+    if (!stage || !label || !mediaLink) return;
+
+    mediaLink.innerHTML = heroMediaHtml(pick);
+    mediaLink.setAttribute("href", pick.href);
+    mediaLink.setAttribute("aria-label", "View " + (pick.title || "this piece"));
+    var when = dateLabel(pick.day);
+    label.innerHTML =
+      '<span class="art-hero-kind">' + (pick.kind === "video" ? "Video" : "Meme") + "</span>" +
+      '<span class="art-hero-by">' +
+        (pick.handle ? '<a class="art-hero-handle" href="aeons/#' + esc(pick.handle.toLowerCase()) + '">@' + esc(pick.handle) + "</a>" : "") +
+        (pick.handle && when ? '<span class="art-date-sep" aria-hidden="true">\u00b7</span>' : "") +
+        (when ? '<time datetime="' + esc(pick.day) + '">' + esc(when) + "</time>" : "") +
+      "</span>" +
+      '<a class="art-hero-view" href="' + esc(pick.href) + '">View piece</a>';
+    hero.setAttribute("data-piece", pick.href);
+    hero.setAttribute("data-pool", String(pick.poolSize));
+    hero.hidden = false;
+    docEl.classList.add("has-art-hero");
+
+    var video = mediaLink.querySelector("video");
+    if (video) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute("muted", "");
+      var play = video.play();
+      if (play && play.catch) play.catch(function () {});
+    }
+
+    function sizeHero() {
+      var mast = document.querySelector("header.mast");
+      var mastH = mast ? Math.round(mast.getBoundingClientRect().height) : 0;
+      var vh = window.innerHeight || docEl.clientHeight;
+      hero.style.setProperty("--hero-h", Math.max(320, vh - mastH) + "px");
+    }
+    sizeHero();
+    window.addEventListener("resize", sizeHero);
+    window.addEventListener("orientationchange", sizeHero);
+
+    if (reduceMotion) {
+      hero.classList.add("art-hero-still");
+      return;
+    }
+
+    var ticking = false;
+    function progress() {
+      ticking = false;
+      var rect = hero.getBoundingClientRect();
+      var travel = hero.offsetHeight - stage.parentNode.offsetHeight;
+      var p = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
+      // Ease in and out so the shrink starts gently and settles gently.
+      var eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      hero.style.setProperty("--p", eased.toFixed(4));
+      hero.classList.toggle("art-hero-passed", p >= 0.98);
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(progress);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    progress();
+  }
+
+  /* ---------- Fade in as pieces enter the viewport ---------- */
+  function setupReveal() {
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+    gallery.classList.add("art-reveal");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-hung");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+    function watch() {
+      Array.prototype.forEach.call(gallery.querySelectorAll(".art-item"), function (item) {
+        if (item.classList.contains("is-hung") || item.getAttribute("data-reveal") === "on") return;
+        item.setAttribute("data-reveal", "on");
+        io.observe(item);
+      });
+    }
+    watch();
+    // Pieces hidden by a filter are observed once they become visible again.
+    gallery.addEventListener("fts:relayout", watch);
+    window.addEventListener("hashchange", function () { setTimeout(watch, 0); });
+    Array.prototype.forEach.call(document.querySelectorAll(".art-filters [data-filter]"), function (a) {
+      a.addEventListener("click", function () { setTimeout(watch, 0); });
+    });
+  }
+
+  /* ---------- Viewing room ---------- */
+  function readItem(fig) {
+    var frame = fig.querySelector(".arc-meme-frame");
+    var img = fig.querySelector("img");
+    var credit = fig.querySelector(".arc-credit");
+    var time = fig.querySelector(".art-date");
+    return {
+      kind: fig.getAttribute("data-kind") || "meme",
+      href: frame ? frame.getAttribute("href") : "",
+      image: img ? img.getAttribute("src") : "",
+      alt: img ? img.getAttribute("alt") || "" : "",
+      width: img ? img.getAttribute("width") : "",
+      height: img ? img.getAttribute("height") : "",
+      handle: credit ? credit.textContent.trim() : "",
+      handleHref: credit ? credit.getAttribute("href") : "",
+      date: time ? time.textContent.trim() : "",
+      datetime: time ? time.getAttribute("datetime") : "",
+      clip: fig.getAttribute("data-clip") || "",
+      youtube: fig.getAttribute("data-youtube") || ""
+    };
+  }
+
+  function visibleItems() {
+    return Array.prototype.slice.call(gallery.querySelectorAll(".art-item")).filter(function (f) {
+      return !f.hidden;
+    }).sort(function (a, b) {
+      return Number(a.getAttribute("data-art-order") || 0) - Number(b.getAttribute("data-art-order") || 0);
+    });
+  }
+
+  function setupLightbox() {
+    var room = document.createElement("div");
+    room.className = "art-room";
+    room.id = "art-room";
+    room.hidden = true;
+    room.setAttribute("role", "dialog");
+    room.setAttribute("aria-modal", "true");
+    room.setAttribute("aria-label", "Viewing room");
+    room.innerHTML =
+      '<button type="button" class="art-room-close" aria-label="Close viewing room"><span aria-hidden="true">\u00d7</span></button>' +
+      '<button type="button" class="art-room-nav art-room-prev" aria-label="Previous piece"><span aria-hidden="true">\u2039</span></button>' +
+      '<button type="button" class="art-room-nav art-room-next" aria-label="Next piece"><span aria-hidden="true">\u203a</span></button>' +
+      '<figure class="art-room-figure">' +
+        '<div class="art-room-stage"></div>' +
+        '<figcaption class="art-room-label"></figcaption>' +
+      "</figure>" +
+      '<p class="art-room-count" aria-live="polite"></p>';
+    document.body.appendChild(room);
+
+    var stage = room.querySelector(".art-room-stage");
+    var label = room.querySelector(".art-room-label");
+    var count = room.querySelector(".art-room-count");
+    var closeBtn = room.querySelector(".art-room-close");
+    var prevBtn = room.querySelector(".art-room-prev");
+    var nextBtn = room.querySelector(".art-room-next");
+    var list = [];
+    var index = 0;
+    var opener = null;
+    var isOpen = false;
+
+    function mediaHtml(p) {
+      var dims = (p.width && p.height) ? ' width="' + p.width + '" height="' + p.height + '"' : "";
+      if (p.kind === "video" && p.clip) {
+        return '<video class="art-room-media" src="' + esc(p.clip) + '" poster="' + esc(p.image) + '"' + dims +
+          ' muted loop playsinline autoplay preload="metadata" aria-label="' + esc(p.alt) + '"></video>';
+      }
+      if (p.kind === "video" && p.youtube) {
+        var id = encodeURIComponent(p.youtube);
+        return '<iframe class="art-room-media art-room-embed" src="https://www.youtube-nocookie.com/embed/' + id +
+          '?autoplay=1&mute=1&loop=1&playlist=' + id + '&playsinline=1&rel=0" title="' + esc(p.alt) +
+          '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      }
+      return '<img class="art-room-media" src="' + esc(p.image) + '" alt="' + esc(p.alt) + '"' + dims + ' decoding="async">';
+    }
+
+    function show(i) {
+      if (!list.length) return;
+      index = (i + list.length) % list.length;
+      var fig = list[index];
+      var p = readItem(fig);
+      stage.innerHTML = '<a class="art-room-piece" href="' + esc(p.href) + '" tabindex="-1" aria-hidden="true">' + mediaHtml(p) + "</a>";
+      stage.classList.toggle("is-portrait", Number(p.height) > Number(p.width));
+      label.innerHTML =
+        '<span class="art-room-kind">' + (p.kind === "video" ? "Video" : "Meme") + "</span>" +
+        '<span class="art-room-by">' +
+          (p.handle ? (p.handleHref ? '<a class="art-room-handle" href="' + esc(p.handleHref) + '">' + esc(p.handle) + "</a>" : esc(p.handle)) : "") +
+          (p.handle && p.date ? '<span class="art-date-sep" aria-hidden="true">\u00b7</span>' : "") +
+          (p.date ? '<time datetime="' + esc(p.datetime || "") + '">' + esc(p.date) + "</time>" : "") +
+        "</span>" +
+        '<a class="art-room-view" href="' + esc(p.href) + '">View piece</a>';
+      count.textContent = (index + 1) + " of " + list.length;
+      var many = list.length > 1;
+      prevBtn.hidden = !many;
+      nextBtn.hidden = !many;
+      var v = stage.querySelector("video");
+      if (v) { v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      room.classList.remove("is-changing");
+      void room.offsetWidth;
+      room.classList.add("is-changing");
+    }
+
+    function open(fig) {
+      list = visibleItems();
+      index = Math.max(0, list.indexOf(fig));
+      opener = fig.querySelector(".arc-meme-frame") || document.activeElement;
+      show(index);
+      room.hidden = false;
+      docEl.classList.add("art-room-open");
+      isOpen = true;
+      window.requestAnimationFrame(function () { room.classList.add("is-open"); });
+      closeBtn.focus({ preventScroll: true });
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      room.classList.remove("is-open");
+      docEl.classList.remove("art-room-open");
+      var finish = function () {
+        if (isOpen) return;
+        room.hidden = true;
+        stage.innerHTML = "";
+      };
+      if (reduceMotion) finish(); else setTimeout(finish, 260);
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+    }
+
+    gallery.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var a = event.target.closest ? event.target.closest("a") : null;
+      if (!a || !gallery.contains(a)) return;
+      if (!a.classList.contains("arc-meme-frame") && !a.classList.contains("arc-meme-title")) return;
+      var fig = a.closest(".art-item");
+      if (!fig) return;
+      event.preventDefault();
+      open(fig);
+    });
+
+    closeBtn.addEventListener("click", close);
+    prevBtn.addEventListener("click", function () { show(index - 1); });
+    nextBtn.addEventListener("click", function () { show(index + 1); });
+    room.addEventListener("click", function (event) {
+      if (event.target === room || event.target.classList.contains("art-room-figure") || event.target === stage) close();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (!isOpen) return;
+      if (event.key === "Escape") { event.preventDefault(); close(); return; }
+      if (event.key === "ArrowLeft") { event.preventDefault(); show(index - 1); return; }
+      if (event.key === "ArrowRight") { event.preventDefault(); show(index + 1); return; }
+      if (event.key === "Tab") {
+        var focusable = Array.prototype.slice.call(room.querySelectorAll("button:not([hidden]), a[href]:not([tabindex='-1'])"))
+          .filter(function (el) { return el.offsetParent !== null; });
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !room.contains(document.activeElement))) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !room.contains(document.activeElement))) {
+          event.preventDefault(); first.focus();
+        }
+      }
+    });
+
+    var tx = 0, ty = 0, tracking = false;
+    room.addEventListener("touchstart", function (event) {
+      if (event.touches.length !== 1) { tracking = false; return; }
+      tracking = true;
+      tx = event.touches[0].clientX;
+      ty = event.touches[0].clientY;
+    }, { passive: true });
+    room.addEventListener("touchend", function (event) {
+      if (!tracking) return;
+      tracking = false;
+      var t = event.changedTouches[0];
+      var dx = t.clientX - tx;
+      var dy = t.clientY - ty;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0) show(index + 1); else show(index - 1);
+      } else if (Math.abs(dy) > 80 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+        close();
+      }
+    }, { passive: true });
+  }
+
+  setupHero();
+  setupReveal();
+  setupLightbox();
+})();
